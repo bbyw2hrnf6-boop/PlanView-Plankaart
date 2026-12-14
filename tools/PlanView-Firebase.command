@@ -24,9 +24,13 @@ cd "$stage"
 node --test tests/*.test.cjs tests/*.test.mjs > tests.log 2>&1 || { tail -100 tests.log; exit 1; }
 tail -9 tests.log
 python3 -B -m unittest discover -s tests -p 'test_*.py'
-opts=(--no-audit --no-fund --ignore-scripts)
-if [[ "${1:-}" = '--check' ]]; then opts+=(--offline); fi
+# Use the same defaults as CI. Offline installs skip native downloads but
+# still need the SDK's deterministic no-config module for identical bundles.
+unset FIREBASE_WEBAPP_CONFIG
+opts=(--no-audit --no-fund)
+if [[ "${1:-}" = '--check' ]]; then opts+=(--offline --ignore-scripts); fi
 npm ci --prefix firebase "${opts[@]}"
+if [[ "${1:-}" = '--check' ]]; then node firebase/node_modules/@firebase/util/postinstall.js; fi
 npm ci --prefix tests/browser "${opts[@]}"
 python3 -B tools/firebase_release.py prepare
 release=$(python3 -B tools/firebase_release.py verify)

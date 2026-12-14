@@ -185,6 +185,8 @@ Kontingent und Feedback werden in eigene Header-Plätze eingebunden. Es gibt kei
 
 ## 10. GitHub und Firebase prüfen
 
+Der Web-Build bezieht die öffentliche Konfiguration zur Laufzeit. Vor der Installation `FIREBASE_WEBAPP_CONFIG` entfernen. Das gesperrte Paket `@firebase/util` erzeugt beim Installieren eine Datei mit den SDK-Vorgaben. Der Prüfmodus führt diesen Schritt auch offline aus. Die Paketierung lehnt abweichende oder lokal konfigurierte Vorgaben ab. Bei einem SDK-Upgrade die neue Datei und ihren SHA-256-Wert im Buildskript gemeinsam prüfen.
+
 Der Workflow prüft Pull Requests nach main sowie Pushes auf main und auf Prüfbranches mit dem Präfix `planview-audit-`. Der Prüfjob hat lediglich Lesezugriff. Chromium nutzt je einen frischen Browserkontext in 390 und 1440 Pixel Breite für Besitzer, Testkonto, aktive und abgelaufene Probezeit sowie abgemeldeten Zustand. Nur die Anmeldung und Netzantworten werden dabei simuliert. Die serverseitige Berechtigungsprüfung besitzt eigene Tests.
 
 Ein zweiter Checkout auf main baut dieselbe Version vor dem Upload neu. Die erforderliche Projektkennung lautet `planview-ecf9b`. Eine Freigabe darf nur aus main mit eingerichteter Workload Identity erfolgen. Nach dem Upload vergleicht `tools/verify_firebase_live.py` Startseite, Anmeldepaket, Laufzeitdaten und Manifest, die API-Kennung im HTTP-401-Ergebnis und den Inhalt des aktiven Firestore-Regelsatzes. Dafür benötigt das vorhandene Deployment-Konto Lesezugriff auf Releases und Regelsätze. Die Indexdatei ist separat versioniert. Die Indexbereitstellung muss in Firebase abgeschlossen sein. Ein echter Browser öffnet danach die gehostete Anmeldeseite bei beiden Breiten ohne Anmeldedaten zu übermitteln. Der Workflow archiviert den Beleg erst nach diesen Schritten.

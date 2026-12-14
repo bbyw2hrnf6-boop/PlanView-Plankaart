@@ -14,7 +14,7 @@ esac
 reviewed=cedf239f237888d49f57b06d1248c98f57470402
 git merge-base --is-ancestor "$reviewed" "$commit"
 digest=$(git ls-tree -r "$commit" | grep -v 'tools/PlanView-Pruefbranch.command$' | shasum -a 256 | cut -d' ' -f1)
-test "$digest" = "e46acc3fdfd907453c4fe28586b3eb987e398b71b5c100c1380ead5ada980c46"
+test "$digest" = "19b4e83d9c3d7a7bf247a368352ac4aea14a9dcd86b550c9718f7a901675631f"
 test "$(git show "${commit}:tools/PlanView-Pruefbranch.command" | git hash-object --stdin)" = "$(git hash-object tools/PlanView-Pruefbranch.command)" || exit 1
 echo "PlanView · $branch · $commit"
 if [[ "${1:-}" = '--check' ]]; then echo 'Lokaler Prüfbranch bestätigt. Kein Upload.'; exit 0; fi

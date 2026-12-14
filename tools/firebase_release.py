@@ -138,6 +138,11 @@ def build(public,generated):
     runtime_file.write_text(runtime.replace("fetch('./release.json'","fetch('./firebase-release.json'",1))
     esbuild=ROOT/'firebase/node_modules/.bin/esbuild'
     if not esbuild.exists():raise ValueError('First run: npm ci --prefix firebase')
+    # The locked SDK replaces this module at install time. Reject uninitialized
+    # or machine-configured builds before publishing their browser defaults.
+    defaults=ROOT/'firebase/node_modules/@firebase/util/dist/postinstall.mjs'
+    if not defaults.is_file() or sha(defaults.read_bytes())!='a0ec9b2db0b68e1c8a6d8753b806aea69e81a5371db59be0ac2b4ed01809af96':
+        raise ValueError('Unexpected Firebase SDK defaults. Unset FIREBASE_WEBAPP_CONFIG and run npm ci --prefix firebase with lifecycle scripts enabled.')
     subprocess.run([str(esbuild),str(ROOT/'firebase/browser/auth.mjs'),'--bundle','--minify','--format=iife','--target=es2022','--outfile='+str(public/'firebase-auth.js')],check=True)
     index=public/'index.html'
     index.write_text(version_browser_assets(index.read_text(),public))
