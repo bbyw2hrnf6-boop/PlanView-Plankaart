@@ -28,4 +28,3 @@ export function searchMetadata(settings = defaultSearchSettings) {
   if (!validSearchSettings(settings)) throw new Error('invalid_ai_model_settings');
   return { model: settings.model, reasoning: settings.reasoning, backend: 'openai-api' };
 }
-

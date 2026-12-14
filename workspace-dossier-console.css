@@ -173,4 +173,3 @@
   body[data-map-layout=studio] #mobile-map-options>summary {font-size:12px;padding-inline:7px}
   body[data-map-layout=studio] .dc-register-scroll thead th:first-child,body[data-map-layout=studio] .dc-register-scroll tbody th {position:sticky;left:0;z-index:1;background:var(--surface);min-width:7em}
 }
-
