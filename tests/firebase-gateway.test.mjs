@@ -39,3 +39,13 @@ test('feedback accepts its bounded Unicode text without widening other request l
  const other=harness({path:'/api/interpret',body});await other.run();assert.equal(other.res.statusCode,413);assert.equal(other.calls.length,0);
  const oversized=harness({path:'/api/feedback',body:{text:'x'.repeat(17000)}});await oversized.run();assert.equal(oversized.res.statusCode,413);assert.equal(oversized.calls.length,0);
 });
+
+test('public access is tied to a verified Google trial, expiration blocks before any engine work',async()=>{
+ const h=harness({method:'GET',path:'/api/status'});
+ const token={uid:'public',email_verified:true,email:'public@example.test',firebase:{sign_in_provider:'google.com',identities:{'google.com':['12345']}}};
+ let calls=0,expired=false;
+ const options={verifyToken:async()=>token,allowedEmails:()=>'',ownerUid:()=>'owner',origins:allowedOrigins('demo-project'),environment:()=>({}),enrollTrial:async(uid,subject)=>({subject,expired,endsAt:'2026-12-26T00:00:00Z'}),engine:async(r,e,user,c,s,trial)=>{calls++;assert.equal(user,'public');assert.match(trial.subject,/^[a-f0-9]{64}$/);return Response.json({ok:true});}};
+ await createGateway(options)(h.req,h.res);assert.equal(h.res.statusCode,200);
+ expired=true;
+ await createGateway(options)(h.req,h.res);assert.equal(h.res.statusCode,402);assert.equal(h.res.body.error,'trial_expired');assert.equal(calls,1);
+});

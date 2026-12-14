@@ -1,5 +1,5 @@
 """Build Firebase publication from canonical app/ only; never collect local settings."""
-import argparse,hashlib,html,json,re,shutil,subprocess
+import argparse,hashlib,html,json,os,re,shutil,subprocess,tempfile
 from pathlib import Path
 from urllib.parse import parse_qsl,urlencode,urlsplit,urlunsplit
 from cloud_release import ROOT,assets,validate
@@ -19,25 +19,112 @@ def version_browser_assets(markup,public):
         return match.group(1)+html.escape(url,quote=True)+match.group(3)
     return re.sub(r'(\b(?:src|href)=[\"\'])([^\"\']+)([\"\'])',replace,markup)
 
-def prepare():
-    project=json.loads((ROOT/'.firebaserc').read_text())['projects']['default']
-    if not re.fullmatch(r'[a-z][a-z0-9-]{4,28}[a-z0-9]',project):raise ValueError('Invalid Firebase project ID')
-    settings=json.loads((ROOT/'firebase/deployment-settings.json').read_text())
-    if set(settings)!={'PLANVIEW_ALLOWED_EMAILS','PLANVIEW_EXTRA_ORIGINS','PLANVIEW_TEST_USER_UID','PLANVIEW_CREDENTIAL_OWNER_UID'} or not all(isinstance(v,str) for v in settings.values()):raise ValueError('Invalid public deployment settings')
-    if not settings['PLANVIEW_ALLOWED_EMAILS'].strip():raise ValueError('An explicit account allowlist is required')
-    for name in ['PLANVIEW_TEST_USER_UID','PLANVIEW_CREDENTIAL_OWNER_UID']:
-        if settings[name] and not re.fullmatch(r'[A-Za-z0-9_-]{1,128}',settings[name]):raise ValueError('Invalid account UID')
-    # Non-secret deployment parameters. Never generate or read provider keys here.
+PROJECT='planview-ecf9b'
+MANIFEST='firebase-release.json'
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def tree_digest(directory,files):
+    digest=hashlib.sha256()
+    for path in sorted(files):
+        if path.is_symlink():raise ValueError('Refusing symlink '+str(path))
+        digest.update(path.relative_to(directory).as_posix().encode()+b'\0')
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+def component_versions(public,generated,root=ROOT):
+    # Version each target independently. The API embeds its own version and
+    # Hosting publishes the expected tuple, not proof of a successful rollout.
+    hosting=tree_digest(public,[p for p in public.rglob('*') if p.is_file() and p!=public/MANIFEST])
+    backend=list((root/'firebase/functions').glob('*.mjs'))
+    backend.extend(root/name for name in ['firebase/functions/package.json','firebase/functions/package-lock.json','firebase/deployment-settings.json'])
+    libs=tree_digest(generated,[p for p in generated.rglob('*') if p.is_file() and p!=generated/'api-release.txt'])
+    api=sha((tree_digest(root,backend)+libs).encode())
+    parts={'hosting':hosting,'api':api,'rules':sha((root/'firebase/firestore.rules').read_bytes()),
+           'indexes':sha((root/'firebase/firestore.indexes.json').read_bytes()),
+           'config':tree_digest(root,[root/'.firebaserc',root/'firebase.json'])}
+    return parts,sha(json.dumps(parts,sort_keys=True,separators=(',',':')).encode())
+
+def verify(public=None,generated=None):
+    if public is None:public=BUILD/'public'
+    if generated is None:generated=GENERATED
+    expected=json.loads((public/MANIFEST).read_text())
+    parts,digest=component_versions(public,generated)
+    if (expected.get('projectId')!=PROJECT or expected.get('components')!=parts
+        or expected.get('fingerprint')!=digest or expected.get('version')!='Firebase '+digest[:12]
+        or (generated/'api-release.txt').read_text().strip()!=parts['api']):
+        raise ValueError('Firebase release mismatch. Stop deployment.')
+    markup=(public/'index.html').read_text()
+    if version_browser_assets(markup,public)!=markup or '/firebase-auth.js?pv=' not in markup:
+        raise ValueError('Unversioned browser asset or missing Firebase bootstrap')
+    return expected
+
+def write_settings(project,settings):
     env_file=ROOT/f'firebase/functions/.env.{project}'
-    env_file.write_text(''.join(f'{key}={json.dumps(value)}\n' for key,value in settings.items()))
-    files=assets();validate(files)
-    public=BUILD/'public'
-    if public.exists():shutil.rmtree(public)
+    if env_file.is_symlink():raise ValueError('Refusing linked environment file')
+    # Preserve unmanaged parameters and comments verbatim. No values are logged.
+    lines=env_file.read_text().splitlines(keepends=True) if env_file.exists() else []
+    kept=''.join(line for line in lines if line.partition('=')[0].strip() not in settings)
+    if kept and not kept.endswith('\n'):kept+='\n'
+    with tempfile.NamedTemporaryFile(mode='w',dir=env_file.parent,delete=False) as fresh:
+        fresh.write(kept+''.join(f'{key}={json.dumps(value)}\n' for key,value in settings.items()))
+    os.replace(fresh.name,env_file)
+
+def prepare():
+    BUILD.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=BUILD,prefix='stage-') as name:
+        stage=Path(name)
+        public=stage/'public'
+        generated=stage/'generated'
+        settings=build(public,generated)
+        release=verify(public,generated)
+        pinned=os.environ.get('PLANVIEW_EXPECTED_RELEASE')
+        if pinned and release['fingerprint']!=pinned:raise ValueError('Source drift since testing. Stop deployment.')
+        # All generation and checks finish before replacing either previous output.
+        moved=[]
+        try:
+            for source,target in [(generated,GENERATED),(public,BUILD/'public')]:
+                if target.is_symlink():raise ValueError('Refusing linked build path')
+                old=stage/('previous-'+target.name)
+                if target.exists():target.rename(old)
+                moved.append((source,target,old))
+                source.rename(target)
+            write_settings(PROJECT,settings)
+        except Exception:
+            for source,target,old in reversed(moved):
+                if target.exists():target.rename(source)
+                if old.exists():old.rename(target)
+            raise
+    print(json.dumps({'prepared':True,'project':PROJECT,'fingerprint':release['fingerprint'],'components':release['components']}))
+
+def build(public,generated):
+    project=json.loads((ROOT/'.firebaserc').read_text())['projects']['default']
+    if project!=PROJECT:raise ValueError('Invalid Firebase project ID')
+    settings=json.loads((ROOT/'firebase/deployment-settings.json').read_text())
+    settings.setdefault('PLANVIEW_TEST_USER_03_UID','')
+    if not re.fullmatch(r'[0-9]{1,9}(?:\.[0-9]{1,6})?',str(settings.get('PLANVIEW_DAILY_AI_BUDGET_USD',''))):raise ValueError('Invalid daily AI budget')
+    if set(settings)!={'PLANVIEW_DAILY_AI_BUDGET_USD','PLANVIEW_ALLOWED_EMAILS','PLANVIEW_EXTRA_ORIGINS','PLANVIEW_TEST_USER_UID','PLANVIEW_TEST_USER_03_UID','PLANVIEW_CREDENTIAL_OWNER_UID'} or not all(isinstance(v,str) for v in settings.values()):raise ValueError('Invalid public deployment settings')
+    if not settings['PLANVIEW_ALLOWED_EMAILS'].strip():raise ValueError('An explicit account allowlist is required')
+    identities = [settings[key] for key in ('PLANVIEW_TEST_USER_UID','PLANVIEW_TEST_USER_03_UID','PLANVIEW_CREDENTIAL_OWNER_UID') if settings[key]]
+    if len(identities)!=len(set(identities)):raise ValueError('Tester and owner identities must be distinct')
+    for name in ['PLANVIEW_TEST_USER_UID','PLANVIEW_TEST_USER_03_UID','PLANVIEW_CREDENTIAL_OWNER_UID']:
+        if settings[name] and not re.fullmatch(r'[A-Za-z0-9_-]{1,128}',settings[name]):raise ValueError('Invalid account UID')
+    markup=(ROOT/'index.html').read_text()
+    referenced={urlsplit(ref).path.lstrip('./') for ref in re.findall(r'(?:src|href)=["\']([^"\']+)["\']',markup)}
+    files=[p for p in assets() if (ROOT/'cloud' not in p.parents or p.parent==ROOT/'cloud/lib')
+           and p.name!='.nojekyll' and (p.parent!=ROOT or p.suffix not in {'.js','.css','.html'}
+               or p.name in referenced or p.name in ('briefing.html','index.html'))]
+    validate(files)
     public.mkdir(parents=True)
     for source in files:
         relative=source.relative_to(ROOT)
         if relative.parts[0]=='cloud':continue
-        target=public/relative;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
+        target=public/relative;target.parent.mkdir(parents=True,exist_ok=True)
+        if relative.as_posix() in ('vendor/leaflet.css','vendor/leaflet-LICENSE.txt'):
+            # These upstream files are CRLF locally and LF in a clean Git export.
+            target.write_bytes(source.read_bytes().replace(b'\r\n',b'\n'))
+        else:shutil.copy2(source,target)
     # Firebase-only login bootstrap. Canonical localhost/Sites HTML is unchanged.
     html=(public/'index.html').read_text()
     html=html.replace('<head>','<head>\n  <script src="/firebase-auth.js"></script>',1)
@@ -55,20 +142,17 @@ def prepare():
     index=public/'index.html'
     index.write_text(version_browser_assets(index.read_text(),public))
     (public/'firebase-runtime.json').write_text(json.dumps({'projectId':project,'apiBase':f'https://europe-west1-{project}.cloudfunctions.net/planviewApi'})+'\n')
-    if GENERATED.exists():shutil.rmtree(GENERATED)
-    (GENERATED/'lib').mkdir(parents=True)
+    (generated/'lib').mkdir(parents=True)
     for source in (ROOT/'cloud/lib').glob('*.mjs'):
-        if source.name.endswith('-cli.mjs'):continue
-        shutil.copy2(source,GENERATED/'lib'/source.name)
-    for name in ['search_config.json','search_filters.schema.json']:shutil.copy2(ROOT/name,GENERATED/name)
-    digest=hashlib.sha256()
-    for file in sorted(public.rglob('*')):
-        if file.is_file():digest.update(file.relative_to(public).as_posix().encode());digest.update(hashlib.sha256(file.read_bytes()).digest())
-    backend_files=list(GENERATED.rglob('*.mjs'))+list(GENERATED.glob('*.json'))+list((ROOT/'firebase/functions').glob('*.mjs'))+[ROOT/name for name in ['firebase/functions/package.json','firebase/functions/package-lock.json','firebase/deployment-settings.json','firebase/firestore.rules','firebase/firestore.indexes.json','firebase.json','.firebaserc']]
-    for file in sorted(backend_files):
-        digest.update(file.relative_to(ROOT).as_posix().encode());digest.update(hashlib.sha256(file.read_bytes()).digest())
-    (public/'firebase-release.json').write_text(json.dumps({'projectId':project,'version':'Firebase '+digest.hexdigest()[:12],'fingerprint':digest.hexdigest(),'source':'canonical app; browser and backend','authentication':'Firebase Google sign-in and pinned test-user password login','credentialStorage':'owner-managed shared encrypted Firestore' if settings['PLANVIEW_CREDENTIAL_OWNER_UID'] else 'per-user encrypted Firestore'})+'\n')
-    print(json.dumps({'prepared':True,'project':project,'public':str(public),'files':sum(p.is_file() for p in public.rglob('*')),'bytes':sum(p.stat().st_size for p in public.rglob('*') if p.is_file()),'fingerprint':digest.hexdigest()}))
+        if not source.name.endswith('-cli.mjs'):shutil.copy2(source,generated/'lib'/source.name)
+    for name in ['search_config.json','search_filters.schema.json']:shutil.copy2(ROOT/name,generated/name)
+    parts,digest=component_versions(public,generated)
+    (generated/'api-release.txt').write_text(parts['api']+'\n')
+    release={'projectId':project,'version':'Firebase '+digest[:12],'fingerprint':digest,'components':parts,
+             'source':'canonical app, expected deployment versions','authentication':'Firebase Google and pinned testers',
+             'credentialStorage':'owner-managed shared encrypted Firestore' if settings['PLANVIEW_CREDENTIAL_OWNER_UID'] else 'per-user encrypted Firestore'}
+    (public/MANIFEST).write_text(json.dumps(release,sort_keys=True)+'\n')
+    return settings
 
 def audit():
     candidates=subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard','-z'],cwd=ROOT).split(b'\0')
@@ -86,5 +170,6 @@ def audit():
     if problems:raise SystemExit(1)
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('command',choices=['prepare','audit']);args=parser.parse_args()
-    prepare() if args.command=='prepare' else audit()
+    parser=argparse.ArgumentParser();parser.add_argument('command',choices=['prepare','audit','verify']);args=parser.parse_args()
+    if args.command=='verify':print(verify()['fingerprint'])
+    else:{'prepare':prepare,'audit':audit}[args.command]()

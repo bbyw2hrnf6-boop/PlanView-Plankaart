@@ -10,7 +10,7 @@
   const activePointKey = () => typeof state === 'undefined' ? '' : pointKey(state.selectedPoint || state.selected?.point);
   const cache = new Map();
   const model = { key: '', selection: null, entry: null, node: null, language: '', active: false, request: 0, controller: null, timeout: null, questionRequest: 0, questionController: null, questionTimeout: null };
-  const statuses = ['submitted', 'granted', 'refused', 'withdrawn', 'revoked', 'mixed', 'draft', 'extended', 'amended', 'unknown'];
+  const statuses = ['submitted', 'granted', 'refused', 'withdrawn', 'revoked', 'repealed', 'mixed', 'draft', 'extended', 'amended', 'unknown'];
   const el = (tag, className, content) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -25,6 +25,7 @@
       withdrawn: ['Withdrawn', 'Ingetrokken', 'Zurückgezogen'],
       mixed: ['Partially granted / refused', 'Gedeeltelijk verleend / geweigerd', 'Teilweise genehmigt / abgelehnt'],
       revoked: ['Permit revoked', 'Vergunning ingetrokken', 'Genehmigung widerrufen'],
+      repealed: ['Decision repealed', 'Besluit vernietigd', 'Bescheid aufgehoben'],
       draft: ['Draft decision', 'Ontwerpbesluit', 'Entwurfsentscheidung'],
       extended: ['Procedure extended', 'Procedure verlengd', 'Verfahren verlängert'],
       amended: ['Amended', 'Gewijzigd', 'Geändert'],
@@ -116,7 +117,7 @@
     return normalized(entry.query).trim().split(/\s+/).filter(Boolean).every(word => haystack.includes(word));
   }
   function lastDecision(events) {
-    const decisive = new Set(['granted', 'refused', 'withdrawn', 'revoked', 'mixed']);
+    const decisive = new Set(['granted', 'refused', 'withdrawn', 'revoked', 'repealed', 'mixed']);
     return events.filter(event => decisive.has(event.status)).sort((a, b) => text(a.decisionDate || a.date).localeCompare(text(b.decisionDate || b.date)) || text(a.date).localeCompare(text(b.date)) || text(a.id).localeCompare(text(b.id))).at(-1);
   }
   function mergeResponse(previous, incoming) {
@@ -159,6 +160,7 @@
   }
   function warningLabel(value) {
     const code = typeof value === 'string' ? value : text(value?.code) || text(value?.errorCode);
+    if (['daily_ai_budget', 'ai_budget_unavailable'].includes(code) && window.planviewAIMessage) return window.planviewAIMessage(code);
     const labels = {
       notice_status_not_legal_finality: ['A publication status does not establish that a decision is legally final.', 'De publicatiestatus stelt niet vast dat een besluit onherroepelijk is.', 'Ein Veröffentlichungsstatus belegt keine Rechtskraft der Entscheidung.'],
       parcel_query_truncated: ['The parcel lookup returned only part of the available data.', 'De perceelzoekopdracht gaf slechts een deel van de beschikbare gegevens.', 'Die Flurstücksabfrage lieferte nur einen Teil der verfügbaren Daten.'],
@@ -582,8 +584,15 @@
     header.append(heading, refresh); node.append(header);
     node.append(el('p', 'pv-permits-intro', tr('Applications and decisions found for this location. Open a procedure to follow its published history.', 'Aanvragen en besluiten gevonden voor deze locatie. Open een procedure om het gepubliceerde verloop te volgen.', 'Gefundene Anträge und Entscheidungen für diesen Standort. Ein Verfahren öffnen, um den veröffentlichten Verlauf zu lesen.')));
     node.append(el('p', 'pv-permits-scope'));
-    node.append(questionForm());
-    node.append(el('h4', 'pv-permits-list-heading', tr('Permit history · loaded list', 'Vergunningverloop · geladen lijst', 'Antragsverlauf · geladene Liste')));
+    const listHeading = el('h4', 'pv-permits-list-heading', tr('Permit history · loaded list', 'Vergunningverloop · geladen lijst', 'Antragsverlauf · geladene Liste'));
+    listHeading.tabIndex = -1;
+    const jump = el('button', 'pv-permits-jump', tr('Go to procedure list', 'Naar de procedurelijst', 'Zur Verfahrensliste'));
+    jump.type = 'button';
+    jump.addEventListener('click', () => {
+      listHeading.focus({ preventScroll: true });
+      listHeading.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    });
+    node.append(jump, questionForm(), listHeading);
     const controls = el('div', 'pv-permits-controls');
     const views = el('div', 'pv-permits-views'); views.setAttribute('role', 'group'); views.setAttribute('aria-label', tr('Publication association', 'Publicatiekoppeling', 'Zuordnung der Veröffentlichungen'));
     for (const key of ['direct', 'general']) {
@@ -692,7 +701,7 @@
       const response = await fetch('/api/permits/search', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal });
       if (!response.ok) {
         let problem; try { problem = await response.json(); } catch {}
-        if (['weekly_search_limit', 'weekly_quota_unavailable'].includes(problem?.error) && window.planviewAIMessage) throw new Error(window.planviewAIMessage(problem.error));
+        if (['weekly_search_limit', 'weekly_quota_unavailable', 'daily_search_limit', 'daily_quota_unavailable', 'trial_expired', 'daily_ai_budget', 'ai_budget_unavailable'].includes(problem?.error) && window.planviewAIMessage) throw new Error(window.planviewAIMessage(problem.error));
         if (response.status === 401 || response.status === 403) throw new Error(tr('Sign in again to search permit publications.', 'Meld je opnieuw aan om vergunningspublicaties te doorzoeken.', 'Zum Durchsuchen der Bauanträge erneut anmelden.'));
         if (response.status === 429) throw new Error(tr('The publication service is busy. Wait a little and retry.', 'De publicatieservice is bezet. Wacht even en probeer opnieuw.', 'Der Veröffentlichungsdienst ist ausgelastet. Kurz warten und erneut versuchen.'));
         throw new Error(tr('Permit search is unavailable. Previously loaded publications and results remain available.', 'Vergunningen zoeken is niet beschikbaar. Eerder geladen publicaties en resultaten blijven beschikbaar.', 'Bauantragssuche ist nicht verfügbar. Bereits geladene Veröffentlichungen und Ergebnisse bleiben verfügbar.'));

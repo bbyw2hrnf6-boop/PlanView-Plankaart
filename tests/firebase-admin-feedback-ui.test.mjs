@@ -52,7 +52,7 @@ test('stored feedback is displayed verbatim as text without executing HTML or le
 });
 test('pagination encodes the opaque cursor, deduplicates and keeps the loaded-category filter explicit',async()=>{
  const h=harness();h.open();await h.response(page([item()],'opaque+/cursor=1'));
- const filter=h.get('filter');filter.value='map';filter.dispatch('change');assert.match(h.api.panel.textContent,/No entries in this category/);assert.match(h.api.panel.textContent,/filter applies to the entries loaded below/);
+ const filter=h.get('filter');filter.value='map';filter.dispatch('change');assert.match(h.api.panel.textContent,/No loaded entries match the selected filters/);assert.match(h.api.panel.textContent,/filter applies to the entries loaded below/);
  h.get('more').click();assert.equal(h.calls.at(-1).args[0],'/api/admin/feedback?cursor=opaque%2B%2Fcursor%3D1');assert.equal(h.get('more').disabled,true);
  await h.response(page([item(),item({id:secondId,text:'Map zoom could be smoother.',category:'map'})]));assert.equal(h.api.panel.querySelectorAll('.pv-feedback-card').length,1);assert.match(h.api.panel.textContent,/Map zoom could be smoother/);assert.equal(h.get('more'),null);
  h.get('filter').value='all';h.get('filter').dispatch('change');assert.equal(h.api.panel.querySelectorAll('.pv-feedback-card').length,2,'duplicate page receipts are not repeated');
@@ -126,4 +126,22 @@ test('ratings and section controls translate to German and Dutch without losing 
  ratingControl(h,'filter').value='down';ratingControl(h,'filter').dispatch('change');ratingControl(h,'filter').focus();h.translate('de');
  assert.equal(section(h,'notes').textContent,'Allgemeine Hinweise');assert.equal(section(h,'ratings').textContent,'Suchbewertungen');assert.match(ratings(h).textContent,/Unzufrieden/);assert.match(ratings(h).textContent,/Bauanträge/);assert.match(ratings(h).textContent,/Fehlgeschlagen/);assert.equal(ratingControl(h,'filter').value,'down');assert.equal(h.doc.activeElement,ratingControl(h,'filter'));
  h.translate('nl');assert.equal(section(h,'notes').textContent,'Algemene opmerkingen');assert.match(ratings(h).textContent,/Vergunninghistorie/);assert.match(ratings(h).textContent,/Ontevreden/);assert.equal(h.calls.length,1);
+});
+
+test('notes and ratings keep both authors distinct when filtering and refreshing',async()=>{
+ const h=harness(),third='testuser03';
+ h.open();await h.response(page([item(),item({id:secondId,user:third,category:'map',text:'Canal map note'})]));
+ const author=h.get('author');author.value=third;author.dispatch('change');
+ assert.equal(h.api.panel.querySelectorAll('.pv-feedback-card').length,1);
+ assert.match(h.api.panel.querySelector('.pv-feedback-card').textContent,/testuser03.*Canal map note/);
+ h.get('refresh').click();await h.response(page([item(),item({id:secondId,user:third,text:'Second note'})]));
+ assert.equal(h.get('author').value,third);assert.match(h.api.panel.querySelector('.pv-feedback-card').textContent,/Second note/);
+ section(h,'ratings').click();await h.response(page([ratingItem(),ratingItem({id:secondId,user:third,rating:'up'})]));
+ assert.equal(ratings(h).querySelectorAll('.pv-rating-card').length,2);
+ const ratingAuthor=ratingControl(h,'author');ratingAuthor.value=third;ratingAuthor.dispatch('change');
+ assert.equal(ratings(h).querySelectorAll('.pv-rating-card').length,1);
+ assert.match(ratings(h).querySelector('.pv-rating-card').textContent,/testuser03/);
+ assert.equal(ratings(h).querySelector('.pv-rating-summary').textContent,'Loaded ratings: 1 · Satisfied: 1 · Dissatisfied: 0');
+ ratingControl(h,'refresh').click();await h.response(page([ratingItem({user:'Unregistered author'})]));
+ assert.match(ratings(h).textContent,/Loading failed/);assert.doesNotMatch(ratings(h).textContent,/Unregistered author/);
 });

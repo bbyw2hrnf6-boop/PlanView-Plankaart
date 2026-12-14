@@ -1,4 +1,6 @@
 import {createHash, randomUUID} from 'node:crypto';
+import {isTestUserName, TEST_USER_NAME} from './login-policy.mjs';
+import {expiresAt} from './retention.mjs';
 
 export const FEEDBACK_CATEGORIES = Object.freeze([
   'uncategorized', 'interface', 'search', 'rules', 'permits', 'map', 'idea', 'other',
@@ -42,6 +44,10 @@ export function feedbackId(value) {
   return value.toLowerCase().replace('t', 'T').replace('z_', 'Z_');
 }
 function hash(value) { return createHash('sha256').update(value).digest('hex'); }
+function testerName(name = TEST_USER_NAME) {
+  if (!isTestUserName(name)) invalid();
+  return name;
+}
 function publicItem(snapshot) {
   const row = snapshot.data();
   const id = feedbackId(snapshot.id);
@@ -49,7 +55,7 @@ function publicItem(snapshot) {
   // Return only these explicit fields, even if other data ever enters the document.
   return {
     id, text: feedbackText(row.text), category: feedbackCategory(row.category),
-    createdAt, user: 'TestUser02',
+    createdAt, user: testerName(row.user),
   };
 }
 
@@ -59,7 +65,8 @@ export function createFeedbackStore(db, {now = () => Date.now(), id = randomUUID
   const limits = db.collection('planview_feedback_limits');
 
   return {
-    async submit(uid, value) {
+    async submit(uid, value, trustedTesterName = TEST_USER_NAME) {
+      const user = testerName(trustedTesterName);
       if (typeof uid !== 'string' || !uid || uid.length > 128) invalid();
       fields(value, ['text', 'category', 'submissionId'], ['text', 'submissionId']);
       const text = feedbackText(value.text), category = feedbackCategory(value.category);
@@ -92,9 +99,9 @@ export function createFeedbackStore(db, {now = () => Date.now(), id = randomUUID
         }
         // A collision must never replace a different submission.
         if (existingRecord.exists) throw new FeedbackError('feedback_unavailable', 503);
-        transaction.set(recordRef, {text, category, createdAt, user: 'TestUser02'});
-        transaction.set(receiptRef, {id: recordId, createdAt, contentHash});
-        transaction.set(limitRef, {timestamps: [...timestamps, currentTime]});
+        transaction.set(recordRef, {text, category, createdAt, user, expiresAt: expiresAt('feedback', currentTime)});
+        transaction.set(receiptRef, {id: recordId, createdAt, contentHash, expiresAt: expiresAt('reference', currentTime)});
+        transaction.set(limitRef, {timestamps: [...timestamps, currentTime], expiresAt: expiresAt('rate', currentTime)});
         return {receipt: {id: recordId, createdAt}, duplicate: false};
       });
     },
@@ -111,8 +118,9 @@ export function createFeedbackStore(db, {now = () => Date.now(), id = randomUUID
       }
       // Both cursor values preserve stable pages for simultaneous submissions.
       const result = await query.limit(PAGE_SIZE + 1).get();
-      const items = result.docs.slice(0, PAGE_SIZE).map(publicItem);
-      return {items, nextCursor: result.docs.length > PAGE_SIZE ? items.at(-1).id : null};
+      const cutoff = now();
+      const items = result.docs.slice(0, PAGE_SIZE).filter(doc => expiresAt('feedback', Date.parse(doc.id.slice(0, 24))) > cutoff).map(publicItem);
+      return {items, nextCursor: result.docs.length > PAGE_SIZE && items.length === PAGE_SIZE ? items.at(-1).id : null};
     },
 
     async categorize(value) {
@@ -121,10 +129,11 @@ export function createFeedbackStore(db, {now = () => Date.now(), id = randomUUID
       const reference = feedback.doc(recordId);
       return db.runTransaction(async transaction => {
         const snapshot = await transaction.get(reference);
-        if (!snapshot.exists) throw new FeedbackError('feedback_not_found', 404);
+        const expiry = expiresAt('feedback', Date.parse(recordId.slice(0, 24)));
+        if (!snapshot.exists || expiry <= now()) throw new FeedbackError('feedback_not_found', 404);
         const item = {...publicItem(snapshot), category};
         transaction.set(reference, {
-          text: item.text, category, createdAt: item.createdAt, user: 'TestUser02',
+          text: item.text, category, createdAt: item.createdAt, user: item.user, expiresAt: expiry,
         });
         return {item};
       });

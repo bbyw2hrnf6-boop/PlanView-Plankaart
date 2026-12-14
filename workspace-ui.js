@@ -3,7 +3,7 @@
   const $ = id => document.getElementById(id);
   const tr = (en, nl, de) => ({nl, de}[document.documentElement.lang] || en);
   const mobileMode=matchMedia('(max-width:900px)');
-  let layersOpen = !mobileMode.matches;
+  let layersOpen = !mobileMode.matches && document.body.dataset.mapLayout !== 'focus';
   let settingsTab = 'connections';
   const extraSettingsTabs = new Map();
   let lastFocus = null;
@@ -13,17 +13,23 @@
     const inspector = $('detail-panel').classList.contains('open');
     const workbench = !$('pv-workbench').hidden;
     const narrow = innerWidth < 1360;
+    if(mobileMode.matches && (inspector||workbench||research)) layersOpen=false;
     document.body.dataset.workspace = workbench ? 'collection' : 'map';
     document.body.dataset.inspector = inspector && !workbench ? 'open' : 'closed';
     document.body.dataset.left = workbench ? 'none' : research ? 'research' : layersOpen && !(narrow && inspector) ? 'layers' : 'none';
     $('sidebar').inert = document.body.dataset.left !== 'layers';
     $('detail-panel').inert = !inspector || workbench;
-    document.querySelector('.map-stage').inert = workbench;
+    const fullSheet = mobileMode.matches && (research || document.body.dataset.left==='layers' ||
+      inspector && $('detail-panel').classList.contains('pv-expanded') || workbench || document.body.dataset.ghTask==='home');
+    document.querySelector('.map-stage').inert = workbench || fullSheet;
+    document.querySelector('.topbar').inert = fullSheet;
+    $('pv-toolbar').inert = fullSheet;
+    document.body.classList.toggle('pv-phone-sheet',fullSheet);
     $('pv-layers').setAttribute('aria-pressed', String(document.body.dataset.left === 'layers'));
     $('pv-research').setAttribute('aria-pressed', String(research && !workbench));
     $('pv-research').setAttribute('aria-expanded', String(research && !workbench));
     syncMobileNav();syncMapChoices();
-    if(research||inspector||workbench){if($('mobile-map-options'))$('mobile-map-options').open=false;}
+    if(research||workbench||fullSheet){if($('mobile-map-options'))$('mobile-map-options').open=false;}
   }
 
   function syncMobileNav(){
@@ -37,7 +43,7 @@
     $('pv-map-ink').value = state.mapStyle;
     $('pv-perspective').value = state.perspective ? 'perspective' : '2d';
     $('pv-perspective').disabled = $('perspective-toggle').disabled;
-    const quick=$('mobile-perspective');if(quick){quick.disabled=$('pv-perspective').disabled;quick.setAttribute('aria-pressed',String(state.perspective));quick.querySelector('span').textContent=state.perspective?tr('2D map','2D-kaart','2D-Karte'):tr('3D buildings','3D-gebouwen','3D-Gebäude');}
+    const quick=$('mobile-perspective');if(quick){quick.disabled=$('pv-perspective').disabled;quick.setAttribute('aria-pressed',String(state.perspective));quick.querySelector('span').textContent=state.perspective?'2D':'3D';quick.title=state.perspective?tr('2D map','2D-kaart','2D-Karte'):tr('3D buildings','3D-gebouwen','3D-Gebäude');quick.setAttribute('aria-label',quick.title);}
     const map = state.perspective && state.perspectiveReady ? state.perspectiveMap : state.map;
     $('pv-basemap').title = state.baseMode === 'bgt' && map?.getZoom() < 15
       ? tr('BGT appears from zoom 15; street map is shown now.', 'BGT verschijnt vanaf zoom 15; nu zie je de stratenkaart.', 'BGT ab Zoom 15; aktuell wird die Straßenkarte angezeigt.') : '';
@@ -58,11 +64,16 @@
     };
     $('pv-layers').onclick = () => {
       const visible = document.body.dataset.left === 'layers';
+      if(mobileMode.matches){window.planviewAdvanced.cancelDrawing();window.planviewUI.stopMeasure();}
       if (!$('pv-workbench').hidden || innerWidth < 1360 && $('detail-panel').classList.contains('open')) window.planviewUI.setView('explore');
       window.planviewAdvanced.setOpen(false, {focus:false});
       layersOpen = !visible; syncLayout();
     };
-    $('close-layers').onclick = () => { layersOpen = false; syncLayout(); $('pv-layers').focus(); };
+    $('close-layers').onclick = () => {
+      layersOpen = false; syncLayout();
+      const trigger=mobileMode.matches?document.querySelector('#pv-mobile-nav [data-mobile-tool=layers]'):$('pv-layers');
+      trigger?.focus({preventScroll:true});
+    };
     const choices = document.createElement('div'); choices.className = 'workspace-map-choices';
     choices.innerHTML = `<label><span class="sr-only" id="pv-basemap-label"></span><select id="pv-basemap" aria-labelledby="pv-basemap-label"></select></label><label><span class="sr-only" id="pv-ink-label"></span><select id="pv-map-ink" aria-labelledby="pv-ink-label"></select></label><label><span class="sr-only" id="pv-perspective-label"></span><select id="pv-perspective" aria-labelledby="pv-perspective-label"></select></label>`;
     toolbar.append(choices);
@@ -89,18 +100,18 @@
     const toolbar=$('pv-toolbar'),choices=toolbar.querySelector('.workspace-map-choices');
     const quick=document.createElement('button');quick.id='mobile-perspective';quick.type='button';quick.className='mobile-only-tool';quick.dataset.pvManaged='';quick.innerHTML=`${icon('building')}<span></span>`;
     quick.onclick=()=>{$('pv-perspective').value=state.perspective?'2d':'perspective';$('pv-perspective').dispatchEvent(new Event('change'));};
-    const options=document.createElement('details');options.id='mobile-map-options';options.className='mobile-only-tool';options.dataset.pvManaged='';options.innerHTML=`<summary>${icon('settings')}<span></span></summary><div class="mobile-map-menu"><div class="mobile-draw-tools"></div></div>`;
+    const options=document.createElement('details');options.id='mobile-map-options';options.className='mobile-only-tool';options.dataset.pvManaged='';options.innerHTML=`<summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg><span></span></summary><div class="mobile-map-menu"><div class="mobile-draw-tools"></div></div>`;
     toolbar.append(quick,options);
     for(const id of ['pv-draw','pv-measure'])$(id).addEventListener('click',()=>options.open=false);
     function place(){
-      if(mobileMode.matches){options.querySelector('.mobile-map-menu').prepend(choices);options.querySelector('.mobile-draw-tools').append($('pv-draw'),$('pv-measure'));}
+      if(mobileMode.matches){options.querySelector('.mobile-draw-tools').before(choices);options.querySelector('.mobile-draw-tools').append($('pv-draw'),$('pv-measure'));}
       else{options.open=false;toolbar.insertBefore($('pv-draw'),quick);toolbar.insertBefore($('pv-measure'),quick);toolbar.insertBefore(choices,quick);}
       syncMapChoices();syncLayout();
     }
     options.addEventListener('toggle',()=>options.querySelector('summary').setAttribute('aria-expanded',String(options.open)));
-    document.addEventListener('pointerdown',event=>{if(options.open&&!options.contains(event.target))options.open=false;});
+    document.addEventListener('pointerdown',event=>{if(options.open&&!options.contains(event.target)&&event.target.id!=='phone-tools-scrim')options.open=false;});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&options.open){event.preventDefault();event.stopImmediatePropagation();options.open=false;options.querySelector('summary').focus();}},true);
-    window.addEventListener('planview-mobile-map',()=>{layersOpen=false;options.open=false;});
+    window.addEventListener('planview-mobile-map',()=>{layersOpen=false;options.open=false;syncLayout();});
     mobileMode.addEventListener('change',()=>{if(mobileMode.matches)layersOpen=false;place();});
     place();
     let frame=0;
@@ -148,6 +159,7 @@
       const active = button.dataset.settingsTab === tab;
       button.setAttribute('aria-selected', String(active)); button.tabIndex = active ? 0 : -1;
       if (active && focus) button.focus();
+      if (active && mobileMode.matches && !$('services-dialog').hidden) button.scrollIntoView({block:'nearest',inline:'nearest'});
     });
     extraSettingsTabs.get(tab)?.onSelect?.();
   }
@@ -158,6 +170,7 @@
     tabs.innerHTML = `<button type="button" role="tab" id="settings-connections-tab" data-settings-tab="connections" aria-controls="workspace-connections"></button><button type="button" role="tab" id="settings-appearance-tab" data-settings-tab="appearance" aria-controls="workspace-appearance"></button>`;
     const connections = document.createElement('section'); connections.id = 'workspace-connections'; connections.setAttribute('role', 'tabpanel'); connections.setAttribute('aria-labelledby', 'settings-connections-tab');
     [...form.children].filter(n => !n.classList.contains('services-heading')).forEach(n => connections.append(n));
+    if($('routing-settings'))connections.append($('routing-settings'));
     const appearance = document.createElement('section'); appearance.id = 'workspace-appearance'; appearance.dataset.pvManaged = '';  appearance.setAttribute('role', 'tabpanel'); appearance.setAttribute('aria-labelledby', 'settings-appearance-tab');
     appearance.innerHTML = `<label for="pv-theme" id="workspace-theme-label"></label><div class="workspace-theme-choices"><button type="button" data-theme-choice="day"><span class="theme-swatch swatch-day" aria-hidden="true"><i></i><i></i><i></i></span><span></span></button><button type="button" data-theme-choice="night"><span class="theme-swatch swatch-night" aria-hidden="true"><i></i><i></i><i></i></span><span></span></button><button type="button" data-theme-choice="sand"><span class="theme-swatch swatch-sand" aria-hidden="true"><i></i><i></i><i></i></span><span></span></button></div><div id="workspace-system-choice"><label class="workspace-system-label"><input type="checkbox" id="workspace-system-theme"><span id="workspace-system-label"></span></label></div><p id="workspace-theme-note"></p><label for="workspace-language" id="workspace-language-label"></label><select id="workspace-language"><option value="de">Deutsch</option><option value="nl">Nederlands</option><option value="en">English</option></select><p id="workspace-local-note"></p>`;
     form.append(tabs, connections, appearance);
@@ -241,17 +254,18 @@
     $('pv-perspective').title = tr('Perspective shows 3DBAG building volumes; planning geometry remains two-dimensional.','Perspectief met 3DBAG-gebouwvolumes; plangeometrie blijft tweedimensionaal.','Perspektive mit 3DBAG-Gebäudevolumen; die Plangeometrie bleibt zweidimensional.');
     $('settings-connections-tab').textContent = tr('Connections','Verbindingen','Verbindungen');
     $('settings-appearance-tab').textContent = tr('Appearance & language','Weergave & taal','Darstellung & Sprache');
-    $('workspace-theme-label').textContent = tr('Choose your workspace','Kies je werkruimte','Deine Arbeitsoberfläche');
+    $('workspace-theme-label').textContent = tr('Colour theme','Kleurthema','Farbschema');
     for (const [theme, labels] of Object.entries({day:['Day','Dag','Tag'],night:['Night','Nacht','Nacht'],sand:['Sand','Zand','Sand']})) document.querySelector(`[data-theme-choice="${theme}"] > span:last-child`).textContent = tr(...labels);
     $('workspace-system-label').textContent = tr('Follow system appearance','Systeemweergave volgen','Darstellung des Systems übernehmen');
     $('workspace-theme-note').textContent = tr('Official map colours stay the same in every theme.','Officiële kaartkleuren blijven gelijk in elk thema.','Amtliche Kartenfarben bleiben in allen Themes gleich.');
     $('workspace-language-label').textContent = tr('Interface language','Interfacetaal','Sprache der Oberfläche');
     $('workspace-local-note').textContent = tr('Your appearance and language are saved on this device.','Je weergave en taal worden op dit apparaat bewaard.','Darstellung und Sprache werden auf diesem Gerät gespeichert.');
     $('workspace-find').textContent = tr('Start a search','Start een zoekopdracht','Recherche starten');
+    $('services-close').setAttribute('aria-label',tr('Close settings','Instellingen sluiten','Einstellungen schließen'));
     $('services-settings').setAttribute('aria-label',tr('Settings','Instellingen','Einstellungen'));
     $('services-settings').title = tr('Settings','Instellingen','Einstellungen');
     document.querySelectorAll('#language option').forEach(option => { option.textContent = option.value.toUpperCase(); });
-    if($('mobile-map-options'))$('mobile-map-options').querySelector('summary span').textContent=tr('Map options','Kaartopties','Kartenoptionen');
+    if($('mobile-map-options'))$('mobile-map-options').querySelector('summary span').textContent=tr('Tools','Gereedschap','Werkzeuge');
     syncMobileNav();syncMapChoices(); updateThemeSelection();
   }
 
@@ -290,6 +304,14 @@
     new ResizeObserver(resizeWorkspaceMaps).observe(document.querySelector('.map-stage'));
     window.addEventListener('planview-search-open', e => { if (e.detail.open) layersOpen = false; queueMicrotask(syncLayout); });
     window.addEventListener('planview-view-change', syncLayout);
+    window.addEventListener('planview-nav-ready',syncMobileNav);
+    new MutationObserver(() => {
+      const home = document.body.dataset.ghTask === 'home';
+      if (mobileMode.matches && home !== document.body.classList.contains('pv-atlas-home')) {
+        document.body.classList.toggle('pv-atlas-home', home);
+        syncLayout();
+      }
+    }).observe(document.body,{attributes:true,attributeFilter:['data-gh-task']});
     window.addEventListener('planview-language-change', translateWorkspace);
     window.addEventListener('resize', () => {
       if (innerWidth < 1360 && !$('advanced-panel').hidden && $('detail-panel').classList.contains('open')) window.planviewUI.closeInspector();
@@ -303,11 +325,11 @@
       const menu = document.querySelector('.pv-action-menu[open]');
       if (menu) { e.preventDefault(); e.stopImmediatePropagation(); menu.open = false; menu.querySelector('summary')?.focus(); return; }
       if (!$('search-results').hidden) { e.preventDefault(); e.stopImmediatePropagation(); $('search-results').hidden = true; $('search').focus(); return; }
-      if (window.planviewAdvanced.drawing) { e.preventDefault(); e.stopImmediatePropagation(); window.planviewAdvanced.cancelDrawing(); $('pv-draw').focus(); return; }
+      if (window.planviewAdvanced.drawing) { e.preventDefault(); e.stopImmediatePropagation(); window.planviewAdvanced.cancelDrawing({restore:true}); if(!mobileMode.matches)$('pv-draw').focus(); return; }
       if (document.body.classList.contains('pv-measuring')) return;
       if ($('detail-panel').classList.contains('open')) { e.preventDefault(); e.stopImmediatePropagation(); window.planviewUI.closeInspector(); return; }
       if (!$('advanced-panel').hidden) { e.preventDefault(); e.stopImmediatePropagation(); window.planviewAdvanced.setOpen(false); $('pv-research').focus(); return; }
-      if (layersOpen && document.body.dataset.left === 'layers') { e.preventDefault(); e.stopImmediatePropagation(); layersOpen = false; syncLayout(); $('pv-layers').focus(); }
+      if (layersOpen && document.body.dataset.left === 'layers') { e.preventDefault(); e.stopImmediatePropagation(); $('close-layers').click(); }
     }, true);
     syncLayout();
   });

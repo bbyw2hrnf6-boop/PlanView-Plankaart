@@ -123,3 +123,26 @@ test('central DSO references use the owner key for guest requests, validate coor
  const failed=await run(e,'test-user',path,undefined,async()=>new Response(dso,{status:401}));assert.equal(failed.status,502);assert.deepEqual(await failed.json(),{error:'dso_references_unavailable'});
  assert.ok(e.sqlite.prepare('SELECT busy_until FROM ai_usage').all().every(row=>row.busy_until===0));
 });
+
+test('automatic point screening accepts fixed topics and reports missing DSO access without calling AI',async()=>{
+  const e=env(),body={topic:'height',point:{x:176000,y:318000}},unexpected=()=>assert.fail('unexpected external call');
+  const result=await run(e,'owner','/api/rules/evidence',body,unexpected);
+  assert.equal(result.status,200);
+  const evidence=await result.json();
+  assert.equal(evidence.error,'dso_key_missing');
+  assert.equal(evidence.coverage.complete,false);
+  for(const payload of [{...body,topic:['height']},{...body,sources:[]},{...body,point:{x:0,y:0}}]){
+    assert.equal((await run(e,'owner','/api/rules/evidence',payload,unexpected)).status,400);
+  }
+  assert.equal((await run(e,null,'/api/rules/evidence',body,unexpected)).status,401);
+  assert.equal((await run(e,'owner','/api/permits/discover',{municipality:{name:'Maastricht'},query:'custom'},unexpected)).status,400);
+});
+
+test('rule screening retrieves an explicit floor count even when the article has no height in metres',async()=>{
+  const {evidenceInput}=await import('../cloud/lib/planning-rule-evidence.mjs');
+  const {rankRuleSources}=await import('../cloud/lib/rule-answer.mjs');
+  const text='Een hoofdgebouw mag uit maximaal twee bouwlagen bestaan.';
+  const source={id:'a',documentId:'D',article:'A',text,applicability:'point'};
+  const query=evidenceInput({point:{x:176000,y:318000},topic:'height'}).query;
+  assert.equal(rankRuleSources({sources:[source]},query).sources[0].text,text);
+});

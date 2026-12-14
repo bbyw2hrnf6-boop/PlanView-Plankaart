@@ -12,6 +12,7 @@ import gzip
 import hashlib
 import http.client
 import json
+import math
 import time
 import urllib.parse
 import urllib.request
@@ -104,26 +105,54 @@ def write_json(path, value):
     temporary.replace(path)
 
 
+def write_geometry(directory, kind, records):
+    payload = gzip.compress(json.dumps(records, ensure_ascii=False, separators=(',', ':')).encode(), mtime=0)
+    filename = f'{kind}-{hashlib.sha256(payload).hexdigest()[:16]}.json.gz'
+    if len(payload) >= 25 * 1024 * 1024:
+        raise RuntimeError(f'{kind}: geometry asset exceeds hosting size limit')
+    path = directory / filename
+    if path.exists():
+        if path.read_bytes() != payload:
+            raise RuntimeError(f'{kind}: unexpected geometry content-hash collision')
+    else:
+        temporary = path.with_suffix('.gz.tmp')
+        temporary.write_bytes(payload)
+        temporary.replace(path)
+    return f'data/context/{filename}'
+
+
+def write_spatial_index(groups, metadata, geometry_files):
+    """Partition large layers without cutting polygons or duplicating cross-border objects."""
+    directory = OUT.parent / 'context'
+    tiles = {}
+    for kind, records in groups.items():
+        if (directory / Path(geometry_files[kind]).name).stat().st_size < 512 * 1024:
+            continue
+        # Use finer partitions for the especially detailed town outlines.
+        step = {'town': .35, 'industry': .5}.get(kind, .75)
+        cells = {}
+        for i, record in enumerate(records):
+            point = record['point']
+            cell = math.floor(point['lng']/step), math.floor(point['lat']/step)
+            cells.setdefault(cell, []).append((i, record))
+        tiles[kind] = []
+        for rows in cells.values():
+            # Query full extents, never just the cell containing the centre.
+            west, south, east, north = zip(*(row['extent'] for _, row in rows))
+            tiles[kind].append({'bbox': [min(west), min(south), max(east), max(north)],
+                                'count': len(rows), 'path': write_geometry(directory, kind+'-tile', rows)})
+    write_json(directory / 'spatial-index.json.gz', {
+        **metadata, 'geometryFiles': geometry_files, 'spatialVersion': 1,
+        'counts': {kind: len(records) for kind, records in groups.items()}, 'tiles': tiles,
+    })
+
+
 def write_context(items, metadata, camping):
     """Publish a small index and lazily loaded geometry groups, each under 25 MB."""
     directory = OUT.parent / 'context'
     directory.mkdir(exist_ok=True)
     groups = {'camping': items['camping'], 'town': items['towns'], 'industry': items['industry'], **items['features']}
-    geometry_files = {}
-    for kind, records in groups.items():
-        payload = gzip.compress(json.dumps(records, ensure_ascii=False, separators=(',', ':')).encode(), mtime=0)
-        filename = f'{kind}-{hashlib.sha256(payload).hexdigest()[:16]}.json.gz'
-        if len(payload) >= 25 * 1024 * 1024:
-            raise RuntimeError(f'{kind}: geometry asset exceeds hosting size limit')
-        path = directory / filename
-        if path.exists():
-            if path.read_bytes() != payload:
-                raise RuntimeError(f'{kind}: unexpected geometry content-hash collision')
-        else:
-            temporary = path.with_suffix('.gz.tmp')
-            temporary.write_bytes(payload)
-            temporary.replace(path)
-        geometry_files[kind] = f'data/context/{filename}'
+    geometry_files = {kind: write_geometry(directory, kind, rows) for kind, rows in groups.items()}
     def index(records):
         return [{key: value for key, value in record.items() if key != 'geometry' or record['geometry']['type'] == 'Point'} for record in records]
     compact_items = {key: index(items[key]) for key in ('camping', 'towns', 'industry')}
@@ -136,6 +165,7 @@ def write_context(items, metadata, camping):
     # last, after every immutable geometry file has been written successfully.
     write_json(OUT, manifest)
     write_json(OUT.with_suffix('.json.gz'), manifest)
+    write_spatial_index(groups, metadata, geometry_files)
 
 
 def main(cache_dir=None):

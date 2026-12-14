@@ -1,3 +1,4 @@
+import {pinnedTestAccount} from './login-policy.mjs';
 import {SearchFeedbackError, searchFeedbackId} from './search-feedback-store.mjs';
 
 const json = (value, status = 200) => Response.json(value, {
@@ -16,19 +17,19 @@ async function body(request) {
   if (Object.keys(value).some(key => !allowed.includes(key)) || allowed.some(key => !Object.hasOwn(value, key))) invalid();
   return value;
 }
-export function createSearchFeedbackApi({store, ownerUid, testUserUid}) {
+export function createSearchFeedbackApi({store, ownerUid, testUserUid, testUser03Uid = () => ''}) {
   return async (request, user) => {
     const url = new URL(request.url), admin = url.pathname === '/api/admin/search-feedback';
     if (!admin && url.pathname !== '/api/search-feedback') return null;
-    const owner = ownerUid(), tester = testUserUid();
+    const owner = ownerUid(), tester = pinnedTestAccount(user, testUserUid(), testUser03Uid());
     if (admin) {
       if (!owner || user !== owner) return json({error: 'admin_required'}, 403);
-    } else if (!tester || user !== tester || user === owner) return json({error: 'test_user_required'}, 403);
+    } else if (!tester || user === owner) return json({error: 'test_user_required'}, 403);
     try {
       if (request.method !== (admin ? 'GET' : 'POST')) return json({error: 'method_not_allowed'}, 405);
       if (!admin) {
         if (url.search) invalid();
-        const result = await store.submit(user, await body(request));
+        const result = await store.submit(user, await body(request), tester.name);
         return json({ok: true, ...result.receipt}, result.duplicate ? 200 : 201);
       }
       const keys = [...url.searchParams.keys()];

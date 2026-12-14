@@ -6,7 +6,7 @@
   const tr=(en,nl,de)=>({nl,de}[document.documentElement.lang]||en);
   function render(){
     let footer=document.getElementById('planview-hosting-status');
-    if(!footer){footer=document.createElement('p');footer.id='planview-hosting-status';footer.dataset.pvManaged='';footer.className='section-help';document.getElementById('services-form')?.append(footer);}
+    if(!footer){footer=document.createElement('p');footer.id='planview-hosting-status';footer.dataset.pvManaged='';footer.className='section-help';(document.getElementById('workspace-connections')||document.getElementById('services-form'))?.append(footer);}
     footer.replaceChildren();
     const release=window.planviewRuntime.release;
     footer.append(document.createTextNode(`${isLocal?tr('Local','Lokaal','Lokal'):tr('Web version','Webversie','Webversion')} · ${release?.version||tr('Version unavailable','Versie niet beschikbaar','Version nicht verfügbar')} · `));

@@ -16,12 +16,13 @@ function result(){return {point:{lat:52.005,lng:5.005},name:'Example area',munic
  town:{km:.345678912,accuracy:'geometry',item:{name:'Town Exact',source:'PDOK TOP10NL'}},
  road:{km:.456789123,accuracy:'geometry',item:{name:'Road Exact',source:'PDOK TOP10NL'}}};}
 function between(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,`function boundary exists: ${start}`);return source.slice(a,b);}
-function harness(){
+function harness({events,accountStorage}={}){
  const nodes=new Map(),storage=new Map(),downloads=[];
  const node=id=>{if(!nodes.has(id))nodes.set(id,{value:id==='advanced-query'?'quiet clay soil':'',innerHTML:'',textContent:'',dataset:{},style:{},hidden:false,scrollTop:0,classList:{add(){},remove(){},toggle(){},contains(){return false;}},getAttribute(){return null;},setAttribute(){},querySelector(){return null;},querySelectorAll(){return [];},scrollTo(){},scrollIntoView(){},focus(){},contains(){return false;}});return nodes.get(id);};
  const context=vm.createContext({console,Event,CustomEvent,AbortController,Map,Set,URLSearchParams,Date,Promise,setTimeout,clearTimeout,setInterval,clearInterval,innerWidth:1200,downloads,
   document:{documentElement:{lang:'en'},body:node('body'),getElementById:node,querySelectorAll:()=>[],querySelector:()=>null,createElement:()=>node('new')},
-  window:{addEventListener(){},dispatchEvent(){},PlanViewSearchCore:core,PlanViewEnvironmentScreen:environment,innerWidth:1200},
+  window:{addEventListener:events?.addEventListener.bind(events)||(()=>{}),dispatchEvent:events?.dispatchEvent.bind(events)||(()=>{}),
+    PlanViewAccountStorage:accountStorage,PlanViewSearchCore:core,PlanViewJourneyCore:require('../desktop-journey-core.js'),PlanViewEnvironmentScreen:environment,innerWidth:1200},
   localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},
   state:{request:0,saved:[],selected:null,map:{fitBounds(){}}},crypto:{randomUUID:()=> 'saved-id'},
   L:{latLngBounds:()=>({pad:()=>({})}),latLng:()=>({distanceTo:()=>9000})},
@@ -35,12 +36,12 @@ function harness(){
   fetchDataJSON:async()=>({features:{station:[{point:{lat:51,lng:4},name:'Approximate station'}],park:[{point:{lat:51,lng:4},name:'Approximate park'}]},industry:[{point:{lat:51,lng:4},name:'Approximate industry'}]}),
   fetch:async url=>({ok:true,json:async()=>url==='/api/settings'?{configured:{dso:false}}:{features:[]}}),
   matchMedia:()=>({matches:true}),drawSelection(){},navigateToPoint(){},renderDetails(){},renderLegend(){},renderSaved(){},updateLayers(){},loadRegion:async()=>{},showToast(){},
-  persistSaved(){storage.set('saved-test',JSON.stringify(context.state.saved));}
+  persistSaved(records=context.state.saved){storage.set('saved-test',JSON.stringify(records));return true;}
  });
  const app=read('app.js');
  vm.runInContext(between(app,'function saveCurrent(){','function buildCaseBrief(){')+between(app,'function buildCaseBrief(){','function wireCaseActions(')+between(app,'function parcelAtPoint(','// Selection marks')+between(app,'async function selectPoint(p){','async function loadOverlayForSelection('),context);
  const smart=read('smart-search.js');
- vm.runInContext(smart.replace(/\}\)\(\);\s*$/,`globalThis.searchHarness={openResult};setOpen=()=>{};setSearchTab=()=>{};})();`),context);
+ vm.runInContext(smart.replace(/\}\)\(\);\s*$/,`globalThis.searchHarness={openResult,rememberSearch,clearHistory};setOpen=()=>{};setSearchTab=()=>{};})();`),context);
  const ui=read('interface.js');
  vm.runInContext(ui.replace(/\}\)\(\);\s*$/,`globalThis.interfaceHarness={snapshot,resultSnapshot,openSnapshot,siteBriefText,addCompare,enrichCompare,renderWorkbench,ui};setView=view=>{ui.view=view;};updateNav=()=>{};download=(...args)=>downloads.push(args);})();`),context);
  return {context,api:context.interfaceHarness,search:context.searchHarness,node,storage,downloads,settle:async()=>{await new Promise(setImmediate);await new Promise(setImmediate);}};
@@ -53,6 +54,27 @@ test('direct result→comparison retains environmental evidence, criteria and ex
  h.api.addCompare(snapshot);await h.settle();assertEvidence(h.api.ui.compare[0],r);
  const stored=JSON.parse(h.storage.get('planview-compare-v2'))[0];assertEvidence(stored,r);
  assert.equal(stored.distances.park.km,0,'zero geometric distance is not replaced by approximate context');
+});
+test('parcel-distance evidence survives result → comparison / inspector → local save → reopen',async()=>{
+ const h=harness(),r=result(),updated='2026-12-08T12:00:00Z',url='https://api.pdok.nl/kadaster/brt-top10nl/ogc/v1/collections/waterdeel_vlak/items/w1?f=html';
+ r.searchCriteria.distanceRules={surface_water:{maxKm:.1}};
+ r.distances={surface_water:{km:.06,distanceM:60,status:'pass',accuracy:'upper-bound',coverageComplete:false,checkedAt:updated,reason:'mapped-water-within-rule',method:'local-metric-polygon-distance',
+   from:{lat:52,lng:5},to:{lat:52.0005,lng:5},bounds:{maxKm:{limitKm:.1,status:'pass'}},
+   item:{id:'w1',name:'Meer',source:'PDOK TOP10NL',url,date:'2003-01-01',geometry:feature.geometry}}};
+ const cmp=require('../comparison-core.js'),check=saved=>{
+   const evidence=saved.distances.surface_water;
+   assert.equal(evidence.checkedAt,updated);assert.equal(evidence.item.url,url);
+   assert.equal(evidence.item.geometry,undefined);assert.equal(evidence.item.date,'2003-01-01');
+   assert.equal(evidence.from.lat,52);assert.equal(evidence.to.lat,52.0005);
+   const cell=cmp.evaluate([saved],saved.searchCriteria).rows.find(row=>row.key==='surface_water').cells[0];
+   assert.equal(cell.status,'pass');assert.equal(cell.upperBound,true);assert.equal(cell.source.url,url);
+   assert.equal(cell.source.dataDate,'2003-01-01');assert.equal(cell.checkedAt,updated);
+ };
+ const snapshot=h.api.resultSnapshot(r);check(snapshot);h.api.addCompare(snapshot);await h.settle();
+ check(JSON.parse(h.storage.get('planview-compare-v2'))[0]);
+ h.search.openResult(r);await h.settle();check(h.api.snapshot());
+ h.context.saveCurrent();const saved=JSON.parse(h.storage.get('saved-test'))[0];check(saved);
+ h.api.openSnapshot(saved);await h.settle();check(h.api.snapshot());
 });
 test('result→real detail selection→save→comparison preserves criteria, source provenance and precise distances',async()=>{
  const h=harness(),r=result();h.search.openResult(r);await h.settle();
@@ -111,4 +133,138 @@ test('refreshing environmental models preserves earlier parcel checks only for t
   }
   h.context.saveCurrent();assert.deepEqual(plain(h.context.state.saved[0].parcelEvidence),plain(snapshot.parcelEvidence));
  }
+});
+
+function persistenceHarness({events=new EventTarget(),accountStorage}={}){
+ const h=harness({events,accountStorage}),c=h.context;
+ c.window.PlanViewCompareCore=require('../comparison-core.js');
+ c.matchMedia=()=>({matches:true,addEventListener(){}});
+ c.localStorage.removeItem=key=>h.storage.delete(key);
+ c.document.body.append=()=>{};
+ c.document.createElement=()=>h.dialog=Object.assign(new EventTarget(),{dataset:{},remove(){},showModal(){},setAttribute(){}});
+ h.close=value=>{h.dialog.returnValue=value;h.dialog.dispatchEvent(new Event('close'));};
+ h.node('pv-case-delete-dialog').remove=()=>{};
+ vm.runInContext(between(read('app.js'),'function loadSaved(){','function renderSaved(){'),c);
+ events.addEventListener('planview-storage-change',c.loadSaved);
+ vm.runInContext(read('comparison-ui.js'),c);
+ return h;
+}
+
+test('direct site brief includes the rejected target, actual evidence, open checks and rule source',()=>{
+ const h=harness(),r=result();
+ r.searchCriteria.planningIntent={project:'additional_storey',checks:['building_height'],targetStoreys:3};
+ r.heightEvidence={state:'checked',plans:{state:'mapped',maxStoreys:2},model:{state:'modelled',estimatedStoreys:1},checkedAt:'2026-11-12T10:00:00Z'};
+ r.heightAssessment=require('../height-screen.js').assessment(r.heightEvidence,r.searchCriteria.planningIntent);
+ r.planningStatus='negative';r.planningConflict='height';
+ r.planningRuleEvidence={sources:[{url:'https://example.test/plan#article-7',article:'Article 7',text:'Maximaal 2 bouwlagen'}]};
+ const text=h.api.siteBriefText(h.api.resultSnapshot(r));
+ for(const expected of ['Target storeys: 3','Maximum storeys: 2','Existing storeys (model estimate): 1','Height check: blocked',
+   'The requested total exceeds','Conflict: height','Article 7','https://example.test/plan#article-7','2026-11-12T10:00:00Z',
+   '52.005','5.005','parcel-123','NL.IMRO.test','Checks still open'])assert.ok(text.includes(expected),expected);
+});
+
+test('both save actions preserve all thirty cases on cancel, and offer an export of the new one',async()=>{
+ const h=persistenceHarness(),c=h.context,ui=c.window.planviewUI;
+ const saved=Array.from({length:30},(_,index)=>({id:String(index),lat:51+index*.001,lng:5,label:'Other '+index,notes:'Keep '+index}));
+ c.state.saved=plain(saved);c.persistSaved();
+ const before=h.storage.get('planview-saved-v1'),r=result();
+ assert.equal(ui.saveResult(r),false);assert.match(h.dialog.innerHTML,/30 places/);h.close('cancel');
+ assert.deepEqual(plain(c.state.saved),saved);assert.equal(h.storage.get('planview-saved-v1'),before);
+ h.api.openSnapshot(h.api.resultSnapshot(r));await h.settle();
+ assert.equal(c.saveCurrent(),false);h.close('export');
+ assert.match(h.downloads.at(-1)[1],/NL.IMRO.test/);
+ assert.deepEqual(plain(c.state.saved),saved);assert.equal(h.storage.get('planview-saved-v1'),before);
+});
+
+test('a refused write never creates a bookmark in either save path and the unsaved case can be exported',async()=>{
+ const h=persistenceHarness(),c=h.context,ui=c.window.planviewUI,r=result(),toasts=[];
+ c.showToast=value=>toasts.push(value);
+ c.localStorage.setItem=()=>{throw Error('quota');};
+ assert.equal(ui.saveResult(r),false);assert.equal(ui.savedCount,0);h.close('export');
+ assert.match(h.downloads.at(-1)[1],/parcel-123/);
+ h.api.openSnapshot(h.api.resultSnapshot(r));await h.settle();
+ assert.equal(c.saveCurrent(),false);assert.equal(ui.savedCount,0);h.close('cancel');
+ assert.equal(toasts.includes('Area saved on this device.'),false);
+ c.loadSaved();assert.equal(ui.savedCount,0);
+});
+
+test('full deletion removes notes and their history even after comparison removal, reload and re-add',async()=>{
+ for(const removeFirst of [true,false]){
+  const h=persistenceHarness(),c=h.context,ui=c.window.planviewUI,r=result();
+  ui.saveResult(r);const item=ui.saved[0];
+  h.api.addCompare(item);await h.settle();
+  ui.setSharedNote(item,'first-private-note');ui.setSharedNote(item,'second-private-note',{source:'comparison'});
+  if(removeFirst)ui.removeCompare(0);
+  ui.confirmRemoveCase(item);h.close('cancel');assert.equal(ui.savedCount,1);
+  ui.confirmRemoveCase(item);assert.match(h.dialog.innerHTML,/comparison entry/);h.close('delete');
+  assert.equal(ui.compareCount,0);assert.equal(ui.savedCount,0);
+  for(const raw of h.storage.values())assert.doesNotMatch(raw,/private-note/);
+  const reopened=persistenceHarness();
+  for(const [key,value] of h.storage)reopened.storage.set(key,value);
+  reopened.context.window.dispatchEvent(new Event('planview-storage-change'));
+  reopened.api.addCompare(reopened.api.resultSnapshot(r));await reopened.settle();
+  assert.equal(reopened.context.window.planviewUI.getSharedNote(r.point),'');
+  for(const raw of reopened.storage.values())assert.doesNotMatch(raw,/private-note/);
+ }
+});
+
+test('a partial delete failure restores previous saved and comparison entries',async()=>{
+ const h=persistenceHarness(),c=h.context,ui=c.window.planviewUI;
+ ui.saveResult(result());const item=ui.saved[0];
+ h.api.addCompare(item);await h.settle();ui.setSharedNote(item,'preserve me');
+ const before=Array.from(h.storage),write=c.localStorage.setItem;
+ c.localStorage.setItem=(key,value)=>{if(key==='planview-comparison-workspace-v1')throw Error('write refused');write(key,value);};
+ ui.confirmRemoveCase(item);h.close('delete');assert.deepEqual(Array.from(h.storage),before);
+ assert.equal(ui.savedCount,1);assert.equal(ui.compareCount,1);assert.equal(ui.getSharedNote(item),'preserve me');
+});
+
+test('one browser switches accounts without exposing cases, comparison details, search text or bounds',async()=>{
+ const {createAccountStorage}=await import('../firebase/browser/account-storage.mjs');
+ let uid,storage;
+ const events=new EventTarget();
+ const gate=createAccountStorage({currentUid:()=>uid,storage:()=>storage,onChange:()=>events.dispatchEvent(new Event('planview-storage-change'))});
+ const h=persistenceHarness({events,accountStorage:gate.store}),c=h.context,ui=c.window.planviewUI;
+ storage=c.localStorage;
+ const history=()=>plain(c.window.planviewAdvanced.history);
+ c.loadSaved();assert.equal(ui.savedCount,0);assert.deepEqual(history(),[]);
+ uid='first-user';await gate.activate('project',uid);
+ ui.saveResult(result());const item=ui.saved[0];h.api.addCompare(item);await h.settle();
+ ui.setSharedNote(item,'first private note');
+ h.search.rememberSearch('first search',{name:'View',bounds:{getWest:()=>5,getSouth:()=>51,getNorth:()=>52,getEast:()=>6}},{phase:'complete',reason:'results'});
+ assert.deepEqual(history()[0].bounds,[51,5,52,6]);
+ assert.ok(gate.store.getItem('planview-comparison-workspace-v1').includes('first private note'));
+ assert.ok([...h.storage.keys()].every(k=>/^planview-account-[0-9a-f]{64}:/.test(k)));
+ gate.lock();assert.equal(ui.savedCount,0);assert.equal(ui.compareCount,0);assert.deepEqual(history(),[]);
+ uid='second-user';await gate.activate('project',uid);
+ assert.equal(ui.savedCount,0);assert.equal(ui.compareCount,0);assert.deepEqual(history(),[]);
+ assert.equal(gate.store.getItem('planview-comparison-workspace-v1'),null);
+ h.search.clearHistory();ui.saveResult(result());ui.setSharedNote(ui.saved[0],'second private note');
+ uid='first-user';await gate.activate('project',uid);await h.settle();
+ assert.equal(ui.savedCount,1);assert.equal(ui.compareCount,1);assert.equal(ui.getSharedNote(item),'first private note');
+ assert.equal(history()[0].query,'first search');assert.deepEqual(history()[0].bounds,[51,5,52,6]);
+});
+
+test('failed notes remain available for export, with a warning until a successful retry',()=>{
+ const h=persistenceHarness(),c=h.context,ui=c.window.planviewUI;
+ ui.saveResult(result());ui.setSharedNote(ui.saved[0],'last saved text');
+ const write=c.localStorage.setItem;
+ c.localStorage.setItem=()=>{throw Error('quota');};
+ h.api.renderWorkbench('cases');
+ const edit=text=>h.node('pv-case-note').oninput({target:{value:text}});
+ edit('new draft');
+ assert.equal(ui.saved[0].notes,'last saved text');
+ assert.match(h.node('pv-case-note-storage').textContent,/not fully saved/);
+ h.api.renderWorkbench('cases');
+ assert.match(h.node('pv-workbench-body').innerHTML,/new draft/);
+ h.node('pv-case-export').onclick();assert.match(h.downloads.at(-1)[1],/new draft/);
+ c.localStorage.setItem=write;edit('saved retry');
+ assert.equal(JSON.parse(h.storage.get('planview-saved-v1'))[0].notes,'saved retry');
+ assert.doesNotMatch(h.node('pv-case-note-storage').textContent,/not fully saved/);
+});
+test('brief preserves the source date, import time and reference of mapped distances',()=>{
+ const h=harness(),r=result(),station=r.nearFeatures.station;
+ station.item.sourceDate='2025-02-01';station.item.sourceUrl='https://service.pdok.nl/fixture';
+ station.importedAt='2026-12-01T10:00:00Z';
+ const text=h.api.siteBriefText(h.api.resultSnapshot(r));
+ for(const value of [station.item.sourceDate,station.item.sourceUrl,station.importedAt])assert.ok(text.includes(value));
 });

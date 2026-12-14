@@ -54,14 +54,15 @@ def clean_permit_question_input(value):
     return {**location, 'query': value['query'].strip(), 'language': value.get('language', 'en')}
 
 
-def permit_questions_node(payload):
+def permit_questions_node(payload, *, discovery=False):
     candidates = [shutil.which('node'), '/opt/homebrew/bin/node', '/usr/local/bin/node',
                   '/Applications/ChatGPT.app/Contents/Resources/cua_node/bin/node']
     node = next((str(p) for p in candidates if p and Path(p).is_file()), None)
     if not node:
         raise PermitError(503, 'permit_engine_unavailable')
     try:
-        result = subprocess.run([node, str(ROOT / 'cloud/lib/permit-questions-cli.mjs')],
+        script = 'permit-discovery-cli.mjs' if discovery else 'permit-questions-cli.mjs'
+        result = subprocess.run([node, str(ROOT / 'cloud/lib' / script)],
                                 input=json.dumps(payload), capture_output=True,
                                 text=True, timeout=60, cwd=ROOT)
         if len(result.stdout) > 4_000_000:

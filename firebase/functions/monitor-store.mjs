@@ -1,10 +1,15 @@
+import {TEST_ACCOUNTS, TEST_USER_NAME} from './login-policy.mjs';
+import {safeModel, safeOutcome, outcomeCounts} from './search-outcome.mjs';
+import {expiresAt} from './retention.mjs';
+
 // Private operational counters only. This store deliberately accepts no request bodies,
 // response bodies, credentials, coordinates, or identity-provider identifiers.
-const USERS = ['Admin', 'TestUser02', 'Approved user'];
+// Indexes are part of existing Firestore document IDs. New testers are appended.
+const USERS = ['Admin', TEST_USER_NAME, 'Approved user', ...TEST_ACCOUNTS.map(account => account.name).filter(name => name !== TEST_USER_NAME)];
 const PROVIDERS = ['openai', 'dso', 'rp', 'koop', 'pdok', 'routing', 'other'];
 const ENDPOINTS = new Set([
-  '/api/status', '/api/settings', '/api/ai/settings', '/api/ai/test', '/api/interpret',
-  '/api/rules/search', '/api/dso/rules', '/api/rp/plan', '/api/routes/status',
+  '/api/status', '/api/settings', '/api/ai/settings', '/api/ai/model', '/api/ai/test', '/api/interpret',
+  '/api/rules/search', '/api/rules/evidence', '/api/permits/discover', '/api/dso/rules', '/api/rp/plan', '/api/routes/status',
   '/api/routes', '/api/permits/point', '/api/permits/search',
 ]);
 const METRICS = [
@@ -53,7 +58,7 @@ function event(value, currentTime) {
   const result = {
     id: value.id.toLowerCase(), startedAt,
     user: USERS.includes(value.user) ? value.user : 'Approved user',
-    endpoint: endpoint(value.endpoint), status,
+    endpoint: endpoint(value.endpoint), status, outcome: safeOutcome(value.outcome), model: safeModel(value.model),
     ...metrics(value.metrics),
     providers: providers(value.metrics?.providers),
   };
@@ -70,7 +75,7 @@ function publicEvent(snapshot) {
     id: UUID.test(row.id || '') ? row.id.toLowerCase() : 'unknown',
     startedAt: iso(row.startedAt),
     user: USERS.includes(row.user) ? row.user : 'Approved user',
-    endpoint: endpoint(row.endpoint),
+    endpoint: endpoint(row.endpoint), outcome: safeOutcome(row.outcome), model: safeModel(row.model),
     status: Number.isInteger(row.status) && row.status >= 100 && row.status <= 599 ? row.status : 500,
     ...metrics(row),
   };
@@ -96,9 +101,10 @@ export function createMonitorStore(db, {now = () => Date.now()} = {}) {
           transaction.get(rollupRef), transaction.get(meta),
         ]);
         const previous = rollup.exists ? rollup.data() : {};
-        transaction.set(eventRef, clean);
+        transaction.set(eventRef, {...clean, expiresAt: expiresAt('event', Date.parse(clean.startedAt))});
         transaction.set(rollupRef, {
-          day, user: clean.user,
+          day, user: clean.user, expiresAt: expiresAt('rollup', Date.parse(day) + DAY_MS),
+          outcomes: outcomeCounts(previous.outcomes, clean),
           ...sum(metrics(previous, true), clean),
           providers: sum(providers(previous.providers, true), clean.providers, PROVIDERS),
         });
@@ -115,7 +121,7 @@ export function createMonitorStore(db, {now = () => Date.now()} = {}) {
       const to = new Date(currentTime).toISOString();
       const days = Array.from({length: 14}, (_, index) => new Date(fromTime + index * DAY_MS).toISOString().slice(0, 10));
       const keys = days.flatMap(day => USERS.map(user => ({day, user})));
-      // Exactly 14 days × 3 fixed user labels: totals never depend on a capped log query.
+      // Read each fixed label for all 14 days, independently of the capped event log.
       const [configuration, recent, snapshots] = await Promise.all([
         meta.get(),
         events.where('startedAt', '>=', from).where('startedAt', '<=', to)
@@ -123,7 +129,7 @@ export function createMonitorStore(db, {now = () => Date.now()} = {}) {
         Promise.all(keys.map(({day, user}) => daily.doc(dayUserId(day, user)).get())),
       ]);
       const rows = snapshots.flatMap((snapshot, index) => snapshot.exists
-        ? [{...keys[index], ...metrics(snapshot.data(), true)}] : []);
+        ? [{...keys[index], ...metrics(snapshot.data(), true), outcomes: outcomeCounts(snapshot.data().outcomes)}] : []);
       return {
         window: {
           days: 14, from, to, timeZone: 'UTC',

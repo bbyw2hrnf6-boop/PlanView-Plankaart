@@ -1,4 +1,29 @@
 import {createHash} from 'node:crypto';
+
+function searchSettings(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)
+      || typeof value.model !== 'string' || !/^[a-z0-9][a-z0-9.-]{0,99}$/.test(value.model)
+      || !['low', 'medium', 'high'].includes(value.reasoning)) {
+    throw Error('invalid_search_settings');
+  }
+  return {model: value.model, reasoning: value.reasoning};
+}
+
+// The API owns model allowlisting and administrator authorization. This single
+// server-only document makes a confirmed setting apply across Function instances.
+export function createSearchSettingsStore(db) {
+  const document = db.collection('planview_settings').doc('ai_search');
+  return {
+    async get() {
+      const snapshot = await document.get();
+      return snapshot.exists ? searchSettings(snapshot.data()) : null;
+    },
+    async set(value) {
+      await document.set(searchSettings(value));
+    },
+  };
+}
+
 // Small adapter for the existing engine's fixed D1 statements. No user SQL is accepted.
 // Firestore transactions preserve cross-instance rate limits and lease ownership.
 export function firestoreDB(db) {

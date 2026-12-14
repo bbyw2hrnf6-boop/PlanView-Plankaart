@@ -46,8 +46,44 @@ test('cached reads and writes replace ordinary input; reasoning stays included i
   const metrics = await meter.finish();
   assert.deepEqual([metrics.inputTokens, metrics.cachedInputTokens, metrics.cacheWriteTokens, metrics.outputTokens, metrics.reasoningTokens], [1000, 200, 300, 100, 70]);
   closeTo(metrics.estimatedCostUsd, (500 * .10 + 200 * .01 + 300 * .125 + 100 * .50) / 1e6);
-  assert.equal(priceCatalog.asOf, '2026-11-01');
-  assert.equal(priceCatalog.source, 'https://developers.openai.com/api/docs/models/gpt-6-luna');
+  assert.equal(priceCatalog.asOf, '2026-12-08');
+  assert.equal(priceCatalog.source, 'https://developers.openai.com/api/docs/pricing');
+});
+
+test('meter prices the actual returned model and combines model changes within one request', async () => {
+  let call = 0;
+  const meter = createRequestMeter({ fetcher: async () => response({model: call++ ? 'gpt-6.1-sol' : 'gpt-6-luna'}) });
+  await meter.fetch(endpoint, {...options, body: JSON.stringify({model:'gpt-6.1-sol'})});
+  await meter.fetch(endpoint, {...options, body: JSON.stringify({model:'gpt-6-luna'})});
+  const metrics = await meter.finish();
+  const lunaCost = (500 * .10 + 200 * .01 + 300 * .125 + 100 * .50) / 1e6;
+  const solCost = (500 * 2 + 200 * .10 + 300 * 2.50 + 100 * 10) / 1e6;
+  closeTo(metrics.estimatedCostUsd, lunaCost + solCost);
+  assert.equal(metrics.prompts, 2);
+  assert.equal(metrics.unpricedCalls, 0);
+});
+
+test('Sol pricing includes long contexts, cache lifetimes and the returned service tier', async () => {
+ for(const model of ['gpt-6.1-sol', 'gpt-6.2-sol']) {
+  for (const [input, tier, factor] of [[272000, 'standard', 1], [272001, 'default', 1], [300000, 'flex', .5], [300000, 'batch', .5], [300000, 'priority', 2], [300000, 'fast', 2]]) {
+    const measured = usage(input, 2000, 10000, 20000, 1500);
+    measured.input_tokens_details.cache_write_tokens_details = {ttl_30m_tokens:15000, ttl_12h_tokens:5000};
+    const meter = createRequestMeter({fetcher: async () => response({model, service_tier:tier, usage:measured})});
+    await meter.fetch(endpoint, options);
+    const metrics = await meter.finish();
+    const isLong = input > 272000;
+    closeTo(metrics.estimatedCostUsd, (((input - 30000) * 2 + 10000 * .10 + 15000 * 2.50 + 5000 * 5) * (isLong ? 2 : 1) + 2000 * 10 * (isLong ? 1.5 : 1)) * factor / 1e6);
+  }
+ }
+});
+
+test('a configured request model cannot price an unknown provider response', async () => {
+  const meter = createRequestMeter({fetcher: async () => response({model:'unknown-model'})});
+  await meter.fetch(endpoint, {...options, body:JSON.stringify({model:'gpt-6.1-sol'})});
+  const metrics = await meter.finish();
+  assert.equal(metrics.estimatedCostUsd, 0);
+  assert.equal(metrics.unpricedCalls, 1);
+  assert.equal(metrics.inputTokens, 1000);
 });
 
 test('long context applies to the whole request only above 272K and combines with actual tier', async () => {

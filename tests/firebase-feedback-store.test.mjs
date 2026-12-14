@@ -86,9 +86,21 @@ test('feedback retry is atomic and idempotent, even with concurrent requests and
 
 test('idempotency keys belong to the verified UID rather than another account', async () => {
   const db = database(), store = createFeedbackStore(db, {now: () => NOW}), value = input();
-  const first = await store.submit('one', value), second = await store.submit('two', value);
+  const first = await store.submit('one', value);
+  const second = await store.submit('two', value, 'testuser03');
   assert.notEqual(first.receipt.id, second.receipt.id);
   assert.equal(count(db, 'planview_test_feedback'), 2);
+  assert.equal(count(db, 'planview_feedback_limits'), 2);
+  assert.equal((await store.submit('two', value, 'testuser03')).duplicate, true);
+  const legacy = db.rows.get('planview_test_feedback/' + first.receipt.id);
+  delete legacy.user;
+  assert.deepEqual(new Map((await store.list()).items.map(row => [row.id, row.user])), new Map([
+    [first.receipt.id, 'TestUser02'], [second.receipt.id, 'testuser03'],
+  ]));
+  assert.equal((await store.categorize({id: second.receipt.id, category: 'rules'})).item.user, 'testuser03');
+  assert.equal(db.rows.get('planview_test_feedback/' + second.receipt.id).user, 'testuser03');
+  await assert.rejects(store.submit('two', value, 'Admin'), error => error.code === 'invalid_feedback');
+  await assert.rejects(store.submit('two', {...value, user: 'TestUser02'}, 'testuser03'), error => error.code === 'invalid_feedback');
 });
 
 test('feedback rolling-hour flood limit accepts only twenty unique concurrent submissions', async () => {
@@ -160,7 +172,7 @@ test('admin categorization changes only category and preserves the feedback text
 
 test('feedback rejects invalid fields, text, categories, IDs and cursors before writing', async () => {
   const db = database(), store = createFeedbackStore(db, {now: () => NOW});
-  for (const value of [null, [], {}, input({text: ''}), input({text: '   '}), input({text: 42}), input({text: 'x'.repeat(3001)}), input({text: 'hello\0secret'}), input({text: 'hello\x1bworld'}), input({category: 'unknown'}), input({category: null}), input({submissionId: '../bad-id'}), input({submissionId: randomUUID().replace('-4', '-3')}), input({uid: 'owner'}), input({createdAt: 'yesterday'})]) {
+  for (const value of [null, [], {}, input({text: ''}), input({text: '   '}), input({text: 42}), input({text: 'x'.repeat(3001)}), input({text: 'hello\0secret'}), input({text: 'hello\x1bworld'}), input({category: 'unknown'}), input({category: null}), input({submissionId: '../bad-id'}), input({submissionId: '20c44b43-4213-3524-8e33-8a934290eef0'}), input({uid: 'owner'}), input({createdAt: 'yesterday'})]) {
     await assert.rejects(store.submit('guest', value), error => error.code === 'invalid_feedback');
   }
   for (const value of ['', null, undefined, 'x'.repeat(129)]) await assert.rejects(store.submit(value, input()), error => error.code === 'invalid_feedback');
@@ -188,4 +200,18 @@ test('feedback database failures propagate and a record-ID collision cannot over
   db.fail(failure);
   await assert.rejects(store.submit('guest', input()), error => error === failure);
   await assert.rejects(store.list(), error => error === failure);
+});
+
+test('categorized text and receipts keep their original expiry. Expired feedback is inaccessible before asynchronous TTL', async () => {
+  let time = NOW;
+  const db = database(), store = createFeedbackStore(db,{now:() => time});
+  const {receipt} = await store.submit('tester',input());
+  time += 4 * 86400000;
+  await store.categorize({id:receipt.id,category:'rules'});
+  for (const [path,row] of db.rows) {
+    assert.equal(row.expiresAt.getTime(),NOW + (path.includes('_limits/') ? 3600000 : 90 * 86400000));
+  }
+  time = NOW + 90 * 86400000;
+  assert.deepEqual(await store.list(),{items:[],nextCursor:null});
+  await assert.rejects(store.categorize({id:receipt.id,category:'map'}),/feedback_not_found/);
 });

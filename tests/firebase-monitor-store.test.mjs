@@ -94,6 +94,19 @@ test('monitor atomically deduplicates events and aggregates concurrent requests 
   assert.equal(db.rows.get('planview_monitor_daily/2026-11-01_1').providers.openai, 20);
 });
 
+test('tester three has separate rollups and preserves the existing daily document IDs', async () => {
+  const db = database(), store = createMonitorStore(db, {now: () => NOW});
+  const users = ['Admin', 'TestUser02', 'Approved user', 'testuser03'];
+  for (const user of users) await store.record(event({user}));
+  const result = await store.read();
+  assert.equal(result.summary.requests, 4);
+  assert.deepEqual(result.daily.map(row => row.user), users);
+  assert.deepEqual(new Set(result.recent.map(row => row.user)), new Set(users));
+  for (const [index, user] of users.entries()) {
+    assert.equal(db.rows.get('planview_monitor_daily/2026-11-01_' + index).user, user);
+  }
+});
+
 test('monitor recent log truncation never truncates aggregate totals', async () => {
   const db = database(), store = createMonitorStore(db, {now: () => NOW});
   await Promise.all(Array.from({length: 125}, (_, index) => store.record(event({
@@ -164,4 +177,28 @@ test('monitor propagates transaction and read failures instead of reporting fals
   await assert.rejects(store.record(event()), error => error === failure);
   await assert.rejects(store.read(), error => error === failure);
   assert.equal(db.rows.size, 0);
+});
+
+test('source/model outcomes are deduplicated, counted separately from HTTP errors and safely projected', async () => {
+  const db = database(), store = createMonitorStore(db,{now:() => NOW});
+  const first = event({endpoint:'/api/rules/search', outcome:'unavailable', model:'none'});
+  await Promise.all([store.record(first),store.record(first)]);
+  await store.record(event({endpoint:'/api/rules/search',outcome:'partial',model:'gpt-6-luna'}));
+  await store.record(event({endpoint:'/api/permits/search',outcome:'complete',model:'gpt-6.2-sol'}));
+  await store.record(event({endpoint:'/api/interpret',outcome:'private prompt',model:'private address'}));
+  const result = await store.read();
+  assert.equal(result.summary.errors,0);
+  assert.deepEqual(result.daily[0].outcomes,[
+    {source:'DSO', model:'none', complete:0, partial:0, unavailable:1, unknown:0},
+    {source:'DSO', model:'gpt-6-luna', complete:0, partial:1, unavailable:0, unknown:0},
+    {source:'KOOP', model:'gpt-6.2-sol', complete:1, partial:0, unavailable:0, unknown:0},
+    {source:'OpenAI', model:'unknown', complete:0, partial:0, unavailable:0, unknown:1},
+  ]);
+  assert.equal(result.recent[0].outcome,'unavailable');
+  assert.doesNotMatch(JSON.stringify([result,[...db.rows]]),/private/);
+  const eventExpiry = db.rows.get('planview_monitor_events/'+first.id).expiresAt;
+  const dailyExpiry = db.rows.get('planview_monitor_daily/2026-11-01_1').expiresAt;
+  assert.equal(eventExpiry.getTime(), Date.parse(first.startedAt) + 14 * 86400000);
+  assert.equal(dailyExpiry.getTime(), Date.parse('2026-11-02') + 90 * 86400000);
+  assert.doesNotMatch(JSON.stringify(result),/expiresAt/);
 });

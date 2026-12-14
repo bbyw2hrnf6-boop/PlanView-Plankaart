@@ -1,0 +1,19 @@
+{
+  "fieldOverrides": [
+    {"collectionGroup": "planview_test_feedback", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_feedback_submissions", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_feedback_limits", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_search_feedback", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_search_feedback_submissions", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_search_feedback_searches", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_search_feedback_limits", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_monitor_events", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_monitor_daily", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_weekly_quota", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_weekly_reservations", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_daily_quota", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_daily_reservations", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_ai_budget", "fieldPath": "expiresAt", "ttl": true, "indexes": []},
+    {"collectionGroup": "planview_ai_holds", "fieldPath": "expiresAt", "ttl": true, "indexes": []}
+  ]
+}

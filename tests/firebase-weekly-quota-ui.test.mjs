@@ -29,13 +29,13 @@ function events(target){
  return target;
 }
 const snapshot=(used=2)=>({limited:true,limit:150,used,remaining:150-used,resetsAt:'2026-11-01T23:00:00.000Z',periodStart:'2026-10-25T23:00:00.000Z',timezone:'Europe/Amsterdam'});
-function harness(){
+function harness({daily=false}={}){
  const calls=[],doc=events({documentElement:{lang:'en'},visibilityState:'visible',activeElement:null});
  doc.createElement=tag=>new Element(tag,doc);doc.body=doc.createElement('body');doc.head=doc.createElement('head');
  const account=doc.createElement('button');account.id='pv-firebase-account';account.textContent='TestUser02 · Sign out';doc.body.append(account);
  const slot=doc.createElement('div');slot.id='header-quota-slot';doc.body.append(slot);
  const win=events({innerWidth:800,innerHeight:600,fetch:(...args)=>new Promise((resolve,reject)=>calls.push({args,resolve,reject}))});
- const api=mountWeeklyQuota({container:slot,window:win,document:doc});
+ const api=mountWeeklyQuota({container:slot,window:win,document:doc,daily});
  const settle=async()=>{for(let i=0;i<12;i++)await Promise.resolve();};
  return {doc,win,calls,account,slot,api,settle,get:id=>doc.body.find(id),async response(data=snapshot(),status=200,index=calls.length-1){calls[index].resolve({ok:status<400,status,json:async()=>data});await settle();},translate(lang){doc.documentElement.lang=lang;win.emit('planview-language-change');}};
 }
@@ -52,6 +52,28 @@ test('counter, reset time and limit explanation follow EN, DE and NL without sen
  const h=harness();await h.response();h.translate('de');assert.equal(h.api.badge.textContent,'KI: 148 / 150 übrig');assert.match(h.api.detail.textContent,/Kartenklicks und öffentliche Datenabfragen zählen nicht/);assert.match(h.api.detail.textContent,/00:00 Uhr in Amsterdam/);
  h.translate('nl');assert.equal(h.api.badge.textContent,'AI: 148 / 150 over');assert.match(h.api.detail.textContent,/Kaartklikken en openbare gegevensaanvragen tellen niet mee/);assert.match(h.api.detail.textContent,/Wordt vernieuwd op/);
  assert.equal(h.calls.length,1);
+});
+
+test('the Google trial presents its daily counter, midnight reset and free public data in EN, NL and DE', async () => {
+ const h = harness({daily:true});
+ const quota = {...snapshot(), limit:5, used:4, remaining:1, periodStart:'2026-10-31T23:00:00.000Z'};
+ await h.response(quota);
+ assert.equal(h.api.badge.dataset.state, 'low');
+ h.api.onResponse({status:429},{path:'/api/interpret',method:'POST'});
+ await h.response({...quota, used:5, remaining:0});
+ assert.equal(h.api.detail.hidden, false);
+ assert.equal(h.api.badge.dataset.state, 'exhausted');
+ for (const [lang, count, reset, maps] of [
+   ['en','AI: 0 / 5 left',/midnight in Amsterdam/,/Maps and public records remain available/],
+   ['nl','AI: 0 / 5 over',/middernacht in Amsterdam/,/Kaarten en openbare bronnen blijven beschikbaar/],
+   ['de','KI: 0 / 5 übrig',/Mitternacht in Amsterdam/,/Karten und öffentliche Quellen bleiben/],
+ ]) {
+   h.translate(lang);
+   assert.equal(h.api.badge.textContent, count);
+   assert.match(h.api.detail.textContent, reset);
+   assert.match(h.api.detail.textContent, maps);
+   assert.doesNotMatch(h.api.detail.textContent, /150/);
+ }
 });
 test('only completed chargeable POST requests refresh quota; public maps and status do not',async()=>{
  const h=harness();await h.response();
@@ -110,7 +132,7 @@ test('transport observations preserve the exact response body, cancellation and 
  assert.equal(observed.length,1);assert.deepEqual(observed[0][0],{status:200});assert.deepEqual(observed[0][1],{path:'/api/permits/search',method:'POST'});assert.equal(calls[0][1].headers.get('Authorization'),'Bearer private-token');
  await send('https://api.pdok.nl/public');assert.equal(observed.length,1,'public requests are not observed or given Firebase identity');
 });
-test('Firebase auth mounts quota only for the test login and never changes canonical map code',()=>{
+test('Firebase auth sends quota updates through the mounted header and keeps Firebase UI outside canonical map code',()=>{
  const source=fs.readFileSync(new URL('../firebase/browser/auth.mjs',import.meta.url),'utf8');
  assert.match(source,/mountWeeklyQuota\(\{container:/);assert.doesNotMatch(source,/mountWeeklyQuota\(\{account:/);
  assert.match(source,/weeklyQuota\?\.onResponse\(response,request\)/);assert.match(source,/weeklyQuota\?\.destroy\(\)/);

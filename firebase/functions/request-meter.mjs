@@ -1,14 +1,25 @@
 // Firebase-only request accounting. The returned records contain numbers and
 // fixed provider labels; request bodies, response content and URLs never escape.
-export const priceCatalog = Object.freeze({
-  asOf: '2026-11-01',
-  source: 'https://developers.openai.com/api/docs/models/gpt-6-luna',
-  rates: Object.freeze({
+const lunaRates = Object.freeze({
     model: 'gpt-6-luna', currency: 'USD', perTokens: 1_000_000,
     input: 0.10, cachedInput: 0.01, cacheWrite: 0.125, cacheWrite12h: 0.25, output: 0.50,
     longContextThreshold: 272_000, longInputMultiplier: 2, longOutputMultiplier: 1.5,
     tierMultipliers: Object.freeze({ default: 1, standard: 1, flex: 0.5, batch: 0.5, fast: 2, priority: 2 })
-  })
+});
+const solRates = Object.freeze({
+    model: 'gpt-6.1-sol', currency: 'USD', perTokens: 1_000_000,
+    input: 2, cachedInput: 0.10, cacheWrite: 2.50, cacheWrite12h: 5, output: 10,
+    longContextThreshold: 272_000, longInputMultiplier: 2, longOutputMultiplier: 1.5,
+    tierMultipliers: Object.freeze({ default: 1, standard: 1, flex: 0.5, batch: 0.5, fast: 2, priority: 2 })
+});
+const latestSolRates = Object.freeze({...solRates, model: 'gpt-6.2-sol'});
+
+export const priceCatalog = Object.freeze({
+  asOf: '2026-12-08',
+  source: 'https://developers.openai.com/api/docs/pricing',
+  // Keep the original rates field for readers created before model selection.
+  rates: lunaRates,
+  models: Object.freeze({'gpt-6-luna': lunaRates, 'gpt-6.1-sol': solRates, 'gpt-6.2-sol': latestSolRates})
 });
 
 const providerNames = ['openai', 'dso', 'rp', 'koop', 'pdok', 'routing', 'other'];
@@ -37,7 +48,7 @@ function classify(input, options) {
   }
 }
 
-async function readMetadata(response) {
+export async function inspectJson(response, select, limit = usageLimit) {
   let reader, timer;
   try {
     // clone() tees the body. The application receives its original Response,
@@ -59,7 +70,7 @@ async function readMetadata(response) {
       const part = await Promise.race([reader.read(), deadline]);
       if (part === stopped) return null;
       if (part.done) break;
-      if (!(part.value instanceof Uint8Array) || size + part.value.byteLength > usageLimit) {
+      if (!(part.value instanceof Uint8Array) || size + part.value.byteLength > limit) {
         cancel();
         return null;
       }
@@ -71,8 +82,7 @@ async function readMetadata(response) {
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
     const result = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
     if (!object(result)) return null;
-    // Only these explicitly selected fields can reach the numeric parser.
-    return { model: result.model, tier: result.service_tier, usage: result.usage };
+    return select(result);
   } catch {
     return null;
   } finally {
@@ -105,10 +115,12 @@ function parseUsage(metadata) {
 }
 
 function estimate(metadata, usage) {
-  const rates = priceCatalog.rates;
+  const rates = typeof metadata.model === 'string' && Object.hasOwn(priceCatalog.models, metadata.model)
+    ? priceCatalog.models[metadata.model] : null;
+  if (!rates) return null;
   const multiplier = typeof metadata.tier === 'string' && Object.hasOwn(rates.tierMultipliers, metadata.tier)
     ? rates.tierMultipliers[metadata.tier] : null;
-  if (metadata.model !== rates.model || multiplier === null || !usage.writeSplitKnown) return null;
+  if (multiplier === null || !usage.writeSplitKnown) return null;
   const long = usage.input > rates.longContextThreshold;
   const inputMultiplier = long ? rates.longInputMultiplier : 1;
   const outputMultiplier = long ? rates.longOutputMultiplier : 1;
@@ -120,7 +132,28 @@ function estimate(metadata, usage) {
     * multiplier / rates.perTokens;
 }
 
-export function createRequestMeter({ fetcher = fetch, now = () => Date.now() } = {}) {
+const modelName = value => typeof value === 'string' && Object.hasOwn(priceCatalog.models, value) ? value : 'unknown';
+const metadataOnly = result => ({model: result.model, tier: result.service_tier, usage: result.usage});
+
+// The app sends JSON text + schema, with a bounded completion and no tools.
+// Reserve conservatively for all serialized UTF-8 bytes plus framing, at the
+// selected model's highest listed tier, context and cache-write rates. This
+// is a local estimated-spend guard, never a provider invoice or price promise.
+export function reservationMicros(body) {
+  if (typeof body !== 'string') throw Error('unsupported_ai_request');
+  const request = JSON.parse(body);
+  const rates = priceCatalog.models[modelName(request.model)];
+  const output = count(request.max_output_tokens);
+  if (!rates || !output || !Array.isArray(request.input) || !request.input.every(message =>
+    typeof message?.content === 'string') || request.tools || request.previous_response_id || request.conversation)
+    throw Error('unsupported_ai_request');
+  const input = new TextEncoder().encode(body).length + 4096;
+  const inputRate = Math.max(rates.input, rates.cachedInput, rates.cacheWrite, rates.cacheWrite12h);
+  return Math.ceil((input * inputRate * rates.longInputMultiplier + output * rates.output * rates.longOutputMultiplier)
+    * Math.max(...Object.values(rates.tierMultipliers)) * 1_000_000 / rates.perTokens);
+}
+
+export function createRequestMeter({ fetcher = fetch, now = () => Date.now(), budget, onBudgetError = () => {} } = {}) {
   const started = now();
   const totals = {
     providerCalls: 0, prompts: 0,
@@ -129,6 +162,9 @@ export function createRequestMeter({ fetcher = fetch, now = () => Date.now() } =
     providers: Object.fromEntries(providerNames.map(provider => [provider, 0]))
   };
   const pending = new Set();
+  const models = new Set();
+  let blocked = '';
+  const reportFailure = () => { try { onBudgetError(); } catch {} };
 
   const missing = () => { totals.usageMissingCalls++; totals.unpricedCalls++; };
   const collect = metadata => {
@@ -142,10 +178,23 @@ export function createRequestMeter({ fetcher = fetch, now = () => Date.now() } =
     const cost = estimate(metadata, usage);
     if (cost === null) totals.unpricedCalls++;
     else totals.estimatedCostUsd += cost;
+    return cost;
   };
 
   async function wrappedFetch(input, options) {
     const { provider, prompt } = classify(input, options);
+    let settle;
+    if (budget && provider === 'openai') {
+      if (!blocked) {
+        try {
+          // A new provider endpoint needs an explicit accounting policy.
+          if (!prompt) throw Error('unsupported_ai_request');
+          settle = await budget.reserve(reservationMicros(options?.body));
+          if (!settle) blocked = 'daily_ai_budget';
+        } catch { blocked = 'ai_budget_unavailable'; reportFailure(); }
+      }
+      if (blocked) throw Error(blocked);
+    }
     totals.providerCalls++;
     totals.providers[provider]++;
     if (!prompt) return fetcher(input, options);
@@ -156,9 +205,17 @@ export function createRequestMeter({ fetcher = fetch, now = () => Date.now() } =
     const done = () => { pending.delete(task); complete(); };
     try {
       const response = await fetcher(input, options);
-      readMetadata(response).then(metadata => { try { collect(metadata); } catch { missing(); } }, missing).finally(done);
+      inspectJson(response, metadataOnly).then(async metadata => {
+        models.add(modelName(metadata?.model));
+        const cost = collect(metadata);
+        if (settle && Number.isFinite(cost)) {
+          try { await settle(Math.ceil(cost * 1_000_000)); }
+          catch { reportFailure(); }
+        }
+      }).catch(missing).finally(done);
       return response;
     } catch (error) {
+      models.add('unknown');
       missing();
       done();
       throw error;
@@ -170,5 +227,6 @@ export function createRequestMeter({ fetcher = fetch, now = () => Date.now() } =
     return { ...totals, estimatedCostUsd: Number(totals.estimatedCostUsd.toFixed(12)),
       providers: { ...totals.providers }, durationMs: Math.max(0, Math.round(now() - started)) };
   }
-  return { fetch: wrappedFetch, finish };
+  return {fetch: wrappedFetch, finish, blocked: () => blocked,
+    model: () => models.size > 1 ? 'multiple' : [...models][0] || (totals.prompts ? 'unknown' : 'none')};
 }

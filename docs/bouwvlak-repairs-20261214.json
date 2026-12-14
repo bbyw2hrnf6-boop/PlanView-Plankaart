@@ -1,0 +1,466 @@
+[
+  {
+    "tile": "521-054",
+    "plan": "NL.IMRO.0327.119-0203",
+    "id": "NL.IMRO.100",
+    "original": [
+      5.4954677,
+      52.1337079
+    ],
+    "point": [
+      5.4952476,
+      52.1335603
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "516-052",
+    "plan": "NL.IMRO.0865.vghBPvghnoord-VG01",
+    "id": "NL.IMRO.25592a9f19264d418e17b954d09ac80f",
+    "original": [
+      5.2787489,
+      51.657194
+    ],
+    "point": [
+      5.2786569,
+      51.6571941
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "516-052",
+    "plan": "NL.IMRO.0797.VlijmenHerzien-VG02",
+    "id": "NL.IMRO.0797.ID134738-00",
+    "original": [
+      5.2150612,
+      51.6941162
+    ],
+    "point": [
+      5.2139454,
+      51.6940683
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "520-043",
+    "plan": "NL.IMRO.0518.BP0304GBezuidenh1-51VA",
+    "id": "NL.IMRO.0518.BP78405190397-00",
+    "original": [
+      4.3473406,
+      52.0851549
+    ],
+    "point": [
+      4.3473405,
+      52.0851549
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "520-043",
+    "plan": "NL.IMRO.0518.BP0304GBezuidenh1-51VA",
+    "id": "NL.IMRO.0518.BP55405190262-00",
+    "original": [
+      4.3449504,
+      52.0856259
+    ],
+    "point": [
+      4.3449481,
+      52.085625
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "520-043",
+    "plan": "NL.IMRO.0518.BP0304GBezuidenh1-51VA",
+    "id": "NL.IMRO.0518.BP26405189560-00",
+    "original": [
+      4.3425566,
+      52.0883181
+    ],
+    "point": [
+      4.3425562,
+      52.0883189
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "520-043",
+    "plan": "NL.IMRO.0518.BP0304GBezuidenh1-51VA",
+    "id": "NL.IMRO.0518.BP22405189515-00",
+    "original": [
+      4.3445964,
+      52.088352
+    ],
+    "point": [
+      4.3445964,
+      52.0883517
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "520-043",
+    "plan": "NL.IMRO.0518.BP0304GBezuidenh1-50VA",
+    "id": "NL.IMRO.0518.BP22405189515-00",
+    "original": [
+      4.3445964,
+      52.088352
+    ],
+    "point": [
+      4.3445964,
+      52.0883517
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "520-043",
+    "plan": "NL.IMRO.0518.BP0304GBezuidenh1-50VA",
+    "id": "NL.IMRO.0518.BP26405189560-00",
+    "original": [
+      4.3425566,
+      52.0883181
+    ],
+    "point": [
+      4.3425562,
+      52.0883189
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "520-043",
+    "plan": "NL.IMRO.0518.BP0304GBezuidenh1-50VA",
+    "id": "NL.IMRO.0518.BP55405190262-00",
+    "original": [
+      4.3449504,
+      52.0856259
+    ],
+    "point": [
+      4.3449481,
+      52.085625
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "520-043",
+    "plan": "NL.IMRO.0518.BP0304GBezuidenh1-50VA",
+    "id": "NL.IMRO.0518.BP78405190397-00",
+    "original": [
+      4.3473406,
+      52.0851549
+    ],
+    "point": [
+      4.3473405,
+      52.0851549
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "521-053",
+    "plan": "NL.IMRO.0307.BP00047-0301",
+    "id": "NL.IMRO.BV47401",
+    "original": [
+      5.3832191,
+      52.1612223
+    ],
+    "point": [
+      5.3819526,
+      52.1613611
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "523-049",
+    "plan": "NL.IMRO.0363.M1512BPSTD-VG02",
+    "id": "NL.IMRO.0363.BP53337873902-00",
+    "original": [
+      4.9480931,
+      52.3742848
+    ],
+    "point": [
+      4.9480931745,
+      52.3742843945
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "523-049",
+    "plan": "NL.IMRO.0363.M1512BPSTD-VG02",
+    "id": "NL.IMRO.0363.BP52337873901-00",
+    "original": [
+      4.9480564,
+      52.3744087
+    ],
+    "point": [
+      4.9480567,
+      52.3744083
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "523-049",
+    "plan": "NL.IMRO.0363.M1512BPSTD-VG01",
+    "id": "NL.IMRO.0363.BP53337873902-00",
+    "original": [
+      4.9480931,
+      52.3742848
+    ],
+    "point": [
+      4.9480931745,
+      52.3742843945
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "523-049",
+    "plan": "NL.IMRO.0363.M1512BPSTD-VG01",
+    "id": "NL.IMRO.0363.BP52337873901-00",
+    "original": [
+      4.9480564,
+      52.3744087
+    ],
+    "point": [
+      4.9480567,
+      52.3744083
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "521-044",
+    "plan": "NL.IMRO.0546.BP00073-0304",
+    "id": "NL.IMRO.ea495748db6b4b148b25bea49d308f78",
+    "original": [
+      4.4936782,
+      52.161033
+    ],
+    "point": [
+      4.4934768,
+      52.1614383
+    ],
+    "reason": "Inside excluded hole after projection"
+  },
+  {
+    "tile": "513-061",
+    "plan": "NL.IMRO.0983.BPL2009006-VA01",
+    "id": "NL.IMRO.0983.ID1691987-00",
+    "original": [
+      6.1626518,
+      51.3759743
+    ],
+    "point": null,
+    "reason": "Ring retraces a path with no enclosed area"
+  },
+  {
+    "tile": "513-061",
+    "plan": "NL.IMRO.0983.BP201607GASLEIDING-VA01",
+    "id": "NL.IMRO.24b8fb2c580644d7887594e5e129dc73",
+    "original": [
+      6.1262051,
+      51.3260348
+    ],
+    "point": null,
+    "reason": "Ring retraces a path with no enclosed area"
+  },
+  {
+    "tile": "515-053",
+    "plan": "NL.IMRO.08230000KernOirschot-",
+    "id": "BP25278",
+    "original": [
+      5.3049852,
+      51.5092481
+    ],
+    "point": null,
+    "reason": "Ring retraces a path with no enclosed area"
+  },
+  {
+    "tile": "509-058",
+    "plan": "NL.IMRO.0962.BP11002-VA01",
+    "id": "NL.IMRO.1610",
+    "original": [
+      5.8522094,
+      50.9523026
+    ],
+    "point": [
+      5.852297,
+      50.9522705
+    ],
+    "reason": "Inside excluded hole after projection"
+  },
+  {
+    "tile": "509-058",
+    "plan": "NL.IMRO.0951.BPkernschimmert-VA25",
+    "id": "NL.IMRO.410",
+    "original": [
+      5.8248642,
+      50.9044702
+    ],
+    "point": [
+      5.824791,
+      50.9045236
+    ],
+    "reason": "Inside excluded hole after projection"
+  },
+  {
+    "tile": "532-066",
+    "plan": "NL.IMRO.0040.bp00002-61oh",
+    "id": "NL.IMRO.BV90110",
+    "original": [
+      6.6970023,
+      53.2065798
+    ],
+    "point": [
+      6.6968747,
+      53.2069134
+    ],
+    "reason": "Inside excluded hole after projection"
+  },
+  {
+    "tile": "523-047",
+    "plan": "NL.IMRO.0363.F2004BPSTD-OW01",
+    "id": "NL.IMRO.0363.BP96544805144-00",
+    "original": [
+      4.7672983,
+      52.3603861
+    ],
+    "point": [
+      4.7672989,
+      52.3603861
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "523-047",
+    "plan": "NL.IMRO.0363.F2004BPSTD-OW01",
+    "id": "NL.IMRO.0363.BP1544808686-00",
+    "original": [
+      4.7657113,
+      52.3589551
+    ],
+    "point": [
+      4.765711,
+      52.358955
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "519-044",
+    "plan": "NL.IMRO.1621.BP0109-VAST",
+    "id": "NL.IMRO.917",
+    "original": [
+      4.4890967,
+      51.9874137
+    ],
+    "point": [
+      4.489009,
+      51.9874134
+    ],
+    "reason": "Inside excluded hole after projection"
+  },
+  {
+    "tile": "520-051",
+    "plan": "NL.IMRO.0344.BPWATERHOOGTOLSTGC-0611",
+    "id": "NL.IMRO.0344.BP92156439228-00",
+    "original": [
+      5.1298346,
+      52.0787777
+    ],
+    "point": [
+      5.1299835,
+      52.0788176
+    ],
+    "reason": "Inside excluded hole after projection"
+  },
+  {
+    "tile": "520-051",
+    "plan": "NL.IMRO.0344.BPWATERHOOGTOLSTEE-0401",
+    "id": "NL.IMRO.0344.BP92156439228-00",
+    "original": [
+      5.1298346,
+      52.0787777
+    ],
+    "point": [
+      5.1299835,
+      52.0788176
+    ],
+    "reason": "Inside excluded hole after projection"
+  },
+  {
+    "tile": "516-046",
+    "plan": "NL.IMRO.1709.CentrumZevenbergen-BP30",
+    "id": "NL.IMRO.BV71452",
+    "original": [
+      4.6057992,
+      51.6466252
+    ],
+    "point": [
+      4.6056842,
+      51.6465818
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "516-046",
+    "plan": "NL.IMRO.1709.CentrumZevenbergen-BP40",
+    "id": "NL.IMRO.BV75789",
+    "original": [
+      4.6057992,
+      51.6466252
+    ],
+    "point": [
+      4.6056842,
+      51.6465818
+    ],
+    "reason": "Outside exterior ring after projection"
+  },
+  {
+    "tile": "507-057",
+    "plan": "NL.IMRO.0936.BPLBUI01000-VG01",
+    "id": "NL.IMRO.0936.BP114155827317-00",
+    "original": [
+      5.7581479,
+      50.7844396
+    ],
+    "point": [
+      5.7580005,
+      50.7844398
+    ],
+    "reason": "Inside excluded hole after projection"
+  },
+  {
+    "tile": "507-057",
+    "plan": "NL.IMRO.1903.BPBUI01004-GC05",
+    "id": "NL.IMRO.1903.BP114155827317-00",
+    "original": [
+      5.7581479,
+      50.7844396
+    ],
+    "point": [
+      5.7580005,
+      50.7844398
+    ],
+    "reason": "Inside excluded hole after projection"
+  },
+  {
+    "tile": "520-063",
+    "plan": "NL.IMRO.1876.BP01047-VG01",
+    "id": "NL.IMRO.88d4ed5c2b004b93b5da0a533c33afec",
+    "original": [
+      6.3529637,
+      52.0085683
+    ],
+    "point": null,
+    "reason": "Ring collapses to a point"
+  },
+  {
+    "tile": "533-064",
+    "plan": "NL.IMRO.0053.BPGA09INBR1-VA02",
+    "id": "NL.IMRO.10",
+    "original": [
+      6.4950212,
+      53.3043837
+    ],
+    "point": [
+      6.4950219,
+      53.3043837
+    ],
+    "reason": "Outside exterior ring after projection"
+  }
+]

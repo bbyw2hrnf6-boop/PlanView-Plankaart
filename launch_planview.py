@@ -1,6 +1,8 @@
 """One-click launcher: reuse this project server or start it in the background."""
 import hashlib
 import json
+import os
+import signal
 import socket
 import subprocess
 import sys
@@ -12,8 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 INSTANCE_ID = hashlib.sha256(str(ROOT).encode()).hexdigest()[:12]
-PORTS = range(4174, 4185)
-INTERPRETER_VERSION = 6
+PORT = 4174
+INTERPRETER_VERSION = 11
 
 
 def status(port):
@@ -39,20 +41,48 @@ def current_server(info):
             and info.get('model') == 'gpt-6-luna' and info.get('reasoning') == 'high')
 
 
+def restart_verified_server(info):
+    # A launcher update must never kill another program using the same port.
+    if (sys.platform != 'darwin' or info.get('app') != 'planview'
+            or info.get('instance') != INSTANCE_ID or info.get('settingsVersion') != 2
+            or info.get('interpreterVersion') not in (8, 9, 10)):
+        return False
+
+    def inspect(*args):
+        return subprocess.check_output(args, text=True, timeout=5, stderr=subprocess.DEVNULL).strip()
+    try:
+        listener = ('/usr/sbin/lsof', '-nP', '-t', '-a', f'-iTCP@127.0.0.1:{PORT}', '-sTCP:LISTEN')
+        pid = inspect(*listener)
+        if not pid.isdecimal() or int(pid) < 2:
+            return False
+        cwd = inspect('/usr/sbin/lsof', '-a', '-p', pid, '-d', 'cwd', '-Fn').splitlines()
+        command = inspect('/bin/ps', '-p', pid, '-o', 'command=')
+        if (f'n{ROOT}' not in cwd or not command.endswith(f' {ROOT / "server.py"} {PORT}')
+                or 'python' not in command.split(' ', 1)[0].lower()):
+            return False
+        # A current request may still be using the old server. Leave it intact.
+        active = subprocess.run(['/usr/sbin/lsof','-nP','-a','-p',pid,'-iTCP','-sTCP:ESTABLISHED'],
+                                capture_output=True, timeout=5)
+        if active.returncode != 1 or active.stderr or inspect(*listener) != pid:
+            return False
+        os.kill(int(pid), signal.SIGTERM)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    for _ in range(50):
+        if available(PORT):
+            return True
+        time.sleep(0.1)
+    return False
+
+
 def main():
-    # A previously launched server can keep running after code updates. Only reuse
-    # one that exposes the current settings and interpreter configuration.
-    running = [(p, status(p) or {}) for p in PORTS]
-    port = next((p for p, info in running if current_server(info)), None)
-    if port is None:
-        stale = next((p for p, info in running if info.get('instance') == INSTANCE_ID), None)
-        if stale is not None:
-            raise SystemExit(f'PlanView is still running with older AI settings on port {stale}. '
-                             'Restart that PlanView server to apply this update. '
-                             'Keeping the same port preserves access to your local cases and history.')
-        port = next((p for p in PORTS if available(p)), None)
-        if port is None:
-            raise SystemExit('No free PlanView port found (4174–4184).')
+    port = PORT
+    info = status(port) or {}
+    if not current_server(info):
+        if info and not restart_verified_server(info):
+            raise SystemExit('PlanView could not safely restart the existing server. Close active requests and retry on port 4174.')
+        if not available(port):
+            raise SystemExit('PlanView needs 127.0.0.1:4174. The port is busy or local connections are unavailable.')
         log_path = ROOT / 'planview-server.log'
         with log_path.open('ab') as log:
             process = subprocess.Popen([sys.executable, '-u', str(ROOT / 'server.py'), str(port)],

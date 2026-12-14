@@ -15,9 +15,23 @@
     const minutes=Math.max(1,Math.round(row.durationSeconds/60)),km=(row.distanceMeters/1000).toLocaleString(document.documentElement.lang,{maximumFractionDigits:1});
     return `${minutes} min · ${km} km`;
   }
+  // Mobile results and the Studio register share one selector, so travel-time
+  // checks are available with either presentation and use the same result keys.
+  let siteMarkup='';
+  function syncPhoneSites(){
+    const list=$('phone-route-sites');
+    if(!list||innerWidth>900)return;
+    const entries=results().map((r,index)=>{
+      const area=r.parcelEvidence?.parcel?.areaM2;
+      const name=r.name || r.group || r.point.address || r.sourceId || '';
+      const areaText=number(area)?' · '+area.toLocaleString(document.documentElement.lang)+' m²':'';
+      return `<label><input type="checkbox" data-search-route="${index}"><span>${index+1}. ${safe(name+areaText)}</span><span data-search-route-value="${index}"></span></label>`;
+    }).join('');
+    if(siteMarkup!==entries){list.innerHTML=entries;siteMarkup=entries;}
+  }
   function bind(){
-    if(!mounted)mount();const current=new Set(results().map(key));let changed=false;for(const id of selected)if(!current.has(id)){selected.delete(id);changed=true;}if(changed)invalidate();
-    $('advanced-results')?.querySelectorAll('[data-search-route]').forEach(input=>{input.onchange=()=>{const r=results()[Number(input.dataset.searchRoute)];if(!r)return;if(input.checked&&selected.size>=3){input.checked=false;error=tr('Choose up to three sites for one calculation.','Kies maximaal drie locaties per berekening.','Wähle bis zu drei Standorte pro Berechnung.');update();return;}input.checked?selected.add(key(r)):selected.delete(key(r));invalidate();if(selected.size){$('journey-routes').open=true;}update();};});update();
+    if(!mounted)mount();if(!mounted)return;syncPhoneSites();const current=new Set(results().map(key));let changed=false;for(const id of selected)if(!current.has(id)){selected.delete(id);changed=true;}if(changed)invalidate();
+    $('advanced-panel')?.querySelectorAll('[data-search-route]').forEach(input=>{input.onchange=()=>{const r=results()[Number(input.dataset.searchRoute)];if(!r)return;if(input.checked&&selected.size>=3){input.checked=false;error=tr('Choose up to three sites for one calculation.','Kies maximaal drie locaties per berekening.','Wähle bis zu drei Standorte pro Berechnung.');update();return;}input.checked?selected.add(key(r)):selected.delete(key(r));invalidate();if(selected.size){$('journey-routes').open=true;}update();};});update();
   }
   function update(){
     if(!mounted)return;const panel=$('journey-routes');panel.hidden=!results().length;
@@ -31,11 +45,12 @@
     $('journey-route-go').textContent=busy?tr('Calculating…','Berekenen…','Wird berechnet…'):tr('Calculate for selection','Bereken voor selectie','Für Auswahl berechnen');
     $('journey-route-go').disabled=busy||!selected.size||!target||window.planviewAdvanced.busy;
     const status=$('journey-route-status');status.classList.toggle('pv-loading',busy);status.textContent=error||(busy?tr('Checking the road network…','Wegennet controleren…','Wegenetz wird geprüft…'):result?tr('Travel times ready · modeled, without live traffic.','Reistijden gereed · berekend, zonder live verkeer.','Reisezeiten bereit · modelliert, ohne Live-Verkehr.'):!selected.size?tr('Select “Check travel time” on result cards.','Vink “Reistijd controleren” aan bij treffers.','Markiere „Reisezeit prüfen“ bei den Treffern.'):!target?tr('Choose the destination from a suggestion.','Kies de bestemming uit een suggestie.','Wähle das Ziel aus einem Vorschlag.'):tr('Ready to calculate on request.','Klaar om op verzoek te berekenen.','Bereit zur Berechnung auf Anfrage.'));
+    if(innerWidth<=900 && !selected.size && !busy && !error)status.textContent=tr('Choose at least one result above.','Kies hierboven minimaal één treffer.','Wähle oben mindestens einen Treffer.');
     status.dataset.state=error?'error':busy?'loading':'idle';$('journey-route-form').setAttribute('aria-busy',String(busy));
     $('journey-route-note').textContent=tr('Optional routing · modeled times, no live traffic. Selected coordinates are sent to the configured routing service only when you calculate.','Optionele routes · berekende tijden, geen live verkeer. Alleen bij berekenen gaan geselecteerde coördinaten naar de ingestelde routedienst.','Optionales Routing · modellierte Zeiten, kein Live-Verkehr. Gewählte Koordinaten gehen erst beim Berechnen an den eingestellten Routing-Dienst.');
     $('journey-route-source').hidden=!result;const source=result?.provider==='ors'?'openrouteservice · HeiGIT':'OSRM · FOSSGIS',sourceUrl=result?.provider==='ors'?'https://openrouteservice.org/':'https://routing.openstreetmap.de/about.html';$('journey-route-source').innerHTML=result?`<a href="${sourceUrl}" target="_blank" rel="noopener noreferrer">${source} ↗</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">${safe(tr('Fix the map','Kaart verbeteren','Karte korrigieren'))} ↗</a><br>${safe(tr('checked','opgevraagd','abgerufen'))} ${safe(new Date(result.retrievedAt||result._retrievedAt).toLocaleString(document.documentElement.lang))}`:'';
-    $('advanced-results')?.querySelectorAll('[data-search-route]').forEach(input=>{const r=results()[Number(input.dataset.searchRoute)];if(!r)return;input.checked=selected.has(key(r));input.disabled=window.planviewAdvanced.busy||(!input.checked&&selected.size>=3);});
-    $('advanced-results')?.querySelectorAll('[data-search-route-value]').forEach(span=>{const r=results()[Number(span.dataset.searchRouteValue)];if(!r)return;const context=(result||busy)&&selected.has(key(r))?`${modes.find(([value])=>value===mode)?.[1]||''} · ${target?.label||''}`:'';span.innerHTML=`<strong>${safe(routeText(r))}</strong>${context?`<small>${safe(context)}</small>`:''}`;span.classList.toggle('pv-loading',busy&&selected.has(key(r)));span.dataset.ready=String(!!result?.routes?.some(route=>route.origin?.lat===r.point.lat&&route.origin?.lng===r.point.lng&&number(route.durationSeconds)));span.title=result&&selected.has(key(r))?`${target?.label||''} · ${modes.find(([value])=>value===mode)?.[1]||''}`:'';});
+    $('advanced-panel')?.querySelectorAll('[data-search-route]').forEach(input=>{const r=results()[Number(input.dataset.searchRoute)];if(!r)return;input.checked=selected.has(key(r));input.disabled=window.planviewAdvanced.busy||(!input.checked&&selected.size>=3);});
+    $('advanced-panel')?.querySelectorAll('[data-search-route-value]').forEach(span=>{const r=results()[Number(span.dataset.searchRouteValue)];if(!r)return;const context=(result||busy)&&selected.has(key(r))?`${modes.find(([value])=>value===mode)?.[1]||''} · ${target?.label||''}`:'';span.innerHTML=`<strong>${safe(routeText(r))}</strong>${context?`<small>${safe(context)}</small>`:''}`;span.classList.toggle('pv-loading',busy&&selected.has(key(r)));span.dataset.ready=String(!!result?.routes?.some(route=>route.origin?.lat===r.point.lat&&route.origin?.lng===r.point.lng&&number(route.durationSeconds)));span.title=result&&selected.has(key(r))?`${target?.label||''} · ${modes.find(([value])=>value===mode)?.[1]||''}`:'';});
   }
   function clearOptions(){const box=$('journey-target-options');box.replaceChildren();box.hidden=true;$('journey-route-target').setAttribute('aria-expanded','false');}
   async function searchTarget(){
@@ -60,14 +75,15 @@
   }
   function mount(){
     const head=document.querySelector('.journey-results-head');if(!head)return;const panel=document.createElement('details');panel.id='journey-routes';panel.className='journey-routes';panel.dataset.pvManaged='';panel.hidden=true;
-    panel.innerHTML='<summary id="journey-routes-label"></summary><p id="journey-routes-intro"></p><form id="journey-route-form"><label class="journey-route-target-wrap"><span id="journey-route-target-label"></span><input id="journey-route-target" role="combobox" aria-autocomplete="list" aria-controls="journey-target-options" aria-expanded="false" autocomplete="off"><div id="journey-target-options" role="listbox" hidden></div></label><label><span id="journey-route-mode-label"></span><select id="journey-route-mode"><option value="driving"></option><option value="cycling"></option><option value="walking"></option></select></label><button type="submit" id="journey-route-go"></button></form><p id="journey-route-status" role="status" aria-live="polite"></p><p id="journey-route-note"></p><p id="journey-route-source" hidden></p>';
+    panel.innerHTML='<summary id="journey-routes-label"></summary><p id="journey-routes-intro"></p><div id="phone-route-sites"></div><form id="journey-route-form"><label class="journey-route-target-wrap"><span id="journey-route-target-label"></span><input id="journey-route-target" role="combobox" aria-autocomplete="list" aria-controls="journey-target-options" aria-expanded="false" autocomplete="off"><div id="journey-target-options" role="listbox" hidden></div></label><label><span id="journey-route-mode-label"></span><select id="journey-route-mode"><option value="driving"></option><option value="cycling"></option><option value="walking"></option></select></label><button type="submit" id="journey-route-go"></button></form><p id="journey-route-status" role="status" aria-live="polite"></p><p id="journey-route-note"></p><p id="journey-route-source" hidden></p>';
     head.after(panel);mounted=true;$('journey-route-form').onsubmit=calculate;
     $('journey-route-mode').onchange=()=>{mode=$('journey-route-mode').value;invalidate();};
     $('journey-route-target').oninput=()=>{target=null;targetGeneration++;targetController?.abort();clearTimeout(timer);clearOptions();invalidate();timer=setTimeout(searchTarget,280);};
     $('journey-route-target').onkeydown=event=>{const options=$('journey-target-options');if(event.key==='ArrowDown'&&options.querySelector('button')){event.preventDefault();options.querySelector('button').focus();}if(event.key==='Escape'){event.stopPropagation();clearOptions();}};update();
   }
   window.PlanViewSearchRouting={card,bind};
-  window.addEventListener('planview-search-results',bind);window.addEventListener('planview-search-busy',update);window.addEventListener('planview-language-change',update);
+  window.matchMedia?.('(max-width:900px)').addEventListener('change',()=>{if(mounted)bind();});
+  window.addEventListener('planview-search-results',bind);window.addEventListener('planview-search-busy',update);window.addEventListener('planview-language-change',bind);
   window.addEventListener('planview-search-progress',event=>{if(event.detail?.phase==='preparing'){selected.clear();invalidate();}});
   window.addEventListener('planview-search-cleared',()=>{selected.clear();invalidate();});window.addEventListener('planview-routing-connections-change',invalidate);
 })();

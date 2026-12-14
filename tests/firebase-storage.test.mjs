@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {firestoreDB} from '../firebase/functions/firestore-db.mjs';
+import {firestoreDB,createSearchSettingsStore} from '../firebase/functions/firestore-db.mjs';
 import {handleApi,encryptKey} from '../cloud/lib/ai.mjs';
 function database(){
  const rows=new Map();let pending=Promise.resolve();
@@ -35,3 +35,23 @@ test('Firebase transactions reject concurrent leases, retain request counts, and
  assert.equal((await acquire(400000,401000)).meta.changes,1);
 });
 test('Firebase storage refuses unsupported queries',async()=>{const db=firestoreDB(database());await assert.rejects(db.prepare('SELECT * FROM anything').bind('alice').first(),/unsupported/);await assert.rejects(db.prepare('DROP TABLE ai_credentials').bind().run(),/unsupported/);});
+
+test('Firebase search settings persist across store instances independently from provider keys',async()=>{
+ const db=database(),first=createSearchSettingsStore(db),second=createSearchSettingsStore(db);
+ assert.equal(await first.get(),null);
+ await first.set({model:'gpt-6.1-sol',reasoning:'medium'});
+ assert.deepEqual(await second.get(),{model:'gpt-6.1-sol',reasoning:'medium'});
+ await second.set({model:'gpt-6-luna',reasoning:'high'});
+ assert.deepEqual(await first.get(),{model:'gpt-6-luna',reasoning:'high'});
+ assert.deepEqual([...db.rows.keys()],['planview_settings/ai_search']);
+});
+
+test('Firebase search settings reject corrupt or invalid configuration before saving',async()=>{
+ const db=database(),store=createSearchSettingsStore(db);
+ for(const value of [null,[],{model:'gpt-6.1-sol',reasoning:'extreme'},{model:'../../settings',reasoning:'high'},{model:'gpt-6.1-sol'}]){
+  await assert.rejects(store.set(value),/invalid_search_settings/);
+ }
+ assert.equal(db.rows.size,0);
+ db.rows.set('planview_settings/ai_search',{model:'gpt-6-luna',reasoning:'invalid'});
+ await assert.rejects(store.get(),/invalid_search_settings/);
+});

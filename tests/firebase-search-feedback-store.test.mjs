@@ -98,9 +98,19 @@ test('concurrent different submissions cannot create two ratings for one search'
 
 test('idempotency and final-search keys are scoped to verified UID', async () => {
   const db = database(), store = createSearchFeedbackStore(db, {now: () => NOW}), value = input({rating: 'up', text: '', resultCount: null});
-  const first = await store.submit('one', value), second = await store.submit('two', value);
+  const first = await store.submit('one', value);
+  const second = await store.submit('two', value, 'testuser03');
   assert.notEqual(first.receipt.id, second.receipt.id);
   assert.equal(count(db, 'planview_search_feedback'), 2);
+  assert.equal(count(db, 'planview_search_feedback_limits'), 2);
+  assert.equal((await store.submit('two', value, 'testuser03')).duplicate, true);
+  const legacy = db.rows.get('planview_search_feedback/' + first.receipt.id);
+  delete legacy.user;
+  assert.deepEqual(new Map((await store.list()).items.map(row => [row.id, row.user])), new Map([
+    [first.receipt.id, 'TestUser02'], [second.receipt.id, 'testuser03'],
+  ]));
+  await assert.rejects(store.submit('two', value, 'Admin'), error => error.code === 'invalid_search_feedback');
+  await assert.rejects(store.submit('two', {...value, user: 'TestUser02'}, 'testuser03'), error => error.code === 'invalid_search_feedback');
 });
 
 test('sixty unique concurrent ratings per rolling hour; exact retries work at limit and capacity returns', async () => {
@@ -148,7 +158,7 @@ test('all supported search kinds/outcomes and optional negative explanations rem
 
 test('validation rejects unexpected context, invalid identifiers, text, outcomes and result counts before writing', async () => {
   const db = database(), store = createSearchFeedbackStore(db, {now: () => NOW});
-  for (const value of [null, [], {}, input({text: 42}), input({text: 'x'.repeat(1501)}), input({text: 'bad\0text'}), input({text: '\x1bworld'}), input({rating: 'up', text: ' ' }), input({rating: 'other'}), input({kind: 'map'}), input({outcome: 'cancelled'}), input({resultCount: -1}), input({resultCount: 1.2}), input({resultCount: '2'}), input({resultCount: Number.MAX_SAFE_INTEGER + 1}), input({searchId: '../bad'}), input({submissionId: randomUUID().replace('-4', '-3')}), input({uid: 'owner'}), input({query: 'private question'}), input({address: 'private address'}), input({createdAt: 'yesterday'})]) {
+  for (const value of [null, [], {}, input({text: 42}), input({text: 'x'.repeat(1501)}), input({text: 'bad\0text'}), input({text: '\x1bworld'}), input({rating: 'up', text: ' ' }), input({rating: 'other'}), input({kind: 'map'}), input({outcome: 'cancelled'}), input({resultCount: -1}), input({resultCount: 1.2}), input({resultCount: '2'}), input({resultCount: Number.MAX_SAFE_INTEGER + 1}), input({searchId: '../bad'}), input({submissionId: '20c44b43-4213-3524-8e33-8a934290eef0'}), input({uid: 'owner'}), input({query: 'private question'}), input({address: 'private address'}), input({createdAt: 'yesterday'})]) {
     await assert.rejects(store.submit('guest', value), error => error.code === 'invalid_search_feedback');
   }
   const missing = input(); delete missing.text;
@@ -179,4 +189,15 @@ test('record-ID collisions cannot overwrite earlier ratings and infrastructure e
   const failure = Error('private database detail'); db.fail(failure);
   await assert.rejects(store.submit('guest', input()), error => error === failure);
   await assert.rejects(store.list(), error => error === failure);
+});
+
+test('rating text and both references expire together, separate from flood controls', async () => {
+  let time = NOW;
+  const db = database(), store = createSearchFeedbackStore(db,{now:() => time});
+  await store.submit('tester',input());
+  for (const [path,row] of db.rows) {
+    assert.equal(row.expiresAt.getTime(),NOW + (path.includes('_limits/') ? 3600000 : 90 * 86400000));
+  }
+  time += 90 * 86400000;
+  assert.deepEqual(await store.list(),{items:[],nextCursor:null});
 });

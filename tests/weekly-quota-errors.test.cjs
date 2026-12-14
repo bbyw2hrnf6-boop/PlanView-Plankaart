@@ -9,10 +9,14 @@ function between(source, start, end) {
   return source.slice(from, to);
 }
 const expected = {
-  en: { weekly_search_limit: /150 AI searches.*Contact the owner.*Monday/, weekly_quota_unavailable: /allowance could not be checked.*try again later/ },
-  nl: { weekly_search_limit: /150 AI-zoekopdrachten.*eigenaar.*maandag/, weekly_quota_unavailable: /weeklimiet kon niet worden gecontroleerd.*later opnieuw/ },
-  de: { weekly_search_limit: /150 KI-Suchen.*Besitzer.*Montag/, weekly_quota_unavailable: /Wochenkontingent konnte nicht geprüft werden.*später erneut/ }
+  en: { daily_ai_budget: /shared AI budget.*Manual search/, ai_budget_unavailable: /AI budget could not be checked/, weekly_search_limit: /150 AI searches.*Contact the owner.*Monday/, weekly_quota_unavailable: /allowance could not be checked.*try again later/,
+    daily_search_limit: /Five AI searches.*midnight in Amsterdam/, daily_quota_unavailable: /daily allowance could not be checked/, trial_expired: /trial has ended.*coming soon/ },
+  nl: { daily_ai_budget: /gedeelde AI-budget.*Handmatig zoeken/, ai_budget_unavailable: /AI-budget kon niet worden gecontroleerd/, weekly_search_limit: /150 AI-zoekopdrachten.*eigenaar.*maandag/, weekly_quota_unavailable: /weeklimiet kon niet worden gecontroleerd.*later opnieuw/,
+    daily_search_limit: /Vijf AI-zoekopdrachten.*middernacht in Amsterdam/, daily_quota_unavailable: /dagtegoed kon niet worden gecontroleerd/, trial_expired: /proefperiode is afgelopen.*binnenkort/ },
+  de: { daily_ai_budget: /gemeinsame KI-Budget.*manuelle Suche/, ai_budget_unavailable: /KI-Budget konnte nicht geprüft werden/, weekly_search_limit: /150 KI-Suchen.*Besitzer.*Montag/, weekly_quota_unavailable: /Wochenkontingent konnte nicht geprüft werden.*später erneut/,
+    daily_search_limit: /fünf KI-Suchen.*Mitternacht in Amsterdam/, daily_quota_unavailable: /Tageskontingent konnte nicht geprüft werden/, trial_expired: /Testphase ist abgelaufen.*demnächst/ }
 };
+const errorStatus = {daily_ai_budget:429, ai_budget_unavailable:503, weekly_search_limit:429, weekly_quota_unavailable:503, daily_search_limit:429, daily_quota_unavailable:503, trial_expired:402};
 function messages(language) {
   const context = vm.createContext({ window: {}, cloud: true, tr: (en, nl, de) => ({ en, nl, de })[language] });
   vm.runInContext(between(read('ai-settings.js'), '  const messages={', '  function render(){'), context);
@@ -47,19 +51,19 @@ function permitRun({ language, code, status = 429, helper = true, unreadable = f
 }
 
 for (const language of Object.keys(expected)) {
-  test(`weekly errors have localized shared messages in ${language}`, () => {
+  test(`weekly and trial errors have localized shared messages in ${language}`, () => {
     const message = messages(language);
     for (const [code, pattern] of Object.entries(expected[language])) assert.match(message(code), pattern);
     assert.doesNotMatch(message('weekly_search_limit'), /API|OpenAI|credit|Guthaben|tegoed/);
   });
   for (const code of Object.keys(expected[language])) {
     test(`rules search explains ${code} in ${language} and preserves earlier sources`, async () => {
-      const h = ruleRun({ language, code, status: code === 'weekly_search_limit' ? 429 : 503 });
+      const h = ruleRun({ language, code, status: errorStatus[code] });
       await h.run(); assert.match(h.model.error, expected[language][code]);
       assert.equal(h.model.response, h.previous); assert.equal(h.model.loading, false);
     });
     test(`permit search explains ${code} in ${language} and preserves earlier sources`, async () => {
-      const h = permitRun({ language, code, status: code === 'weekly_search_limit' ? 429 : 503 });
+      const h = permitRun({ language, code, status: errorStatus[code] });
       await h.run(); assert.match(h.question.error, expected[language][code]);
       assert.equal(h.question.response, h.previous); assert.equal(h.question.loading, false);
     });

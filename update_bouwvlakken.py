@@ -11,6 +11,7 @@ import json
 import math
 import os
 import shutil
+import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections import defaultdict, OrderedDict
@@ -26,7 +27,7 @@ GML = APP
 TILE_DEGREES = 0.1
 
 
-def rd_to_wgs(x, y):
+def rd_to_wgs_exact(x, y):
     dx, dy = (x - 155000) / 100000, (y - 463000) / 100000
     lat_seconds = (3235.65389 * dy - 32.58297 * dx**2 - .2475 * dy**2
                    - .84978 * dx**2 * dy - .0655 * dy**3
@@ -37,18 +38,36 @@ def rd_to_wgs(x, y):
                    - .81885 * dx**3 + .05594 * dx * dy**3 - .05607 * dx**3 * dy
                    + .01199 * dy - .00256 * dx**3 * dy**2 + .00128 * dx * dy**4
                    + .00022 * dy**2 - .00022 * dx**2 + .00026 * dx**5)
-    return [round(5.38720621 + lon_seconds / 3600, 7),
-            round(52.15517440 + lat_seconds / 3600, 7)]
+    return [5.38720621 + lon_seconds / 3600, 52.15517440 + lat_seconds / 3600]
 
 
-def ring_contains(ring, point):
+def rd_to_wgs(x, y):
+    return [round(n, 7) for n in rd_to_wgs_exact(x, y)]
+
+
+def ring_relation(ring, point):
+    """Same outside/interior/boundary test and degree tolerance as parcel-screen.js."""
     lng, lat = point
     inside = False
-    for i in range(len(ring) - 1):
-        a, b = ring[i], ring[i + 1]
+    for i, b in enumerate(ring):
+        a = ring[i - 1]
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        length = math.hypot(dx, dy)
+        if not length:
+            if math.hypot(lng - a[0], lat - a[1]) < 1e-10:
+                return 2
+        elif (abs((lng - a[0]) * dy - (lat - a[1]) * dx) / length < 1e-10
+              and min(a[0], b[0]) - 1e-10 <= lng <= max(a[0], b[0]) + 1e-10
+              and min(a[1], b[1]) - 1e-10 <= lat <= max(a[1], b[1]) + 1e-10):
+            return 2
         if (a[1] > lat) != (b[1] > lat) and lng < (b[0] - a[0]) * (lat - a[1]) / (b[1] - a[1]) + a[0]:
             inside = not inside
-    return inside
+    return int(inside)
+
+
+def interior(polygon, point):
+    return (ring_relation(polygon[0], point) == 1
+            and all(ring_relation(hole, point) == 0 for hole in polygon[1:]))
 
 
 def in_region(point):
@@ -63,23 +82,34 @@ def parse_ring(element):
     return [values[i:i + 2] for i in range(0, len(values) - 1, 2)]
 
 
-def representative_point(polygons):
-    """Find an inside point using a scan line, rather than a bounding-box centre."""
-    for polygon in polygons:
+def scan_lines(outer):
+    ys = sorted({p[1] for p in outer})
+    for fraction in (.5, .35, .65, .2, .8):
+        yield ys[0] + (ys[-1] - ys[0]) * fraction
+    for a, b in zip(ys, ys[1:]):
+        yield (a+b)/2
+
+
+def representative_point(polygons, preferred=None):
+    """Verify the stored point against the actual compact polygons displayed in WGS84."""
+    projected = [[[rd_to_wgs_exact(x, y) for x, y in ring] for ring in polygon] for polygon in polygons]
+    if preferred and any(interior(polygon, preferred) for polygon in projected):
+        return preferred
+    for polygon in projected:
         outer = polygon[0]
         if len(outer) < 4:
             continue
-        ys = [p[1] for p in outer]
-        for fraction in (.5, .35, .65, .2, .8):
-            y = min(ys) + (max(ys) - min(ys)) * fraction
+        for y in scan_lines(outer):
             crossings = sorted(a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
-                               for a, b in zip(outer, outer[1:])
+                               for ring in polygon for a, b in zip(ring, ring[1:])
                                if (a[1] <= y < b[1]) or (b[1] <= y < a[1]))
             intervals = [(crossings[i + 1] - crossings[i], (crossings[i + 1] + crossings[i]) / 2)
                          for i in range(0, len(crossings) - 1, 2)]
             for _, x in sorted(intervals, reverse=True):
-                if not any(ring_contains(hole, (x, y)) for hole in polygon[1:]):
-                    return x, y
+                for precision in (7, 10):
+                    point = [round(x, precision), round(y, precision)]
+                    if interior(polygon, point):
+                        return point
     return None
 
 
@@ -105,20 +135,46 @@ def read_feature(member):
             continue
         polygons.append([outer] + [ring for inside in shape.findall(GML + 'interior')
                                      if len(ring := parse_ring(inside)) >= 4])
-    point_rd = representative_point(polygons)
-    if point_rd is None:
-        return None
-    point = rd_to_wgs(*point_rd)
-    if not in_region(point):
-        return None
     geometry = [[[[round(x, 1), round(y, 1)] for x, y in ring] for ring in polygon]
                 for polygon in polygons]
+    if not geometry:
+        return None
+    point = representative_point(geometry)
+    if point is None:
+        print('No interior after projection:', item.findtext(APP + 'plangebied'),
+              item.findtext(APP + 'identificatie'), file=sys.stderr)
+    if not in_region(point or rd_to_wgs(*geometry[0][0][0])):
+        return None
     return {'id': item.findtext(APP + 'identificatie') or item.get(GML + 'id'),
             'plan': item.findtext(APP + 'plangebied') or '',
             'designation': (item.findtext(APP + 'bestemmingsvlak') or '').split('=', 1)[-1],
             'status': item.findtext(APP + 'dossierStatus') or '',
             'date': item.findtext(APP + 'datum') or '',
             'point': point, 'geometry': geometry}
+
+
+STATUS_RANK = {
+    'geheel onherroepelijk in werking': 4, 'geheel in werking': 4,
+    'deels onherroepelijk in werking': 3, 'deels in werking': 3,
+    'vastgesteld': 2, 'geconsolideerd': 2,
+    'niet in werking': 0, 'in voorbereiding': 0,
+}
+
+
+def overview_rows(key, features):
+    """Within a cell, prefer explicit active status over recency. Keep all details in the tile."""
+    cells = {}
+    def rank(row):
+        return STATUS_RANK.get(row['status'].strip().lower(), 1), row['date']
+    for feature in features:
+        if not feature['point']:
+            continue
+        lng, lat = feature['point']
+        cell = (math.floor(lat * 100), math.floor(lng * 100))
+        current = cells.get(cell)
+        if current is None or rank(feature) > rank(current):
+            cells[cell] = feature
+    return [{**feature, 'tile': key} for feature in cells.values()]
 
 
 def main():
@@ -142,7 +198,8 @@ def main():
             seen += 1
             feature = read_feature(element)
             if feature:
-                lng, lat = feature['point']
+                # Keep collapsed source shapes for provenance, without using a vertex as a seed.
+                lng, lat = feature['point'] or rd_to_wgs(*feature['geometry'][0][0][0])
                 key = f'{math.floor(lat / TILE_DEGREES):03d}-{math.floor(lng / TILE_DEGREES):03d}'
                 geometry = feature.pop('geometry')
                 tiles[key].append(feature)
@@ -162,6 +219,7 @@ def main():
     manifest = {'source': SOURCE, 'sourcePage': 'https://www.pdok.nl/atom-downloadservices/-/article/ruimtelijke-plannen',
                 'sourceUpdated': source_updated,
                 'retrieved': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+                'withoutInterior': sum(not feature['point'] for rows in tiles.values() for feature in rows),
                 'featureCount': sum(map(len, tiles.values())), 'tileDegrees': TILE_DEGREES,
                 'coverage': 'European Netherlands', 'compressedTiles': True,
                 'tiles': {key: len(features) for key, features in sorted(tiles.items())}}
@@ -171,18 +229,7 @@ def main():
             json.dump(features,target,ensure_ascii=False,separators=(',',':'))
         # Large province searches need a small, spatially distributed preview.
         # The complete index and geometry remain available in the individual tiles.
-        cells = {}
-        for feature in features:
-            lng, lat = feature['point']
-            cell = (math.floor(lat * 100), math.floor(lng * 100))
-            current = cells.get(cell)
-            def rank(item):
-                status = item['status'].lower()
-                active = int('onherroepelijk' in status or 'in werking' in status or status == 'vastgesteld')
-                return active, item['date']
-            if current is None or rank(feature) > rank(current):
-                cells[cell] = feature
-        overview.extend({**feature, 'tile': key} for feature in cells.values())
+        overview.extend(overview_rows(key, features))
         ndjson = OUT / f'{key}.geo.ndjson'
         with ndjson.open() as source, gzip.open(OUT / f'{key}.geo.json.gz', 'wt', encoding='utf-8', compresslevel=6) as target:
             target.write('[')

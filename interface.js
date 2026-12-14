@@ -7,7 +7,12 @@
     'Location context':['Locatie in beeld','Standort im Bild'],'Aerial image · Esri':['Luchtfoto · Esri','Luftbild · Esri'],'Google Street View':['Google Street View','Google Street View'],'Open street imagery':['Straatbeeld openen','Straßenansicht öffnen'],'Imagery availability and date can be checked in Google Maps.':['Beschikbaarheid en opnamedatum zijn te controleren in Google Maps.','Verfügbarkeit und Aufnahmedatum in Google Maps prüfen.'],'Aerial imagery unavailable. Open Google Maps for location context.':['Luchtfoto niet beschikbaar. Open Google Maps voor de omgeving.','Luftbild nicht verfügbar. Umgebung in Google Maps öffnen.'],'Aerial imagery loading…':['Luchtfoto laden…','Luftbild wird geladen…'],'Find sites':['Locaties zoeken','Flächen finden'],'Check an address':['Adres controleren','Adresse prüfen'],'Additional official references':['Aanvullende officiële verwijzingen','Weitere amtliche Verweise'],'Load DSO references':['DSO-verwijzingen laden','DSO-Verweise laden'],'Find current documents and location references in addition to your question above.':['Zoek actuele documenten en locatieverwijzingen naast je vraag hierboven.','Aktuelle Dokumente und Ortsverweise ergänzend zur Frage oben laden.'],'Previous notes retained':['Eerdere notities bewaard','Frühere Notizen erhalten'],'Shared with comparison':['Gedeeld met vergelijking','Mit Vergleich geteilt'],'Switching to 2D to mark an area.':['Naar 2D om een gebied te markeren.','Zum Markieren wird auf 2D umgeschaltet.'],
     Map:['Kaart','Karte'], 'Save area':['Locatie bewaren','Standort speichern'], 'More actions':['Meer acties','Weitere Aktionen'], 'Export site brief (TXT)':['Locatiedossier exporteren (TXT)','Standortbericht exportieren (TXT)'], 'Export comparison (JSON)':['Vergelijking exporteren (JSON)','Vergleich exportieren (JSON)'], 'Remove from comparison':['Uit vergelijking verwijderen','Aus Vergleich entfernen'], 'Snapshot':['Momentopname','Momentaufnahme'], 'Selected point':['Geselecteerd punt','Ausgewählter Punkt'], 'No designation returned':['Geen bestemming teruggegeven','Keine Festsetzung zurückgegeben'],
     'Current DSO documents and RP V4':['Actuele DSO-documenten en RP V4','Aktuelle DSO-Dokumente und RP V4'], 'Current DSO rules supplement the geometry-linked PDOK plan. A matched document is not a building permission.':['Actuele DSO-regels vullen het geometrisch gekoppelde PDOK-plan aan. Een gevonden document is geen bouwvergunning.','Aktuelle DSO-Regeln ergänzen den geometrisch zugeordneten PDOK-Plan. Ein gefundenes Dokument ist keine Baugenehmigung.'], 'Open local connections':['Lokale verbindingen openen','Lokale Verbindungen öffnen'], 'DSO is not configured. Existing official links remain available.':['DSO is niet ingesteld. Bestaande officiële links blijven beschikbaar.','DSO ist nicht konfiguriert. Vorhandene amtliche Links bleiben verfügbar.'], 'No geometry-linked plan was returned. Check the official location view.':['Geen geometrisch gekoppeld plan teruggegeven. Controleer de officiële locatie.','Kein geometrisch zugeordneter Plan wurde geliefert. Amtliche Ortsansicht prüfen.'],
-    Site:['Locatie','Standort'], Building:['Gebouw','Gebäude'], 'Sources and review':['Bronnen en controle','Belege und Prüfung'], 'Saved locations':['Bewaarde locaties','Gespeicherte Standorte'], 'Delete locally':['Lokaal verwijderen','Lokal löschen'], 'Delete this local case?':['Dit lokale dossier verwijderen?','Diesen lokalen Fall löschen?'], 'Permanently delete':['Definitief verwijderen','Dauerhaft löschen'], 'This case and its notes will be permanently removed from this browser/device. There is no undo.':['Dit dossier en de notities worden definitief uit deze browser/dit apparaat verwijderd. Ongedaan maken is niet mogelijk.','Dieser Fall und seine Notizen werden dauerhaft von diesem Browser/Gerät entfernt. Es gibt kein Undo.'], 'Case deleted locally.':['Dossier lokaal verwijderd.','Fall lokal gelöscht.'], 'Copy brief':['Dossier kopiëren','Kurzbericht kopieren'], 'Brief copied.':['Dossier gekopieerd.','Kurzbericht kopiert.'], 'Copy unavailable. Export the text brief instead.':['Kopiëren niet beschikbaar. Exporteer het tekstdossier.','Kopieren nicht verfügbar. Textbericht exportieren.'], 'Locally saved notes':['Lokaal opgeslagen notities','Lokal gespeicherte Notizen'], 'of 30 saved locations':['van 30 bewaarde locaties','von 30 gespeicherten Standorten'],
+    'Deletion failed. Please try again.':['Verwijderen mislukt. Probeer het opnieuw.','Löschen fehlgeschlagen. Bitte erneut versuchen.'],
+    'Note not fully saved. Export a copy before leaving.':['Notitie niet volledig bewaard. Exporteer eerst een kopie.','Notiz nicht vollständig gespeichert. Vor dem Verlassen eine Kopie exportieren.'],
+    'Case not saved':['Dossier niet bewaard','Fall nicht gespeichert'],
+    'All 30 places are in use. Export this brief or open your saved cases to choose one to remove.':['Alle 30 plekken zijn bezet. Exporteer dit dossier of open de bewaarde dossiers om er een te verwijderen.','Alle 30 Plätze sind belegt. Exportiere diesen Bericht oder öffne die gespeicherten Fälle und wähle einen zum Löschen aus.'],
+    'Browser storage failed. Export this brief to keep your work.':['Opslaan in de browser is mislukt. Exporteer dit dossier om je werk te behouden.','Speichern im Browser fehlgeschlagen. Exportiere diesen Bericht, um deine Arbeit zu sichern.'],
+    Site:['Locatie','Standort'], Building:['Gebouw','Gebäude'], 'Sources and review':['Bronnen en controle','Belege und Prüfung'], 'Saved locations':['Bewaarde locaties','Gespeicherte Standorte'], 'Delete locally':['Lokaal verwijderen','Lokal löschen'], 'Delete this local case?':['Dit lokale dossier verwijderen?','Diesen lokalen Fall löschen?'], 'Permanently delete':['Definitief verwijderen','Dauerhaft löschen'], 'Delete this case, its comparison entry, and all their notes and history on this device? This cannot be undone.':['Dit dossier, de vergelijkingslocatie en alle bijbehorende notities en eerdere versies op dit apparaat verwijderen? Dit kan niet ongedaan worden gemaakt.','Diesen Fall einschließlich Vergleichseintrag, Notizen und früherer Versionen auf diesem Gerät löschen? Dies ist endgültig.'], 'Case deleted locally.':['Dossier lokaal verwijderd.','Fall lokal gelöscht.'], 'Copy brief':['Dossier kopiëren','Kurzbericht kopieren'], 'Brief copied.':['Dossier gekopieerd.','Kurzbericht kopiert.'], 'Copy unavailable. Export the text brief instead.':['Kopiëren niet beschikbaar. Exporteer het tekstdossier.','Kopieren nicht verfügbar. Textbericht exportieren.'], 'Locally saved notes':['Lokaal opgeslagen notities','Lokal gespeicherte Notizen'], 'of 30 saved locations':['van 30 bewaarde locaties','von 30 gespeicherten Standorten'],
     'Click two points on the 2D map to measure distance.':['Klik twee punten op de 2D-kaart om de afstand te meten.','Zwei Punkte auf der 2D-Karte anklicken, um die Entfernung zu messen.'],
     'Criterion':['Criterium','Kriterium'],'Designation':['Bestemming','Festsetzung'],'Municipality':['Gemeente','Gemeinde'],'Cadastral parcel':['Kadastraal perceel','Flurstück'],'Plan status':['Planstatus','Planstatus'],'Plan date':['Plandatum','Plandatum'],'Heritage / dual':['Erfgoed / dubbel','Denkmal / Zusatz'],'Dimensions':['Maatvoering','Maßangaben'],'Station · approx.':['Station · indicatief','Bahnhof · ungefähr'],'Park · approx.':['Park · indicatief','Park · ungefähr'],'Industry · approx.':['Industrie · indicatief','Industrie · ungefähr'],'Source':['Bron','Quelle'],'Evidence captured':['Gegevens vastgelegd','Daten erfasst'],'Review':['Beoordeling','Prüfung'],'Partial evidence':['Onvolledige gegevens','Unvollständige Daten'],'Current legal position must be checked.':['Controleer de actuele juridische situatie.','Aktuelle Rechtslage prüfen.'],
     Explore:['Verkennen','Erkunden'],Inspect:['Inspecteren','Prüfen'],Compare:['Vergelijken','Vergleichen'],Cases:['Dossiers','Fälle'],Search:['Zoeken','Suche'],Saved:['Bewaard','Gespeichert'],
@@ -37,19 +42,44 @@
     'Manual criteria':['Handmatige criteria','Manuelle Kriterien'],'Zoning group':['Bestemmingsgroep','Nutzungsgruppe'],'Any designation':['Elke bestemming','Alle Nutzungen'],Residential:['Wonen','Wohnen'],'Mixed use':['Gemengd','Mischnutzung'],
     'Building envelope':['Bouwvlak','Baufenster'],'No mapped building':['Geen gebouw op punt','Kein Gebäude am Punkt'],'Near station (km)':['Nabij station (km)','Bahnhofnähe (km)'],'Near park (km)':['Nabij park (km)','Parknähe (km)'],'Industry distance (km)':['Industrieafstand (km)','Industrieabstand (km)'],'Run manual search':['Handmatig zoeken','Manuell suchen'],'Blank distance = no filter. Straight-line approximations.':['Leeg = geen filter. Afstanden bij benadering in rechte lijn.','Leer = kein Filter. Ungefähre Luftlinienabstände.'],
     'Camping location':['Campinglocatie','Camping-Lage'],'Any location':['Elke locatie','Beliebige Lage'],'Inside campsite or holiday park':['Binnen camping of vakantiepark','Innerhalb von Camping- oder Ferienpark'],'Near campsite or holiday park':['Nabij camping of vakantiepark','Nahe Camping- oder Ferienpark'],
-    'Camping within (km)':['Camping binnen (km)','Camping im Umkreis (km)'],'Residential buildings nearby · BAG':['Woongebouwen in de buurt · BAG','Wohngebäude in der Nähe · BAG'],'BAG radius (m)':['BAG-straal (m)','BAG-Umkreis (m)'],'Map matches':['Kaartcriteria voldaan','Kartenkriterien erfüllt']
+    'Camping within (km)':['Camping binnen (km)','Camping im Umkreis (km)'],'Residential buildings nearby · BAG':['Woongebouwen in de buurt · BAG','Wohngebäude in der Nähe · BAG'],'BAG radius (m)':['BAG-straal (m)','BAG-Umkreis (m)'],'Map criteria met':['Kaartcriteria voldaan','Kartenkriterien erfüllt']
   };
   const t=s=>messages[s]?.[document.documentElement.lang==='nl'?0:document.documentElement.lang==='de'?1:-1]||s;
-  const ui={view:'explore',tab:'summary',compare:[],layerStatus:{},measuring:false,measurePoints:[],ready:false,appearance:'day',streetClosed:false};
+  const ui={view:'explore',tab:'summary',inspectorOffsets:{},compare:[],layerStatus:{},measuring:false,measurePoints:[],ready:false,appearance:'day',streetClosed:false};
   const button=(label,id='',cls='pv-button')=>`<button type="button" ${id?`id="${id}"`:''} class="${cls}">${esc(t(label))}</button>`;
-  function readStorage(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback;}catch{return fallback;}}
-  function writeStorage(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch{showToast('Local storage is unavailable. Export your brief to keep it.');return false;}}
+  function storeFor(key){return key==='planview-compare-v2'&&window.PlanViewAccountStorage||localStorage;}
+  function readStorage(key,fallback){try{return JSON.parse(storeFor(key).getItem(key))??fallback;}catch{return fallback;}}
+  function writeStorage(key,value){try{storeFor(key).setItem(key,JSON.stringify(value));return true;}catch{showToast('Local storage is unavailable. Export your brief to keep it.');return false;}}
   function applyAppearance(choice){ui.appearance=['day','night','sand','system'].includes(choice)?choice:'day';const resolved=ui.appearance==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'night':'day'):ui.appearance;document.body.dataset.appearance=resolved;document.body.classList.toggle('theme-dark',resolved==='night');document.body.classList.toggle('theme-light',resolved!=='night');if($('pv-theme'))$('pv-theme').value=ui.appearance;document.querySelector('meta[name="theme-color"]').content=resolved==='night'?'#0b191c':resolved==='sand'?'#f4efe4':'#f5f4ef';writeStorage('planview-appearance',ui.appearance);}
   function navMarkup(mobile=false){
     const items=mobile?[['explore','Map','map'],['search','Search','search'],['layers','Layers','layers2'],['compare','Compare','grid'],['cases','Cases','file']]:[['explore','Map','map'],['compare','Compare','layers2'],['cases','Cases','file']];
-    return items.map(([view,label,ico])=>{const active=view==='explore'?!['compare','cases'].includes(ui.view):view===ui.view;const navLabel=view==='compare'?({de:'Vergleich',nl:'Vergelijking'}[document.documentElement.lang]||'Compare'):view==='search'?({de:'Suchen',nl:'Zoeken'}[document.documentElement.lang]||'Search'):view==='layers'?({de:'Ebenen',nl:'Lagen'}[document.documentElement.lang]||'Layers'):t(label);const tool=['layers','search'].includes(view);return `<button type="button" ${tool?`data-mobile-tool="${view}"`:`data-view="${view}"`} class="${active?'active':''}" aria-pressed="${active}">${icon(ico)}<span>${esc(navLabel)}</span>${view==='compare'?`<span class="pv-nav-count">${ui.compare.length}</span>`:''}</button>`;}).join('');
+    const lang=document.documentElement.lang;
+    const labels={compare:{de:'Vergleich',nl:'Vergelijk'},search:{de:'Suche',nl:'Zoeken'},layers:{de:'Ebenen',nl:'Lagen'}};
+    return items.map(([view,label,ico])=>{
+      const active=view==='explore'?!['compare','cases'].includes(ui.view):view===ui.view;
+      const tool=['layers','search'].includes(view);
+      const text=mobile?labels[view]?.[lang]||t(label):view==='compare'?({de:'Vergleich',nl:'Vergelijking'}[lang]||t(label)):t(label);
+      const target=tool?'data-mobile-tool':'data-view';
+      const badge=view==='compare'&&(!mobile||ui.compare.length)?`<span class="pv-nav-count">${ui.compare.length}</span>`:'';
+      return `<button type="button" ${target}="${view}" class="${active?'active':''}" aria-pressed="${active}">${icon(ico)}<span>${esc(text)}</span>${badge}</button>`;
+    }).join('');
   }
-  function updateNav(){for(const [id,mobile] of [['pv-nav',false],['pv-mobile-nav',true]]){if(!$(id))continue;$(id).innerHTML=navMarkup(mobile);$(id).querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(mobile&&b.dataset.view==='explore')window.dispatchEvent(new Event('planview-mobile-map'));setView(b.dataset.view);});$(id).querySelectorAll('[data-mobile-tool]').forEach(b=>b.onclick=()=>$(b.dataset.mobileTool==='layers'?'pv-layers':'pv-research')?.click());}}
+  function updateNav(){
+    for(const [id,mobile] of [['pv-nav',false],['pv-mobile-nav',true]]){
+      const nav=$(id);if(!nav)continue;
+      const markup=navMarkup(mobile);
+      // Keep the focused control alive during view changes and asynchronous map updates.
+      if(mobile && nav.dataset.lang===document.documentElement.lang && nav.dataset.count===String(ui.compare.length))continue;
+      nav.dataset.lang=document.documentElement.lang;nav.dataset.count=String(ui.compare.length);
+      nav.innerHTML=markup;
+      nav.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
+        if(mobile&&b.dataset.view==='explore')window.dispatchEvent(new Event('planview-mobile-map'));
+        setView(b.dataset.view);
+      });
+      nav.querySelectorAll('[data-mobile-tool]').forEach(b=>b.onclick=()=>$(b.dataset.mobileTool==='layers'?'pv-layers':'pv-research')?.click());
+      if(mobile)window.dispatchEvent(new Event('planview-nav-ready'));
+    }
+  }
   function notifyView(){window.dispatchEvent(new CustomEvent('planview-view-change',{detail:{view:ui.view,inspectorOpen:$('detail-panel')?.classList.contains('open')||false,researchOpen:!!window.planviewAdvanced?.open}}));}
   function setView(view){
     if(!['explore','inspect','search','compare','cases'].includes(view))return;
@@ -70,7 +100,15 @@
     else if(innerWidth>1200)document.body.classList.remove('pv-sidebar-hidden');
     updateNav();notifyView();
   }
-  function closeInspector(){const researchOpen=window.planviewAdvanced?.open;$('detail-panel').classList.remove('open');setView(researchOpen?'search':'explore');$(researchOpen?`research-tab-${window.planviewAdvanced.activeTab||'results'}`:'search')?.focus({preventScroll:true});}
+  function closeInspector(){
+    const researchOpen=window.planviewAdvanced?.open;
+    $('detail-panel').classList.remove('open','pv-expanded');
+    setView(researchOpen?'search':'explore');
+    // On touchscreens a focus on the address input would reopen the keyboard over the map.
+    const target=researchOpen?$(`research-tab-${window.planviewAdvanced.activeTab||'results'}`)
+      :innerWidth<=900?$('pv-mobile-nav')?.querySelector('[data-view="explore"]'):$('search');
+    target?.focus({preventScroll:true});
+  }
   function addShell(){
     const nav=document.createElement('nav');nav.id='pv-nav';nav.className='pv-nav';nav.setAttribute('aria-label','Workspace');nav.dataset.pvManaged='';document.querySelector('.brand').after(nav);
     $('theme-toggle').hidden=true;const theme=document.createElement('select');theme.id='pv-theme';theme.className='pv-theme';theme.dataset.pvManaged='';theme.setAttribute('aria-label',t('Appearance'));theme.innerHTML=['day','night','sand','system'].map(v=>`<option value="${v}">${t(v[0].toUpperCase()+v.slice(1))}</option>`).join('');$('theme-toggle').before(theme);theme.onchange=()=>applyAppearance(theme.value);
@@ -90,7 +128,22 @@
   function layerStates(){if(!ui.ready)return;cancelAnimationFrame(layerStates.frame);layerStates.frame=requestAnimationFrame(refreshLayerStates);}
   function refreshLayerStates(){if(!ui.ready)return;const zoom=state.perspective&&state.perspectiveReady?state.perspectiveMap.getZoom():state.map.getZoom();for(const d of layerDefs){const row=document.querySelector(`[data-layer="${d.id}"]`)?.closest('.layer-row');if(!row)continue;let label=row.querySelector('.pv-layer-state');if(!label){label=document.createElement('small');label.className='pv-layer-state';label.dataset.pvManaged='';row.querySelector('.layer-label').append(label);}if(d.context)continue;const hidden=d.on&&!d.context&&!d.localSource&&!['zoning','novex'].includes(d.id)&&zoom<12;const k=!d.on?'off':hidden?'zoom':ui.layerStatus[d.id]||'visible';label.dataset.state=k;const text=t({off:'Off',zoom:'Visible closer in',loading:'Loading…',error:'Some tiles unavailable',visible:'Visible'}[k]);if(label.textContent!==text)label.textContent=text;}if($('pv-zoom-detail'))$('pv-zoom-detail').hidden=zoom>=16;}
   function relevantFeatures(key,s=state.selected){if(!s?.layers[key])return null;return s.layers[key].filter(f=>{const geo=geoToLatLng(f);return f.properties?.plangebied===s.primary?.properties?.plangebied&&geo&&['Polygon','MultiPolygon'].includes(geo.geometry.type)&&geometryContains(geo.geometry,s.point);});}
-  function snapshot(s=state.selected){if(!s)return null;const p=s.point,pr=s.primary?.properties||{},record=s.layers.documents?.find(x=>x.identificatie===pr.plangebied),parcel=s.parcel?.properties||{},envelopes=relevantFeatures('building',s);return {lat:p.lat,lng:p.lng,label:pointLabel(p),designation:pr.naam||t('Not returned'),group:pr.bestemmingshoofdgruppe||pr.bestemmingshoofdgroep||'',municipality:s.municipality?.name||'',plan:record?.naam||planTitle(pr.plangebied),sourceId:pr.plangebied||'',sourceUrl:pr.plangebied?officialPlanLink(pr.plangebied,p):OFFICIAL,status:record?.dossierstatus||pr.planstatus||t('Unknown'),date:record?.datum||pr.datum||'',parcel:parcel.perceelnummer?`${parcel.AKRKadastraleGemeenteCodeWaarde||''} ${parcel.sectie||''} ${parcel.perceelnummer}`.trim():t('Not returned'),envelope:envelopes===null?'unknown':envelopes.length?'mapped':'not-returned',features:Object.fromEntries(['double','function','area','dimensions','building'].map(k=>[k,relevantFeatures(k,s)?.map(f=>f.properties?.naam).filter(Boolean)??null])),geometry:pr.plangebied&&s.primary?.geometry?geoToLatLng(s.primary).geometry:null,pointFindings:p.searchEvidence?.pointFindings||null,letter:p.searchEvidence?.letter||'',query:p.searchEvidence?.query||$('advanced-query')?.value||'',parcelEvidence:s.parcelScreenEvidence||p.searchEvidence?.parcelEvidence||null,environmentEvidence:s.environmentEvidence||p.searchEvidence?.environmentEvidence||null,searchCriteria:p.searchEvidence?.searchCriteria||null,distances:p.searchEvidence?.distances||{},industry:p.searchEvidence?.industry||null,capturedAt:new Date().toISOString(),partial:!!s.failed||!!s.loadingLayers||!!s.environmentLoading||!!p.searchEvidence?.review||Object.values(s.environmentEvidence||p.searchEvidence?.environmentEvidence||{}).some(value=>value?.state==='unknown'),brief:buildCaseBrief()};}
+  function savedPlanningEvidence(result={}) {
+    const saved={};
+    if (!result) return saved;
+    for (const key of ['heightEvidence','heightAssessment','permitEvidence','permitAssessment','discoveryLead','planningStatus','planningConflict','newBuildAssessment']) {
+      if (result[key]) saved[key]=result[key];
+    }
+    if (result.planningRuleEvidence) {
+      const evidence=result.planningRuleEvidence;
+      const sources=(evidence.sources||[]).slice(0,6).map(source=>({...source,
+        text:String(source.text||'').slice(0,1200),excerpt:!!source.excerpt||String(source.text||'').length>1200}));
+      saved.planningRuleEvidence={...evidence,sources};
+      if(evidence.sources?.length>sources.length)saved.planningRuleEvidence.truncated=true;
+    }
+    return saved;
+  }
+  function snapshot(s=state.selected){if(!s)return null;const p=s.point,pr=s.primary?.properties||{},record=s.layers.documents?.find(x=>x.identificatie===pr.plangebied),parcel=s.parcel?.properties||{},envelopes=relevantFeatures('building',s);const distances=p.searchEvidence?window.PlanViewJourneyCore.snapshotDistances(p.searchEvidence):{};return {lat:p.lat,lng:p.lng,label:pointLabel(p),designation:pr.naam||t('Not returned'),group:pr.bestemmingshoofdgruppe||pr.bestemmingshoofdgroep||'',municipality:s.municipality?.name||'',plan:record?.naam||planTitle(pr.plangebied),sourceId:pr.plangebied||'',sourceUrl:pr.plangebied?officialPlanLink(pr.plangebied,p):OFFICIAL,status:record?.dossierstatus||pr.planstatus||t('Unknown'),date:record?.datum||pr.datum||'',parcel:parcel.perceelnummer?`${parcel.AKRKadastraleGemeenteCodeWaarde||''} ${parcel.sectie||''} ${parcel.perceelnummer}`.trim():t('Not returned'),envelope:envelopes===null?'unknown':envelopes.length?'mapped':'not-returned',features:Object.fromEntries(['double','function','area','dimensions','building'].map(k=>[k,relevantFeatures(k,s)?.map(f=>f.properties?.naam).filter(Boolean)??null])),geometry:pr.plangebied&&s.primary?.geometry?geoToLatLng(s.primary).geometry:null,...savedPlanningEvidence(p.searchEvidence),pointFindings:p.searchEvidence?.pointFindings||null,letter:p.searchEvidence?.letter||'',query:p.searchEvidence?.query||$('advanced-query')?.value||'',parcelEvidence:s.parcelScreenEvidence||p.searchEvidence?.parcelEvidence||null,environmentEvidence:s.environmentEvidence||p.searchEvidence?.environmentEvidence||null,searchCriteria:p.searchEvidence?.searchCriteria||null,distances,industry:distances.industry||p.searchEvidence?.industry||null,capturedAt:new Date().toISOString(),partial:!!s.failed||!!s.loadingLayers||!!s.environmentLoading||!!p.searchEvidence?.review||Object.values(s.environmentEvidence||p.searchEvidence?.environmentEvidence||{}).some(value=>value?.state==='unknown'),brief:buildCaseBrief()};}
   // Assign existing renderer output by its semantic markup, never by section order.
   function classifySection(section){
     if(section.dataset.pvTab)return section.dataset.pvTab;
@@ -129,8 +182,66 @@
     const rulesAction=document.createElement('section');rulesAction.className='detail-section pv-rule-controls';rulesAction.dataset.pvTab='rules';rulesAction.dataset.pvManaged='';rulesAction.innerHTML=`<details class="pv-rule-reference-details"><summary>${esc(t('Additional official references'))}</summary><p class="pv-evidence-note${state.selected.failed?' warning':''}">${esc(t(state.selected.failed?'Query failed for some sources.':state.selected.primary?'Source linked · legal review required':'No designation returned'))}</p><p class="pv-evidence-note">${esc(t('Find current documents and location references in addition to your question above.'))}</p><button type="button" class="pv-button pv-review-point">${esc(t('Load DSO references'))}</button></details>`;const ruleAnchor=inner.querySelector(':scope > .detail-section[data-pv-tab="rules"]');if(ruleAnchor)ruleAnchor.before(rulesAction);else inner.append(rulesAction);
     rulesAction.querySelector('button').onclick=()=>{ui.tab='rules';applyTab();window.planviewOfficialServices?.reviewSelectedPoint?.();};
     if(!$('detail-content').querySelector('[data-pv-tab="sources"]')){const sourceEmpty=document.createElement('section');sourceEmpty.className='detail-section';sourceEmpty.dataset.pvTab='sources';sourceEmpty.innerHTML=`<h3>${esc(t('Sources'))}</h3><p class="secondary-intro">${esc(t('No geometry-linked plan was returned. Check the official location view.'))}</p><a class="source-link" href="${esc(OFFICIAL)}" target="_blank" rel="noopener noreferrer">Omgevingsloket ↗</a>`;inner.append(sourceEmpty);}
-    const size=document.createElement('button');size.className='pv-sheet-size';size.dataset.pvManaged='';size.textContent=t($('detail-panel').classList.contains('pv-expanded')?'Collapse details':'Expand details');size.onclick=()=>{$('detail-panel').classList.toggle('pv-expanded');size.textContent=t($('detail-panel').classList.contains('pv-expanded')?'Collapse details':'Expand details');};header.prepend(size);
+    addInspectorBar(header,top);
+    $('close-details').setAttribute('aria-label',t('Close'));
+    $('close-details').title=t('Close');
     $('close-details').onclick=closeInspector;applyTab();updateStreet();
+  }
+  // Keep the address and the map action reachable. Only the small bar and tabs
+  // stay pinned on a phone. Desktop retains its original header and actions.
+  function placeInspectorControls(){
+    const panel=$('detail-panel'),header=panel.querySelector('.pv-inspector-header');
+    if(!header)return;
+    const bar=header.querySelector('.pv-sheet-bar'),top=panel.querySelector('.detail-top');
+    const actions=panel.querySelector('.pv-primary-actions'),close=$('close-details');
+    if(innerWidth<=900){
+      bar.append(close);
+      header.after(top,actions);
+    }else{
+      top.querySelector('.detail-overline').append(close);
+      header.querySelector('.pv-inspector-tabs').before(top,actions);
+    }
+    requestAnimationFrame(()=>ui.aerial?.invalidateSize());
+  }
+  window.matchMedia?.('(max-width:900px)').addEventListener('change',placeInspectorControls);
+  function addInspectorBar(header,top){
+    const bar=document.createElement('div'),selected=state.selected;
+    bar.className='pv-sheet-bar';bar.dataset.pvManaged='';
+    bar.innerHTML=`<button id="pv-sheet-toggle" type="button" class="pv-sheet-size">
+      <span class="pv-sheet-identity"><strong></strong><small></small></span>
+      <span class="pv-sheet-open">Details ${icon('chevron-down')}</span>
+      <span class="pv-sheet-back">${icon('arrow-right')} ${esc(t('Map'))}</span>
+    </button>`;
+    const toggle=bar.querySelector('button');
+    toggle.setAttribute('aria-expanded',String($('detail-panel').classList.contains('pv-expanded')));
+    toggle.onclick=()=>setInspectorExpanded(!$('detail-panel').classList.contains('pv-expanded'));
+    // PDOK can deliver the parcel address after the first plan response. Never
+    // treat one of several parcel addresses as the exact clicked location.
+    function updateIdentity(){
+      const {point,primary}=selected, parcelAddress=top.querySelector('.pv-parcel-address strong')?.textContent;
+      const place=point.address||parcelAddress;
+      const designation=primary?.properties?.naam;
+      const title=place||designation||selected.municipality?.name||t('Selected point');
+      const context=parcelAddress&&!point.address?top.querySelector('.pv-parcel-address-label')?.textContent
+        :place&&designation?designation:pointLabel({lat:point.lat,lng:point.lng});
+      bar.querySelector('strong').textContent=title;
+      bar.querySelector('small').textContent=context;
+    }
+    updateIdentity();
+    if(!selected.point.address)new MutationObserver(updateIdentity).observe(top,{childList:true});
+    header.prepend(bar);placeInspectorControls();
+  }
+  function setInspectorExpanded(expanded){
+    const panel=$('detail-panel');
+    if(!expanded){
+      ui.inspectorOffsets[ui.tab]=panel.scrollTop;
+      const menu=panel.querySelector('.pv-action-menu');if(menu)menu.open=false;
+    }
+    panel.classList.toggle('pv-expanded',expanded);
+    $('pv-sheet-toggle')?.setAttribute('aria-expanded',String(expanded));
+    panel.scrollTop=expanded?ui.inspectorOffsets[ui.tab]||0:0;
+    if(expanded)requestAnimationFrame(()=>ui.aerial?.invalidateSize());
+    else keepMobileSelectionVisible(true);
   }
   // local-services.js is loaded after this adapter. Move its existing nodes after
   // the complete renderer has run; do not duplicate records or issue requests.
@@ -160,16 +271,27 @@
   }
   function applyTab(){
     const content=$('detail-content');if(!content)return;
+    const panel=$('detail-panel'),previous=content.dataset.inspectorTab;
+    // Renderer refreshes also call applyTab. Preserve the active reading
+    // position on refresh and restore only the newly selected tab's position.
+    const switched=previous&&previous!==ui.tab&&innerWidth<=900;
+    if(switched&&panel.classList.contains('pv-expanded'))ui.inspectorOffsets[previous]=panel.scrollTop;
+    content.dataset.inspectorTab=ui.tab;
     const ids={summary:[],rules:[],permits:[],sources:[]};
     content.querySelectorAll('[data-pv-tab]').forEach((section,i)=>{const tab=section.dataset.pvTab;section.hidden=tab!==ui.tab;section.id=`pv-inspector-section-${i}`;section.setAttribute('role','tabpanel');section.setAttribute('aria-labelledby',`pv-tab-${tab}`);ids[tab]?.push(section.id);});
     content.querySelectorAll('.pv-inspector-tabs [data-tab]').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.tab===ui.tab));b.setAttribute('aria-controls',ids[b.dataset.tab].join(' '));b.tabIndex=b.dataset.tab===ui.tab?0:-1;});
     window.planviewPermits?.activate(ui.tab==='permits');
+    if(switched){
+      if(!panel.classList.contains('pv-expanded'))setInspectorExpanded(true);
+      else panel.scrollTop=ui.inspectorOffsets[ui.tab]||0;
+      if(ui.tab==='summary')requestAnimationFrame(()=>ui.aerial?.invalidateSize());
+    }
   }
   function dockStreet(){
     const street=ui.street,inner=$('detail-content')?.querySelector('.detail-inner');if(!street)return;
     if(inner&&state.selected&&(!state.selectedPoint||`${Number(state.selectedPoint.lat)},${Number(state.selectedPoint.lng)}`===`${Number(state.selected.point.lat)},${Number(state.selected.point.lng)}`)){
       let context=inner.querySelector('.pv-location-context');
-      if(!context){context=document.createElement('section');context.className='detail-section pv-location-context';context.dataset.pvTab='summary';context.dataset.pvManaged='';inner.querySelector('.pv-inspector-header')?.after(context);}
+      if(!context){context=document.createElement('section');context.className='detail-section pv-location-context';context.dataset.pvTab='summary';context.dataset.pvManaged='';(inner.querySelector(':scope > .pv-primary-actions')||inner.querySelector('.pv-inspector-header'))?.after(context);}
       context.hidden=ui.tab!=='summary';if(street.parentElement!==context){context.append(street);requestAnimationFrame(()=>ui.aerial?.invalidateSize());}
     }else{street.hidden=true;}
   }
@@ -193,11 +315,18 @@
   function keepMobileSelectionVisible(force=false){
     if(innerWidth>900||!state.selected?.point)return;
     const p=state.selected.point,key=`${p.lat}:${p.lng}`;if(!force&&ui.mobilePoint===key)return;ui.mobilePoint=key;clearTimeout(ui.mobilePan);
-    ui.mobilePan=setTimeout(()=>{if(innerWidth>900||ui.view!=='inspect'||!state.selected||!samePoint(p,state.selected.point)||$('detail-panel').classList.contains('pv-expanded'))return;
-      const height=$('detail-panel').offsetHeight;
-      if(state.perspective&&state.perspectiveMap)state.perspectiveMap.easeTo({center:[p.lng,p.lat],offset:[0,-height/2],duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:200});
-      else state.map.panInside([p.lat,p.lng],{paddingTopLeft:[24,24],paddingBottomRight:[24,height+24],animate:false});
-    },750);
+    ui.mobilePan=setTimeout(()=>{
+      const panel=$('detail-panel');
+      if(innerWidth>900||ui.view!=='inspect'||!state.selected||!samePoint(p,state.selected.point)||!panel.classList.contains('open')||panel.classList.contains('pv-expanded'))return;
+      const map=$(state.perspective?'perspective-map':'map').getBoundingClientRect();
+      const bottom=Math.max(0,map.bottom-panel.getBoundingClientRect().top);
+      if(!map.width||map.height<bottom+48)return;
+      if(state.perspective&&state.perspectiveMap){
+        const {x,y}=state.perspectiveMap.project([p.lng,p.lat]);
+        if(x>=24&&x<map.width-24&&y>=24&&y<map.height-bottom-24)return;
+        state.perspectiveMap.easeTo({center:[p.lng,p.lat],offset:[0,-bottom/2],duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:200});
+      }else state.map.panInside([p.lat,p.lng],{paddingTopLeft:[24,24],paddingBottomRight:[24,bottom+24],animate:false});
+    },force?120:300);
   }
   const compareContext=()=>ui.compareContextPromise??=fetchDataJSON('data/netherlands_context.json.gz').catch(error=>{ui.compareContextPromise=null;throw error;});
   const approxKm=(p,f)=>{const box=f.extent||[],lat=Math.max(box[1]??f.point.lat,Math.min(p.lat,box[3]??f.point.lat)),lng=Math.max(box[0]??f.point.lng,Math.min(p.lng,box[2]??f.point.lng));return L.latLng(p.lat,p.lng).distanceTo([lat,lng])/1000;};
@@ -234,67 +363,245 @@
     }
     item.enrichmentState=failures?'partial':'complete';item.enrichmentFailures=failures;item.enrichmentAt=new Date().toISOString();writeStorage('planview-compare-v2',ui.compare);if(ui.view==='compare')renderWorkbench('compare');
   }
-  function addCompare(item){if(!item)return;const exists=ui.compare.some(x=>samePoint(x,item));if(exists){setView('compare');return;}if(ui.compare.length>=3){showToast(t('Choose up to three sites.'));setView('compare');return;}ui.compare.push(item);writeStorage('planview-compare-v2',ui.compare);updateNav();window.dispatchEvent(new Event('planview-collection-change'));showToast(`${ui.compare.length}/3 · ${t('Compare sites')}`);if(ui.view==='compare')renderWorkbench('compare');enrichCompare(item);}
-  function resultSnapshot(r){return {lat:r.point.lat,lng:r.point.lng,label:r.name,designation:r.name,pointFindings:window.PlanViewJourneyCore?.pointFindings(r,r.searchCriteria,{contains:geometryContains}),letter:window.PlanViewJourneyCore?.letter(window.planviewAdvanced?.results?.indexOf(r)??-1)||'',group:r.group,municipality:r.municipality,plan:planTitle(r.sourceId),sourceId:r.sourceId,sourceUrl:officialPlanLink(r.sourceId,r.point),status:r.envelopeStatus||r.status,date:r.envelopeDate||'',envelope:r.envelope?'mapped':'unknown',parcel:r.parcelEvidence?.parcel?.id||t('Not queried'),parcelEvidence:r.parcelEvidence||null,environmentEvidence:r.environmentEvidence||null,searchCriteria:r.searchCriteria||null,capturedAt:new Date().toISOString(),geometry:geoToLatLng(r.feature)?.geometry,partial:!!r.review,features:{},distances:Object.fromEntries(Object.entries({...r.nearFeatures,camping:r.camping,town:r.town,road:r.road}).map(([k,v])=>[k,v?{km:v.km,name:v.item?.name,source:v.item?.source,accuracy:v.accuracy}:null])),industry:r.industry?{km:r.industry.km,name:r.industry.item?.name,source:r.industry.item?.source,accuracy:r.industry.accuracy}:null,query:window.planviewAdvanced?.lastQuery||$('advanced-query').value};}
-  function openSnapshot(item,review=false){setView('inspect');navigateToPoint(item,17);selectPoint({lat:item.lat,lng:item.lng,address:item.label,searchEvidence:{pointFindings:item.pointFindings,query:item.query,letter:item.letter,group:item.group,status:item.status,parcelEvidence:item.parcelEvidence,environmentEvidence:item.environmentEvidence,searchCriteria:item.searchCriteria,distances:item.distances,industry:item.industry,checkedAt:item.capturedAt,review:item.partial}});if(review){const wanted=`${item.lat.toFixed(6)},${item.lng.toFixed(6)}`;const timer=setInterval(()=>{const p=state.selected?.point;if(p&&`${p.lat.toFixed(6)},${p.lng.toFixed(6)}`===wanted){clearInterval(timer);window.planviewOfficialServices?.reviewSelectedPoint?.();}},200);setTimeout(()=>clearInterval(timer),12000);}}
-  function siteBriefText(item){const lines=item.brief||['PLANVIEW · SITE RESEARCH',item.label,`Designation: ${item.designation}`,`Municipality: ${item.municipality}`,`Plan: ${item.plan}`,`IMRO: ${item.sourceId}`,`Status: ${item.status}`,`Source: ${item.sourceUrl}`].join('\n');const models=window.PlanViewEnvironmentScreen?.rows(item.environmentEvidence||{},document.documentElement.lang)||[];const environmentalText=models.length?'\n\n'+t('Environmental models')+'\n'+models.map(row=>{const source=row.source;return `${row.label}: ${row.value} · ${row.scope} · ${row.complete?t('Model data returned'):t('Needs review')}\n${source.title||source.label||''} ${source.url||''}\nSource period: ${source.dataPeriod||source.dataDate||'Not recorded'}; retrieved: ${source.retrievedAt||'Not recorded'}`;}).join('\n')+'\n'+t('Models, not on-site measurements.') : '';const distances=Object.entries({...item.distances,...(item.industry?{industry:item.industry}:{})}).filter(([,value])=>Number.isFinite(value?.km)).map(([kind,value])=>`${kind}: ${value.km.toFixed(3)} km · ${value.name||''} · ${value.source||''} · ${value.accuracy||'approximation'}`).join('\n');const searchText=item.searchCriteria?'\n\nSearch criteria snapshot:\n'+JSON.stringify({siteCriteria:item.searchCriteria.siteCriteria,environmentCriteria:item.searchCriteria.environmentCriteria,distanceRules:item.searchCriteria.distanceRules,groups:item.searchCriteria.groups,excludeGroups:item.searchCriteria.excludeGroups,unsupported:item.searchCriteria.unsupported},null,2):'';return `${lines}${environmentalText}${distances?'\n\nMapped distances (straight line):\n'+distances:''}${searchText}\n\nEvidence captured: ${item.capturedAt||'Not recorded'}\n${item.partial?'Partial evidence. Reopen this site to refresh.\n':''}Notes / open questions:\n${item.notes||'None recorded'}${item.notesHistory?.length?'\n\nPrevious notes retained:\n'+item.notesHistory.map(entry=>entry.text).join('\n\n'):''}\n\nResearch support, not a legal buildability decision.\n`;}
+  function addCompare(item){if(!item)return;const exists=ui.compare.some(x=>samePoint(x,item));if(exists){setView('compare');return;}if(ui.compare.length>=3){showToast(t('Choose up to three sites.'));setView('compare');return;}const next=[...ui.compare,item];if(!writeStorage('planview-compare-v2',next)){offerCaseExport(item,'storage');return false;}ui.compare=next;updateNav();window.dispatchEvent(new Event('planview-collection-change'));showToast(`${ui.compare.length}/3 · ${t('Compare sites')}`);if(ui.view==='compare')renderWorkbench('compare');enrichCompare(item);}
+  function resultSnapshot(r){const distances=window.PlanViewJourneyCore.snapshotDistances(r);return {lat:r.point.lat,lng:r.point.lng,label:r.name,designation:r.name,...savedPlanningEvidence(r),pointFindings:window.PlanViewJourneyCore?.pointFindings(r,r.searchCriteria,{contains:geometryContains}),letter:window.PlanViewJourneyCore?.letter(window.planviewAdvanced?.results?.indexOf(r)??-1)||'',group:r.group,municipality:r.municipality,plan:planTitle(r.sourceId),sourceId:r.sourceId,sourceUrl:officialPlanLink(r.sourceId,r.point),status:r.envelopeStatus||r.status,date:r.envelopeDate||'',envelope:r.envelope?'mapped':'unknown',parcel:r.parcelEvidence?.parcel?.id||t('Not queried'),parcelEvidence:r.parcelEvidence||null,environmentEvidence:r.environmentEvidence||null,searchCriteria:r.searchCriteria||null,capturedAt:new Date().toISOString(),geometry:geoToLatLng(r.feature)?.geometry,partial:!!r.review,features:{},distances,industry:distances.industry||(r.industry?{km:r.industry.km,name:r.industry.item?.name,source:r.industry.item?.source,accuracy:r.industry.accuracy}:null),query:r.searchCriteria?.queryText||r.searchCriteria?.query||window.planviewAdvanced?.lastQuery||$('advanced-query').value};}
+  function openSnapshot(item,review=false){setView('inspect');navigateToPoint(item,17);selectPoint({lat:item.lat,lng:item.lng,address:item.label,searchEvidence:{...savedPlanningEvidence(item),pointFindings:item.pointFindings,query:item.query,letter:item.letter,group:item.group,status:item.status,parcelEvidence:item.parcelEvidence,environmentEvidence:item.environmentEvidence,searchCriteria:item.searchCriteria,distances:item.distances,industry:item.industry,checkedAt:item.capturedAt,review:item.partial}});if(review){const wanted=`${item.lat.toFixed(6)},${item.lng.toFixed(6)}`;const timer=setInterval(()=>{const p=state.selected?.point;if(p&&`${p.lat.toFixed(6)},${p.lng.toFixed(6)}`===wanted){clearInterval(timer);window.planviewOfficialServices?.reviewSelectedPoint?.();}},200);setTimeout(()=>clearInterval(timer),12000);}}
+  function planningBrief(item){
+    const intent=item.searchCriteria?.planningIntent,height=item.heightEvidence,rules=item.planningRuleEvidence;
+    const construction=item.newBuildAssessment,check=item.heightAssessment||construction?.dimensions?.assessment;
+    const lines=[];
+    if(!item.brief&&Number.isFinite(item.lat)&&Number.isFinite(item.lng))lines.push('Coordinates: '+item.lat.toFixed(6)+' N, '+item.lng.toFixed(6)+' E');
+    if(!item.brief||item.parcelEvidence?.parcel?.id)lines.push('Cadastral parcel: '+(item.parcelEvidence?.parcel?.id||item.parcel||'Not recorded'));
+    if(item.query)lines.push('Search: '+item.query);
+    if(intent?.project&&intent.project!=='none')lines.push('Project: '+intent.project);
+    if(intent?.targetStoreys!=null)lines.push('Target storeys: '+intent.targetStoreys);
+    if(intent?.addedStoreys!=null)lines.push('Additional storeys requested: '+intent.addedStoreys);
+    if(item.planningStatus)lines.push('Planning screen: '+item.planningStatus);
+    if(item.planningConflict)lines.push('Conflict: '+item.planningConflict);
+    if(height||check||intent?.targetStoreys||intent?.addedStoreys){
+      const maximum=check?check.limit:null;
+      lines.push('Height check: '+(check?.status||'unknown'),
+        'Existing storeys (model estimate): '+(height?.model?.estimatedStoreys??'Unknown'),
+        'Required total storeys: '+(check?.requiredStoreys??intent?.targetStoreys??'Unknown'),
+        'Maximum storeys: '+(maximum??'Unknown'),
+        'Building: '+(height?.bagId||'Not recorded')+' · checked '+(height?.checkedAt||item.capturedAt||'date unknown'));
+      if(Number.isFinite(height?.plans?.maxStoreys))lines.push('Mapped storey limit: '+height.plans.maxStoreys+' · '+(height.planId||item.sourceId||'Plan not recorded'));
+      if(Number.isFinite(height?.rules?.maxStoreys))lines.push('Written storey limit: '+height.rules.maxStoreys);
+      if(check?.status==='blocked'&&check.requiredStoreys>maximum&&maximum!=null)lines.push('The requested total exceeds the recorded storey limit.');
+    }
+    if(construction)lines.push('New construction check: '+construction.status);
+    for(const permit of item.permitEvidence?.sameParcel||[]){
+      const notice=permit.statusEvent||permit.events?.[0];
+      lines.push('Permit history: '+[permit.status,permit.statusDate,permit.title,notice?.url].filter(Boolean).join(' · '));
+    }
+    const open=new Set();
+    for(const result of [check,construction,item.permitAssessment]){
+      if(result?.reasons?.length)lines.push('Reasons: '+result.reasons.join(', '));
+      for(const reason of result?.uncertainties||[])open.add(reason);
+    }
+    const references=new Set();
+    for(const source of [...(height?.rules?.rows||[]),...(construction?.findings||[]),...(construction?.dimensions?.rows||[]),...(rules?.sources||[])]){
+      const citation=[source.documentTitle||source.documentId,source.article||source.title||source.id,source.url||source.sourceUrl,
+        source.checkedAt||rules?.checkedAt||height?.rules?.checkedAt,source.quote||source.text].filter(Boolean).join(' · ');
+      if(citation)references.add(citation);
+      if(source.excerpt||source.truncated||source.conditional)open.add('Review full rule text and applicable conditions.');
+    }
+    if(references.size)lines.push('Rule sources and passages:',...references);
+    if(rules?.truncated||rules&&rules.coverage?.complete!==true||height&&height.rules?.complete!==true)open.add('Rule coverage incomplete. Verify current local rules.');
+    if(intent?.project&&intent.project!=='none')open.add('Confirm the proposal and any required permits with the municipality.');
+    if(open.size)lines.push('Checks still open:',...open);
+    return lines.length?'\n\n'+lines.join('\n'):'';
+  }
+  function siteBriefText(item){const lines=item.brief||['PLANVIEW · SITE RESEARCH',item.label,`Designation: ${item.designation}`,`Municipality: ${item.municipality}`,`Plan: ${item.plan}`,`IMRO: ${item.sourceId}`,`Status: ${item.status}`,`Source: ${item.sourceUrl}`].join('\n');const models=window.PlanViewEnvironmentScreen?.rows(item.environmentEvidence||{},document.documentElement.lang)||[];const environmentalText=models.length?'\n\n'+t('Environmental models')+'\n'+models.map(row=>{const source=row.source;return `${row.label}: ${row.value} · ${row.scope} · ${row.complete?t('Model data returned'):t('Needs review')}\n${source.title||source.label||''} ${source.url||''}\nSource period: ${source.dataPeriod||source.dataDate||'Not recorded'}; retrieved: ${source.retrievedAt||'Not recorded'}`;}).join('\n')+'\n'+t('Models, not on-site measurements.') : '';const distances=Object.entries({...item.distances,...(item.industry?{industry:item.industry}:{})}).filter(([,value])=>Number.isFinite(value?.km)).map(([kind,value])=>`${kind}: ${value.accuracy==='upper-bound'?'≤ ':''}${value.km.toFixed(3)} km · ${value.item?.name||value.name||''} · ${value.item?.source||value.source||''} ${value.item?.url||value.sourceUrl||''} · ${value.accuracy||'approximation'} · source date ${value.item?.date||value.sourceDate||'unknown'} · retrieved ${value.checkedAt||value.importedAt||'date unknown'}`).join('\n');const searchText=item.searchCriteria?'\n\nSearch criteria snapshot:\n'+JSON.stringify({planningIntent:item.searchCriteria.planningIntent,siteCriteria:item.searchCriteria.siteCriteria,environmentCriteria:item.searchCriteria.environmentCriteria,distanceRules:item.searchCriteria.distanceRules,groups:item.searchCriteria.groups,excludeGroups:item.searchCriteria.excludeGroups,unsupported:item.searchCriteria.unsupported},null,2):'';return `${lines}${planningBrief(item)}${environmentalText}${distances?'\n\nMapped distances (straight line):\n'+distances:''}${searchText}\n\nEvidence captured: ${item.capturedAt||'Not recorded'}\n${item.partial?'Partial evidence. Reopen this site to refresh.\n':''}Notes / open questions:\n${item.notes||'None recorded'}${item.notesHistory?.length?'\n\nPrevious notes retained:\n'+item.notesHistory.map(entry=>entry.text).join('\n\n'):''}\n\nResearch support, not a legal buildability decision.\n`;}
+  function offerCaseExport(item,reason){
+    const dialog=document.createElement('dialog');
+    dialog.className='pv-confirm-dialog';dialog.dataset.pvManaged='';
+    dialog.setAttribute('aria-labelledby','pv-save-failure');
+    const explanation=reason==='limit'?'All 30 places are in use. Export this brief or open your saved cases to choose one to remove.':'Browser storage failed. Export this brief to keep your work.';
+    dialog.innerHTML=`<form method="dialog"><h2 id="pv-save-failure">${esc(t('Case not saved'))}</h2><strong>${esc(item.label)}</strong><p>${esc(t(explanation))}</p><div class="pv-inline-actions">
+      <button value="cancel" class="pv-button" autofocus>${esc(t('Cancel'))}</button>
+      <button value="cases" class="pv-button">${esc(t('Saved locations'))}</button>
+      <button value="export" class="pv-button primary">${esc(t('Export brief'))}</button></div></form>`;
+    dialog.addEventListener('close',()=>{
+      dialog.remove();
+      if(dialog.returnValue==='export')downloadBrief(item);
+      if(dialog.returnValue==='cases')setView('cases');
+    });
+    document.body.append(dialog);dialog.showModal();
+  }
   function downloadBrief(item){if(item)download('PlanView-site-brief.txt',siteBriefText(item),'text/plain');}
   function download(name,body,type){const url=URL.createObjectURL(new Blob([body],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-  function renderWorkbench(view){const wb=$('pv-workbench');if(view==='compare'&&window.PlanViewComparison?.enabled){window.PlanViewComparison.render(wb,ui.compare);return;}window.PlanViewComparison?.deactivate();wb.classList.remove('modern-comparison');wb.hidden=false;wb.classList.toggle('compare',view==='compare');wb.classList.toggle('cases',view==='cases');wb.dataset.view=view;wb.innerHTML=`<div class="pv-workbench-head"><div><span class="eyebrow">PLANVIEW / ${view==='compare'?'SHORTLIST':'RESEARCH'}</span><h2>${t(view==='compare'?'Compare sites':'Saved cases')}</h2><p>${t(view==='compare'?'Compare real plan evidence side by side.':'Stored on this device. Sources are snapshots; reopen a site to refresh.')}</p></div><div class="pv-inline-actions">${view==='compare'&&ui.compare.length?button('Export comparison (JSON)','pv-export-comparison'):''}${button('Back to map','pv-workbench-close')}</div></div><div id="pv-workbench-body"></div>`;$('pv-workbench-close').onclick=()=>setView('explore');const box=$('pv-workbench-body');
+  // Keep the original point measurements separate from the parcel-wide checks.
+  function comparisonSnapshotRows(){
+    const val=v=>esc(v==null||v===''?t('Unknown'):String(v));
+    const date=v=>val(v?new Date(v).toLocaleString(document.documentElement.lang):null);
+    const link=(url,caption)=>/^https?:\/\//i.test(url||'')
+      ?`<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${caption} ↗</a>`:caption;
+    const distance=(x,k)=>{
+      const record=x.distances?.[k]||(k==='industry'?x.industry:null);
+      if(!record)return ['complete','partial'].includes(x.enrichmentState)
+        ?x.sourceStates?.context==='error'?t('Unavailable'):t('Not returned'):compareStatus(x,'context');
+      if(!Number.isFinite(record.km))return t('Unknown');
+      // Rounding an upper bound down would make a promise the source does not support.
+      const display=record.accuracy==='upper-bound'?`≤ ${Math.ceil(record.km*1000)} m`:
+        record.accuracy==='parcel-edge'?`${Math.round(record.km*1000)} m`:
+        `${record.km.toLocaleString(document.documentElement.lang,{maximumFractionDigits:3})} km`;
+      return `${display}<small>${val(record.name||record.item?.name)} · ${val(record.source||record.item?.source)}</small>`;
+    };
+    const feature=(x,k)=>Array.isArray(x.features?.[k])?val(x.features[k].join('; ')||t('Not returned')):compareStatus(x,k);
+    const dso=x=>{
+      if(x.dso?.state==='unconfigured')return dsoConnectionMissing();
+      if(!['checked','partial'].includes(x.dso?.state))return compareStatus(x,'dso');
+      const [rdx,rdy]=wgs84ToRd(x),url=`${OFFICIAL}zoeken?locatie-stelsel=RD&locatie-x=${rdx.toFixed(1)}&locatie-y=${rdy.toFixed(1)}`;
+      return `${x.dso.state==='partial'?`${t('Partial evidence')} · `:''}${x.dso.areas?.length?val(x.dso.areas.join(' · ')):t('No named area returned')}<small>${val(x.dso.specificRuleCount)} ${t('area-linked refs')} · ${val(x.dso.authorityWideRuleCount)} ${t('broad refs')} · ${link(url,'DSO')}</small>`;
+    };
+    const environmental=(item,kind)=>{
+      const row=window.PlanViewEnvironmentScreen?.rows(item.environmentEvidence||{},document.documentElement.lang).find(row=>row.kind===kind);
+      return row?`${esc(row.value)}<small>${esc(row.scope)} · ${esc(row.complete?t('Model data returned'):t('Needs review'))}</small>`:t('Not queried');
+    };
+    return [
+      ['Designation',x=>val(x.designation)],['Municipality',x=>val(x.municipality)],['Cadastral parcel',x=>val(x.parcel)],
+      ['Building envelope',x=>x.envelope==='mapped'?link(x.sourceUrl,t('Mapped')+' · PDOK'):x.envelope==='not-returned'?t('Not returned'):compareStatus(x,'building')],
+      ['BAG building',x=>x.bag?.state==='building'?`${val(x.bag.year)} · ${val(x.bag.status)}<small>${val(x.bag.use)} · ${link(x.bag.source,'BAG '+val(x.bag.id))}</small>`:x.bag?.state==='none'?t('No building at point'):compareStatus(x,'bag')],
+      ['Plan status',x=>val(x.status)],['Plan date',x=>val(x.date)],
+      ['Heritage / dual',x=>feature(x,'double')],['Dimensions',x=>feature(x,'dimensions')],
+      ['Station · approx.',x=>distance(x,'station')],['Park · approx.',x=>distance(x,'park')],['Industry · approx.',x=>distance(x,'industry')],
+      ['Current rules · DSO',dso],
+      ['Source',x=>`${link(x.sourceUrl,val(x.plan))}<small>${val(x.sourceId)}</small>`],
+      ['Evidence captured',x=>`${date(x.capturedAt)}${x.enrichmentAt?`<small>${t('Sources refreshed')}: ${date(x.enrichmentAt)}</small>`:''}`],
+      ['Review',(x,i)=>`${x.partial?t('Partial evidence')+' · ':''}${t('Current legal position must be checked.')}<div><button type="button" class="pv-button" data-review-compare="${i}">${t('Check rules here')} ↗</button></div>`],
+      ['Modeled noise Lden',x=>environmental(x,'noise')],['Maximum terrain slope',x=>environmental(x,'slope')],
+      ['BRO soil class',x=>environmental(x,'soil')],['Groundwater depth GHG',x=>environmental(x,'groundwater')]
+    ];
+  }
+  function comparisonPointFacts(item,index){
+    const rows=comparisonSnapshotRows();
+    return rows.map(([label,render])=>`<div><dt>${esc(t(label))}</dt><dd>${render(item,index)}</dd></div>`).join('');
+  }
+  function renderWorkbench(view){const wb=$('pv-workbench');if(view==='compare'&&window.PlanViewComparison?.enabled){window.PlanViewComparison.render(wb,ui.compare,comparisonPointFacts);return;}window.PlanViewComparison?.deactivate();wb.classList.remove('modern-comparison');wb.hidden=false;wb.classList.toggle('compare',view==='compare');wb.classList.toggle('cases',view==='cases');wb.dataset.view=view;wb.innerHTML=`<div class="pv-workbench-head"><div><span class="eyebrow">PLANVIEW / ${view==='compare'?'SHORTLIST':'RESEARCH'}</span><h2>${t(view==='compare'?'Compare sites':'Saved cases')}</h2><p>${t(view==='compare'?'Compare real plan evidence side by side.':'Stored on this device. Sources are snapshots; reopen a site to refresh.')}</p></div><div class="pv-inline-actions">${view==='compare'&&ui.compare.length?button('Export comparison (JSON)','pv-export-comparison'):''}${button('Back to map','pv-workbench-close')}</div></div><div id="pv-workbench-body"></div>`;$('pv-workbench-close').onclick=()=>setView('explore');const box=$('pv-workbench-body');
     if(view==='compare'){
       if(!ui.compare.length){box.innerHTML=`<div class="pv-empty">${icon('layers2')}<h3>${t('No sites compared yet')}</h3><p>${t('Select an area, then add it to your comparison.')}</p></div>`;return;}
-      const val=(v)=>esc(v||t('Unknown'));const distance=(x,k)=>x.distances?.[k]?`${x.distances[k].km.toFixed(1)} km<small>${val(x.distances[k].name)} · ${val(x.distances[k].source)}</small>`:x.enrichmentState==='complete'||x.enrichmentState==='partial'?x.sourceStates?.context==='error'?t('Unavailable'):t('Not returned'):compareStatus(x,'context');const feature=(x,k)=>Array.isArray(x.features?.[k])?val(x.features[k].join('; ')||t('Not returned')):compareStatus(x,k);
-      const dso=(x)=>{if(x.dso?.state==='unconfigured')return dsoConnectionMissing();if(!['checked','partial'].includes(x.dso?.state))return compareStatus(x,'dso');const [rdx,rdy]=wgs84ToRd(x),url=`${OFFICIAL}zoeken?locatie-stelsel=RD&locatie-x=${rdx.toFixed(1)}&locatie-y=${rdy.toFixed(1)}`;return `${x.dso.state==='partial'?`${t('Partial evidence')} · `:''}${x.dso.areas.length?val(x.dso.areas.join(' · ')):t('No named area returned')}<small>${x.dso.specificRuleCount} ${t('area-linked refs')} · ${x.dso.authorityWideRuleCount} ${t('broad refs')} · <a href="${esc(url)}" target="_blank" rel="noopener noreferrer">DSO ↗</a></small>`;};
-      const environmental=(item,kind)=>{const row=window.PlanViewEnvironmentScreen?.rows(item.environmentEvidence||{},document.documentElement.lang).find(row=>row.kind===kind);return row?`${esc(row.value)}<small>${esc(row.scope)} · ${esc(row.complete?t('Model data returned'):t('Needs review'))}</small>`:t('Not queried');};
-      const rows=[['Designation',x=>val(x.designation)],['Municipality',x=>val(x.municipality)],['Cadastral parcel',x=>val(x.parcel)],['Building envelope',x=>x.envelope==='mapped'?`<a href="${esc(x.sourceUrl)}" target="_blank" rel="noopener noreferrer">${t('Mapped')} · PDOK ↗</a>`:x.envelope==='not-returned'?t('Not returned'):compareStatus(x,'building')],['BAG building',x=>x.bag?.state==='building'?`${val(x.bag.year||t('Unknown'))} · ${val(x.bag.status)}<small>${val(x.bag.use||'')} · <a href="${esc(x.bag.source)}" target="_blank" rel="noopener noreferrer">BAG ${val(x.bag.id)} ↗</a></small>`:x.bag?.state==='none'?t('No building at point'):compareStatus(x,'bag')],['Plan status',x=>val(x.status)],['Plan date',x=>val(x.date)],['Heritage / dual',x=>feature(x,'double')],['Dimensions',x=>feature(x,'dimensions')],['Station · approx.',x=>distance(x,'station')],['Park · approx.',x=>distance(x,'park')],['Industry · approx.',x=>x.industry?`${x.industry.km.toFixed(1)} km<small>${val(x.industry.name)} · ${val(x.industry.source)}</small>`:x.enrichmentState==='complete'||x.enrichmentState==='partial'?x.sourceStates?.context==='error'?t('Unavailable'):t('Not returned'):compareStatus(x,'context')],['Current rules · DSO',dso],['Source',x=>`<a href="${esc(x.sourceUrl)}" target="_blank" rel="noopener noreferrer">${val(x.plan)} ↗</a><small>${val(x.sourceId)}</small>`],['Evidence captured',x=>`${val(x.capturedAt?new Date(x.capturedAt).toLocaleString():'')}${x.enrichmentAt?`<small>${t('Sources refreshed')}: ${val(new Date(x.enrichmentAt).toLocaleString())}</small>`:''}`],['Review',(x,i)=>`${x.partial?t('Partial evidence')+' · ':''}${t('Current legal position must be checked.')}<div><button type="button" class="pv-button" data-review-compare="${i}">${t('Check rules here')} ↗</button></div>`],['Modeled noise Lden',x=>environmental(x,'noise')],['Maximum terrain slope',x=>environmental(x,'slope')],['BRO soil class',x=>environmental(x,'soil')],['Groundwater depth GHG',x=>environmental(x,'groundwater')]];
+      const val=v=>esc(v||t('Unknown')),rows=comparisonSnapshotRows();
       box.innerHTML=`<div class="pv-table-wrap"><table class="pv-table"><caption class="sr-only">${t('Compare sites')} · ${ui.compare.length}/3 · ${t('Snapshot')}</caption><thead><tr><th scope="col">${t('Criterion')}</th>${ui.compare.map((x,i)=>`<th scope="col"><span class="pv-compare-letter">${String.fromCharCode(65+i)}</span> ${val(x.label)}<small>${t('Snapshot')} · ${x.capturedAt?val(new Date(x.capturedAt).toLocaleString()):t('No evidence snapshot yet')}</small><div class="pv-inline-actions"><button class="pv-button" data-open-compare="${i}">${t('Open on map')}</button><button class="pv-button" data-remove-compare="${i}">${t('Remove from comparison')}</button></div></th>`).join('')}</tr></thead><tbody>${[['Site',[0,1,2]],['Planning',[3,5,6,7,8]],['Building',[4]],['Context',[9,10,11]],['Environmental models',[16,17,18,19]],['Sources and review',[12,13,14,15]]].map(([group,indexes])=>`<tr class="pv-table-group"><th colspan="${ui.compare.length+1}" scope="colgroup">${esc(t(group))}</th></tr>${indexes.map(index=>{const [label,fn]=rows[index];return `<tr><th scope="row">${esc(t(label))}</th>${ui.compare.map((x,i)=>`<td>${fn(x,i)}</td>`).join('')}</tr>`;}).join('')}`).join('')}</tbody></table></div>`;
-      box.querySelectorAll('[data-open-compare]').forEach(b=>b.onclick=()=>openSnapshot(ui.compare[Number(b.dataset.openCompare)]));box.querySelectorAll('[data-review-compare]').forEach(b=>b.onclick=()=>openSnapshot(ui.compare[Number(b.dataset.reviewCompare)],true));box.querySelectorAll('[data-remove-compare]').forEach(b=>b.onclick=()=>{ui.compare.splice(Number(b.dataset.removeCompare),1);writeStorage('planview-compare-v2',ui.compare);updateNav();renderWorkbench('compare');});$('pv-export-comparison').onclick=()=>download('PlanView-comparison.json',JSON.stringify({version:2,exportedAt:new Date().toISOString(),disclaimer:'Research snapshots. Verify current legal rules.',sites:ui.compare},null,2),'application/json');
+      box.querySelectorAll('[data-open-compare]').forEach(b=>b.onclick=()=>openSnapshot(ui.compare[Number(b.dataset.openCompare)]));box.querySelectorAll('[data-review-compare]').forEach(b=>b.onclick=()=>openSnapshot(ui.compare[Number(b.dataset.reviewCompare)],true));box.querySelectorAll('[data-remove-compare]').forEach(b=>b.onclick=()=>window.planviewUI.removeCompare(Number(b.dataset.removeCompare)));$('pv-export-comparison').onclick=()=>download('PlanView-comparison.json',JSON.stringify({version:2,exportedAt:new Date().toISOString(),disclaimer:'Research snapshots. Verify current legal rules.',sites:ui.compare},null,2),'application/json');
     }else{
+      wb.scrollTop=0;
       if(!state.saved.length){box.innerHTML=`<div class="pv-empty">${icon('file')}<h3>${t('No saved cases yet')}</h3><p>${t('Save a selected location to keep its evidence and your notes on this device.')}</p><div class="pv-inline-actions pv-empty-actions">${button('Find sites','pv-empty-search','pv-button primary')}${button('Check an address','pv-empty-address')}</div></div>`;$('pv-empty-search').onclick=()=>setView('search');$('pv-empty-address').onclick=()=>{setView('explore');$('search').focus();};return;}
       renderCases(box);
 
     }
   }
   const caseKey=item=>String(item.id||`${item.lat},${item.lng}`);
+  const noteDrafts=new WeakMap();
+  function noteStatus(item){
+    return noteDrafts.has(item)?t('Note not fully saved. Export a copy before leaving.'):t('Locally saved notes')+' · '+t('Shared with comparison');
+  }
+  function noteCopy(item){return noteDrafts.get(item)||item;}
   function getSharedNote(item){return state.saved.find(record=>samePoint(record,item))?.notes??ui.compare.find(record=>samePoint(record,item))?.notes??'';}
   function setSharedNote(item,value,{source='saved'}={}){
     const note=String(value??'').slice(0,4000),saved=state.saved.find(record=>samePoint(record,item)),compared=ui.compare.find(record=>samePoint(record,item));
     if(saved){
-      if((saved.notesSource||'saved')!==source&&saved.notes&&saved.notes!==note){saved.notesHistory=Array.isArray(saved.notesHistory)?saved.notesHistory:[];if(!saved.notesHistory.some(entry=>entry.text===saved.notes))saved.notesHistory.push({text:saved.notes,at:new Date().toISOString(),source:saved.notesSource||'saved'});}
-      saved.notes=note;saved.notesSource=source;persistSaved();
+      const next={...saved,notes:note,notesSource:source};
+      if((saved.notesSource||'saved')!==source&&saved.notes&&saved.notes!==note){
+        const history=Array.isArray(saved.notesHistory)?saved.notesHistory:[];
+        if(!history.some(entry=>entry.text===saved.notes))next.notesHistory=[...history,{text:saved.notes,at:new Date().toISOString(),source:saved.notesSource||'saved'}];
+      }
+      if(persistSaved(state.saved.map(item=>item===saved?next:item))===false){noteDrafts.set(saved,next);return false;}
+      Object.assign(saved,next);noteDrafts.delete(saved);
     }
-    if(compared){compared.notes=note;writeStorage('planview-compare-v2',ui.compare);}
+    if(compared){
+      const next=ui.compare.map(item=>item===compared?{...item,notes:note}:item);
+      if(!writeStorage('planview-compare-v2',next)){if(saved)noteDrafts.set(saved,saved);return false;}
+      compared.notes=note;
+    }
     window.dispatchEvent(new CustomEvent('planview-site-note-change',{detail:{item:{lat:Number(item.lat),lng:Number(item.lng)},value:note,source}}));
     return note;
   }
   function noteArchive(item){return Array.isArray(item.notesHistory)&&item.notesHistory.length?`<details class="pv-note-history"><summary>${esc(t('Previous notes retained'))} (${item.notesHistory.length})</summary>${item.notesHistory.map(entry=>`<blockquote>${esc(entry.text||'')}</blockquote>`).join('')}</details>`:'';}
-  function renderCases(box){
+  function renderCases(box,showDetail=false){
     let selected=state.saved.find(item=>caseKey(item)===ui.caseId)||state.saved[0];if(!selected)return;ui.caseId=caseKey(selected);
     const value=v=>esc(v||t('Unknown'));
-    box.innerHTML=`<div class="pv-cases-layout"><nav class="pv-case-list" aria-label="${esc(t('Saved locations'))}"><div class="pv-case-list-heading">${state.saved.length} ${esc(t('of 30 saved locations'))}</div>${state.saved.map((item,i)=>`<button type="button" id="pv-case-row-${i}" data-case-select="${esc(caseKey(item))}" aria-current="${item===selected?'true':'false'}"><strong>${esc(item.label)}</strong><span>${esc(item.municipality||'Nederland')} · ${esc(item.designation||'')}</span><small>${item.capturedAt?esc(new Date(item.capturedAt).toLocaleDateString()):esc(t('No evidence snapshot yet'))}</small></button>`).join('')}</nav><article class="pv-case-detail" aria-label="${esc(selected.label)}"><div class="pv-case-title"><div><span class="eyebrow">${esc(selected.municipality||'NEDERLAND')}</span><h3>${esc(selected.label)}</h3><p>${esc(selected.designation||'')} · ${esc(selected.plan||'')}</p></div><details class="pv-action-menu"><summary aria-label="${esc(t('More actions'))}" title="${esc(t('More actions'))}">···</summary><div class="pv-action-menu-items"><button class="pv-menu-button danger" type="button" id="pv-case-delete">${esc(t('Delete locally'))}</button></div></details></div><p class="pv-small-note">${esc(t('Snapshot'))} · ${selected.capturedAt?esc(new Date(selected.capturedAt).toLocaleString()):esc(t('No evidence snapshot yet'))}${selected.partial?` · ${esc(t('Partial evidence'))}`:''}</p><div class="pv-inline-actions pv-case-actions">${button('Open on map','pv-case-open','pv-button primary')}${button('Add to comparison','pv-case-compare')}${button('Export site brief (TXT)','pv-case-export')}${button('Copy brief','pv-case-copy')}</div>${selected.capturedAt?`<dl class="pv-case-facts"><div><dt>${esc(t('Cadastral parcel'))}</dt><dd>${value(selected.parcel)}</dd></div><div><dt>${esc(t('Plan status'))}</dt><dd>${value(selected.status)}</dd></div><div><dt>${esc(t('Plan date'))}</dt><dd>${value(selected.date)}</dd></div><div><dt>${esc(t('Source'))}</dt><dd>${selected.sourceUrl?`<a href="${esc(selected.sourceUrl)}" target="_blank" rel="noopener noreferrer">${value(selected.plan)} ↗</a>`:value(selected.plan)}<small>${value(selected.sourceId)}</small></dd></div></dl>`:''}${window.PlanViewEnvironmentScreen?.render(selected.environmentEvidence||{},document.documentElement.lang)||''}<div class="pv-case-notes"><label for="pv-case-note">${esc(t('Notes and open questions'))}</label><textarea id="pv-case-note" maxlength="4000" rows="8" aria-describedby="pv-case-note-count pv-case-note-storage">${esc(selected.notes||'')}</textarea>${noteArchive(selected)}<div class="pv-note-footer"><span id="pv-case-note-storage">${esc(t('Locally saved notes'))} · ${esc(t('Shared with comparison'))}</span><span id="pv-case-note-count">${(selected.notes||'').length} / 4000</span></div></div></article></div>`;
-    box.querySelectorAll('[data-case-select]').forEach(button=>button.onclick=()=>{ui.caseId=button.dataset.caseSelect;renderCases(box);box.querySelector('[aria-current="true"]')?.focus({preventScroll:true});});
-    $('pv-case-open').onclick=()=>openSnapshot(selected);$('pv-case-compare').onclick=()=>addCompare(selected);$('pv-case-export').onclick=()=>downloadBrief(selected);
-    $('pv-case-copy').onclick=async()=>{try{await navigator.clipboard.writeText(siteBriefText(selected));showToast(t('Brief copied.'));}catch{showToast(t('Copy unavailable. Export the text brief instead.'));}};
-    $('pv-case-note').oninput=event=>{setSharedNote(selected,event.target.value);$('pv-case-note-count').textContent=`${selected.notes.length} / 4000`;};
+    box.innerHTML=`<div class="pv-cases-layout" data-case-pane="${showDetail?'detail':'list'}"><nav class="pv-case-list" aria-label="${esc(t('Saved locations'))}"><div class="pv-case-list-heading">${state.saved.length} ${esc(t('of 30 saved locations'))}</div>${state.saved.map((item,i)=>`<button type="button" id="pv-case-row-${i}" data-case-select="${esc(caseKey(item))}" aria-current="${item===selected?'true':'false'}"><strong>${esc(item.label)}</strong><span>${esc(item.municipality||'Nederland')} · ${esc(item.designation||'')}</span><small>${item.capturedAt?esc(new Date(item.capturedAt).toLocaleDateString(document.documentElement.lang)):esc(t('No evidence snapshot yet'))}</small></button>`).join('')}</nav><article class="pv-case-detail" aria-label="${esc(selected.label)}"><button id="pv-case-back" type="button" class="pv-button"><span aria-hidden="true">←</span> ${esc(t('Saved cases'))}</button><div class="pv-case-title"><div><span class="eyebrow">${esc(selected.municipality||'NEDERLAND')}</span><h3>${esc(selected.label)}</h3><p>${esc(selected.designation||'')} · ${esc(selected.plan||'')}</p></div><details class="pv-action-menu"><summary aria-label="${esc(t('More actions'))}" title="${esc(t('More actions'))}">···</summary><div class="pv-action-menu-items"><button class="pv-menu-button danger" type="button" id="pv-case-delete">${esc(t('Delete locally'))}</button></div></details></div><p class="pv-small-note">${esc(t('Snapshot'))} · ${selected.capturedAt?esc(new Date(selected.capturedAt).toLocaleString(document.documentElement.lang)):esc(t('No evidence snapshot yet'))}${selected.partial?` · ${esc(t('Partial evidence'))}`:''}</p><div class="pv-inline-actions pv-case-actions">${button('Open on map','pv-case-open','pv-button primary')}${button('Add to comparison','pv-case-compare')}${button('Export site brief (TXT)','pv-case-export')}${button('Copy brief','pv-case-copy')}</div>${selected.capturedAt?`<dl class="pv-case-facts"><div><dt>${esc(t('Cadastral parcel'))}</dt><dd>${value(selected.parcel)}</dd></div><div><dt>${esc(t('Plan status'))}</dt><dd>${value(selected.status)}</dd></div><div><dt>${esc(t('Plan date'))}</dt><dd>${value(selected.date)}</dd></div><div><dt>${esc(t('Source'))}</dt><dd>${selected.sourceUrl?`<a href="${esc(selected.sourceUrl)}" target="_blank" rel="noopener noreferrer">${value(selected.plan)} ↗</a>`:value(selected.plan)}<small>${value(selected.sourceId)}</small></dd></div></dl>`:''}${window.PlanViewEnvironmentScreen?.render(selected.environmentEvidence||{},document.documentElement.lang)||''}<div class="pv-case-notes"><label for="pv-case-note">${esc(t('Notes and open questions'))}</label><textarea id="pv-case-note" maxlength="4000" rows="8" aria-describedby="pv-case-note-count pv-case-note-storage">${esc(noteCopy(selected).notes||'')}</textarea>${noteArchive(selected)}<div class="pv-note-footer"><span id="pv-case-note-storage" role="status">${esc(noteStatus(selected))}</span><span id="pv-case-note-count">${(noteCopy(selected).notes||'').length} / 4000</span></div></div></article></div>`;
+    const wb=$('pv-workbench'),phone=()=>matchMedia('(max-width:900px)').matches;
+    const focusSelected=()=>box.querySelector('[aria-current="true"]')?.focus({preventScroll:true});
+    box.querySelectorAll('[data-case-select]').forEach(row=>row.onclick=()=>{
+      ui.caseId=row.dataset.caseSelect;
+      if(phone())ui.caseListScroll=wb.scrollTop;
+      renderCases(box,true);
+      if(phone()){
+        wb.scrollTop=0;
+        $('pv-case-back').focus({preventScroll:true});
+      }else focusSelected();
+    });
+    $('pv-case-back').onclick=()=>{
+      box.querySelector('.pv-cases-layout').dataset.casePane='list';
+      wb.scrollTop=ui.caseListScroll||0;
+      focusSelected();
+    };
+    $('pv-case-open').onclick=()=>openSnapshot(selected);
+    $('pv-case-compare').onclick=()=>{
+      if(addCompare(selected)===false)return;
+      if(phone()&&ui.view==='cases')setView('compare');
+    };
+    $('pv-case-export').onclick=()=>downloadBrief(noteCopy(selected));
+    $('pv-case-copy').onclick=async()=>{try{await navigator.clipboard.writeText(siteBriefText(noteCopy(selected)));showToast(t('Brief copied.'));}catch{showToast(t('Copy unavailable. Export the text brief instead.'));}};
+    $('pv-case-note').oninput=event=>{setSharedNote(selected,event.target.value);$('pv-case-note-storage').textContent=noteStatus(selected);$('pv-case-note-count').textContent=`${event.target.value.length} / 4000`;};
     $('pv-case-delete').onclick=event=>confirmRemoveCase(selected,event.currentTarget);
+  }
+  function deleteLocalCase(item){
+    const saved=state.saved.filter(record=>caseKey(record)!==caseKey(item)),compare=ui.compare.filter(site=>!samePoint(item,site));
+    if(saved.length===state.saved.length)return false;
+    const updated=[];
+    try{
+      const store=window.PlanViewAccountStorage||localStorage;
+      const workspace=window.PlanViewComparison?.workspaceAfterDelete?.(item);
+      const writes=[{key:'planview-saved-v1',value:saved}];
+      if(compare.length!==ui.compare.length)writes.push({key:'planview-compare-v2',value:compare});
+      if(workspace&&store.getItem(workspace.key)!=null)writes.push(workspace);
+      if(!workspace&&store.getItem('planview-comparison-workspace-v1')!=null)throw Error('Comparison unavailable');
+      for(const {key,value} of writes){
+        const previous=store.getItem(key);
+        store.setItem(key,JSON.stringify(value));updated.push({key,previous});
+      }
+      state.saved=saved;ui.compare=compare;workspace?.apply();
+    }catch{
+      for(const {key,previous} of updated.reverse()){
+        try{const store=window.PlanViewAccountStorage||localStorage;if(previous==null)store.removeItem(key);else store.setItem(key,previous);}catch{}
+      }
+      showToast(t('Deletion failed. Please try again.'));return false;
+    }
+    renderSaved();updateNav();window.dispatchEvent(new Event('planview-collection-change'));
+    if(state.selected)renderDetails();
+    if(ui.view==='cases'||ui.view==='compare')renderWorkbench(ui.view);
+    showToast(t('Case deleted locally.'));return true;
   }
   function confirmRemoveCase(item,trigger=document.activeElement){
     let dialog=$('pv-case-delete-dialog');if(dialog)dialog.remove();
-    dialog=document.createElement('dialog');dialog.id='pv-case-delete-dialog';dialog.className='pv-confirm-dialog';dialog.setAttribute('aria-labelledby','pv-case-delete-title');dialog.setAttribute('aria-describedby','pv-case-delete-description');dialog.dataset.pvManaged='';dialog.innerHTML=`<form method="dialog"><h2 id="pv-case-delete-title">${esc(t('Delete this local case?'))}</h2><strong>${esc(item.label)}</strong><p id="pv-case-delete-description">${esc(t('This case and its notes will be permanently removed from this browser/device. There is no undo.'))}</p><div class="pv-inline-actions"><button type="submit" value="cancel" class="pv-button" autofocus>${esc(t('Cancel'))}</button><button type="submit" value="delete" class="pv-button danger">${esc(t('Permanently delete'))}</button></div></form>`;
+    dialog=document.createElement('dialog');dialog.id='pv-case-delete-dialog';dialog.className='pv-confirm-dialog';dialog.setAttribute('aria-labelledby','pv-case-delete-title');dialog.setAttribute('aria-describedby','pv-case-delete-description');dialog.dataset.pvManaged='';dialog.innerHTML=`<form method="dialog"><h2 id="pv-case-delete-title">${esc(t('Delete this local case?'))}</h2><strong>${esc(item.label)}</strong><p id="pv-case-delete-description">${esc(t('Delete this case, its comparison entry, and all their notes and history on this device? This cannot be undone.'))}</p><div class="pv-inline-actions"><button type="submit" value="cancel" class="pv-button" autofocus>${esc(t('Cancel'))}</button><button type="submit" value="delete" class="pv-button danger">${esc(t('Permanently delete'))}</button></div></form>`;
     document.body.append(dialog);
     dialog.addEventListener('keydown',event=>{if(event.key==='Escape')event.stopPropagation();});
-    dialog.addEventListener('close',()=>{if(dialog.returnValue==='delete'){const key=caseKey(item);state.saved=state.saved.filter(record=>caseKey(record)!==key);persistSaved();renderSaved();if(state.selected)renderDetails();if(ui.view==='cases')renderWorkbench('cases');showToast(t('Case deleted locally.'));($('pv-workbench')?.querySelector('[aria-current="true"]')||$('pv-workbench-close'))?.focus({preventScroll:true});}else if(trigger?.isConnected)trigger.focus({preventScroll:true});dialog.remove();});
+    dialog.addEventListener('close',()=>{
+      if(dialog.returnValue==='delete'&&deleteLocalCase(item)){
+        ($('pv-workbench')?.querySelector('[aria-current="true"]')||$('pv-workbench-close'))?.focus({preventScroll:true});
+      }else if(trigger?.isConnected)trigger.focus({preventScroll:true});
+      dialog.remove();
+    });
     dialog.showModal();
   }
-  function startMeasure(){$('pv-welcome').hidden=true;setView('explore');ui.measuring=true;ui.measurePoints=[];window.planviewAdvanced?.cancelDrawing?.();ui.measureLayer?.clearLayers();document.body.classList.add('pv-measuring');$('pv-measure').classList.add('active');$('pv-measure').querySelector('span').textContent=t('Stop measuring');showToast(t('Click two points on the 2D map to measure distance.'));if(state.perspective){togglePerspective();}}
-  function stopMeasure(){ui.measuring=false;ui.measurePoints=[];document.body.classList.remove('pv-measuring');ui.measureLayer?.clearLayers();$('pv-measure')?.classList.remove('active');if($('pv-measure'))$('pv-measure').querySelector('span').textContent=t('Measure');}
+  function signalMeasure(){
+    const points=ui.measurePoints;
+    const distance=points.length===2?state.map.distance(...points):null;
+    window.dispatchEvent(new CustomEvent('planview-measure-change',{detail:{active:ui.measuring,points:points.length,distance}}));
+  }
+  function startMeasure(){$('pv-welcome').hidden=true;setView('explore');ui.measuring=true;ui.measurePoints=[];window.planviewAdvanced?.cancelDrawing?.();ui.measureLayer?.clearLayers();document.body.classList.add('pv-measuring');$('pv-measure').classList.add('active');$('pv-measure').querySelector('span').textContent=t('Stop measuring');signalMeasure();if(innerWidth>900)showToast(t('Click two points on the 2D map to measure distance.'));if(state.perspective){togglePerspective();}}
+  function stopMeasure(){if(!ui.measuring)return;ui.measuring=false;ui.measurePoints=[];signalMeasure();document.body.classList.remove('pv-measuring');ui.measureLayer?.clearLayers();$('pv-measure')?.classList.remove('active');if($('pv-measure'))$('pv-measure').querySelector('span').textContent=t('Measure');}
   function searchExtras(){
     const actions=document.createElement('div');actions.className='pv-search-actions';$('advanced-run').before(actions);actions.append($('advanced-run'));const cancel=document.createElement('button');cancel.type='button';cancel.id='pv-cancel-search';cancel.className='pv-button';cancel.dataset.pvManaged='';cancel.textContent=t('Cancel');cancel.hidden=true;actions.append(cancel);cancel.onclick=()=>window.planviewAdvanced?.cancel?.();
     const clear=document.createElement('button');clear.type='button';clear.id='pv-clear-search';clear.className='pv-clear-search';clear.dataset.pvManaged='';clear.textContent=t('Clear previous search');clear.disabled=true;actions.append(clear);clear.onclick=()=>window.planviewAdvanced?.clearSearch?.();$('advanced-query').addEventListener('input',()=>{clear.disabled=!$('advanced-query').value.trim()&&!window.planviewAdvanced?.results?.length&&!window.planviewAdvanced?.bounds;});
     const tabs=document.createElement('div');tabs.className='pv-result-tabs';tabs.id='pv-result-tabs';tabs.dataset.pvManaged='';tabs.hidden=true;$('advanced-results').before(tabs);
     window.PlanViewCriteriaUI.mount($('advanced-parsed'),spec=>window.planviewAdvanced?.runManual?.(spec));
   }
-  function decorateResults(){const advanced=window.planviewAdvanced;if(!advanced)return;const results=advanced.results;const tabs=$('pv-result-tabs');tabs.hidden=!results.length;tabs.innerHTML=[['all','All',results.length],['matches','Map matches',results.filter(x=>!x.review).length],['review','Needs review',results.filter(x=>x.review).length]].map(([v,l,n])=>`<button type="button" data-filter="${v}" class="${(advanced.filter||'all')===v?'active':''}">${t(l)} ${n}</button>`).join('');tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>advanced.filterResults?.(b.dataset.filter));
+  function decorateResults(){const advanced=window.planviewAdvanced;if(!advanced)return;const results=advanced.results,matches=results.filter(r=>advanced.mapCriteriaMet(r)).length;const tabs=$('pv-result-tabs');tabs.hidden=!results.length;tabs.innerHTML=[['all','All',results.length],['matches','Map criteria met',matches],['review','Needs review',results.length-matches]].map(([v,l,n])=>`<button type="button" data-filter="${v}" class="${(advanced.filter||'all')===v?'active':''}">${t(l)} ${n}</button>`).join('');tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>advanced.filterResults?.(b.dataset.filter));
     if(window.PlanViewDesktop?.enabled){window.PlanViewDesktop.bindResultActions();return;}
     $('advanced-results').querySelectorAll('[data-smart-result]').forEach(b=>{const index=Number(b.dataset.smartResult),r=results[index];if(!r)return;const add=document.createElement('button');add.className='pv-result-add';add.type='button';add.dataset.pvManaged='';add.textContent=t('Add to comparison');add.onclick=()=>addCompare(resultSnapshot(r));b.after(add);b.onmouseenter=b.onfocus=()=>{ui.hoverLayer?.clearLayers();if(r.feature?.geometry)L.geoJSON(geoToLatLng(r.feature),{interactive:false,style:{color:'#087f70',weight:5,fillOpacity:0}}).addTo(ui.hoverLayer);};b.onmouseleave=b.onblur=()=>ui.hoverLayer?.clearLayers();});
   }
@@ -308,18 +615,51 @@
   // Hooks keep data ownership in app.js. They are installed before its load handler runs.
   const originalRender=renderDetails;renderDetails=function(){const whyOpen=$('why-button')?.getAttribute('aria-expanded')==='true';if(ui.street?.isConnected)ui.street.remove();originalRender();decorateDetails();if(whyOpen&&$('why-content')){$('why-content').hidden=false;$('why-button').setAttribute('aria-expanded','true');}};
   const originalLayers=updateLayers;updateLayers=function(){originalLayers();layerStates();};
-  const originalSelect=selectPoint;selectPoint=async function(p){window.planviewRulesSearch?.selectionChanged(p);if(ui.measuring)return;window.planviewPermits?.selectionChanged(p);if(ui.street){ui.street.hidden=true;ui.street.remove();}if(ui.ready){ui.tab='summary';setView('inspect');$('pv-welcome').hidden=true;}return originalSelect(p);};
+  const originalSelect=selectPoint;selectPoint=async function(p){
+    window.planviewRulesSearch?.selectionChanged(p);if(ui.measuring)return;
+    window.planviewPermits?.selectionChanged(p);
+    if(ui.street){ui.street.hidden=true;ui.street.remove();}
+    if(ui.ready){
+      // A search result or plain map tap must not inherit the previous PDOK address.
+      if(innerWidth<=900 && $('search'))$('search').value=p.address||'';
+      ui.tab='summary';ui.inspectorOffsets={};ui.mobilePoint=null;
+      $('detail-content').dataset.inspectorTab='summary';
+      $('detail-panel').classList.remove('pv-expanded');
+      setView('inspect');$('pv-welcome').hidden=true;
+    }
+    const pending=originalSelect(p);
+    window.planviewAdvanced?.syncMarkerSelection?.();
+    // Both loading and out-of-bounds states precede the regular close control.
+    const empty=ui.ready&&$('detail-content').querySelector(':scope > .empty-detail');
+    if(empty){
+      const dismiss=document.createElement('button');dismiss.type='button';
+      dismiss.className='pv-sheet-dismiss';dismiss.setAttribute('aria-label',t('Close'));
+      dismiss.innerHTML=icon('x');dismiss.onclick=closeInspector;empty.append(dismiss);
+    }
+    return pending;
+  };
   const originalRenderSaved=renderSaved;renderSaved=function(){originalRenderSaved();$('saved-areas')?.querySelectorAll('[data-remove]').forEach(button=>button.onclick=()=>{const item=state.saved.find(record=>record.id===button.dataset.remove);if(item)confirmRemoveCase(item,button);});};
-  const originalSave=saveCurrent;saveCurrent=function(){originalSave();const snap=snapshot();if(!snap)return;const record=state.saved.find(x=>samePoint(x,snap));if(record){const notes=record.notes||'';Object.assign(record,snap,{notes});persistSaved();}if(ui.view==='cases')renderWorkbench('cases');};
   const originalRegion=loadRegion;loadRegion=async function(){await originalRegion();layerStates();};
-  window.planviewUI={snapshot,resultSnapshot,getSharedNote,setSharedNote,openSnapshot,addCompare,removeCompare(index){if(!Number.isInteger(index)||index<0||index>=ui.compare.length)return;ui.compare.splice(index,1);writeStorage('planview-compare-v2',ui.compare);updateNav();window.dispatchEvent(new Event('planview-collection-change'));if(ui.view==='compare')renderWorkbench('compare');},saveResult(r){const snap=resultSnapshot(r);if(state.saved.some(item=>samePoint(item,snap)))return false;state.saved.unshift({...snap,id:crypto.randomUUID()});state.saved=state.saved.slice(0,30);persistSaved();renderSaved();window.dispatchEvent(new Event('planview-collection-change'));return true;},get comparison(){return ui.compare.slice();},get saved(){return state.saved.slice();},setView,applyAppearance,closeInspector,get view(){return ui.view;},get appearance(){return ui.appearance;},get inspectorTab(){return ui.tab;},get compareCount(){return ui.compare.length;},get savedCount(){return state.saved.length;},setInspectorTab(tab){if(['summary','rules','permits','sources'].includes(tab)){ui.tab=tab;applyTab();}},confirmRemoveCase};
+  window.planviewUI={stopMeasure,snapshot,resultSnapshot,offerCaseExport,selectedBrief(){const item=snapshot();if(!item)return '';const saved=state.saved.find(site=>samePoint(item,site));return siteBriefText({...item,notes:saved?noteCopy(saved).notes:getSharedNote(item),notesHistory:saved?.notesHistory});},getSharedNote,setSharedNote,openSnapshot,addCompare,removeCompare(index){if(!Number.isInteger(index)||index<0||index>=ui.compare.length)return;const next=ui.compare.filter((_,i)=>i!==index);if(!writeStorage('planview-compare-v2',next))return false;ui.compare=next;updateNav();window.dispatchEvent(new Event('planview-collection-change'));if(ui.view==='compare')renderWorkbench('compare');},saveResult(r){return saveCaseRecord(resultSnapshot(r));},get comparison(){return ui.compare.slice();},get saved(){return state.saved.slice();},setView,applyAppearance,closeInspector,get view(){return ui.view;},get appearance(){return ui.appearance;},get inspectorTab(){return ui.tab;},get compareCount(){return ui.compare.length;},get savedCount(){return state.saved.length;},setInspectorTab(tab){if(['summary','rules','permits','sources'].includes(tab)){ui.tab=tab;applyTab();}},confirmRemoveCase};
+  function loadComparison(){
+    const items=readStorage('planview-compare-v2',[]);
+    ui.compare=Array.isArray(items)?items.filter(x=>Number.isFinite(x?.lat)&&Number.isFinite(x?.lng)).slice(0,3):[];
+  }
+  window.addEventListener('planview-storage-change',()=>{
+    ui.caseId=null;loadComparison();
+    if(!ui.ready)return;
+    if(ui.view==='cases'||ui.view==='compare')setView('explore');
+    $('pv-workbench')?.replaceChildren?.();
+    ui.compare.filter(x=>x.enrichmentState!=='complete').forEach(enrichCompare);
+    updateNav();window.dispatchEvent(new Event('planview-collection-change'));
+  });
   window.addEventListener('load',()=>{
-    ui.compare=readStorage('planview-compare-v2',[]).filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lng)).slice(0,3);addShell();ui.compare.filter(x=>x.enrichmentState!=='complete').forEach(enrichCompare);ui.ready=true;
+    loadComparison();addShell();ui.compare.filter(x=>x.enrichmentState!=='complete').forEach(enrichCompare);ui.ready=true;
     const completeRender=renderDetails;renderDetails=function(){const content=$('detail-content'),active=content.contains(document.activeElement)?document.activeElement.id:null,scroll=$('detail-panel').scrollTop;const point=state.selected?.point,key=point?`${point.lat},${point.lng}`:'';const opened=[...content.querySelectorAll('details[open]')].map(node=>node.querySelector('summary')?.textContent);completeRender();arrangeServiceContent();window.planviewRulesSearch?.render();window.planviewPermits?.render();const current=state.selected?.point;if(key===(current?`${current.lat},${current.lng}`:'')){content.querySelectorAll('details').forEach(node=>{if(opened.includes(node.querySelector('summary')?.textContent))node.open=true;});$('detail-panel').scrollTop=scroll;if(active)$(active)?.focus({preventScroll:true});}};
     if(state.selected)renderDetails();
     applyAppearance(readStorage('planview-appearance','day'));matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(ui.appearance==='system')applyAppearance('system');});
     ui.measureLayer=L.layerGroup().addTo(state.map);ui.hoverLayer=L.layerGroup().addTo(state.map);updateStreet();
-    state.map.on('click',e=>{if(!ui.measuring)return;if(ui.measurePoints.length===2){ui.measureLayer.clearLayers();ui.measurePoints=[];}ui.measurePoints.push(e.latlng);L.circleMarker(e.latlng,{radius:5,color:'#087f70',fillColor:'#fff',fillOpacity:1}).addTo(ui.measureLayer);if(ui.measurePoints.length===2){const distance=state.map.distance(...ui.measurePoints);L.polyline(ui.measurePoints,{color:'#087f70',weight:3,dashArray:'5 5'}).bindTooltip(distance>=1000?`${(distance/1000).toFixed(2)} km`:`${distance.toFixed(0)} m`,{permanent:true,className:'pv-measure-value'}).addTo(ui.measureLayer);}});
+    state.map.on('click',e=>{if(!ui.measuring)return;if(ui.measurePoints.length===2){ui.measureLayer.clearLayers();ui.measurePoints=[];}ui.measurePoints.push(e.latlng);signalMeasure();L.circleMarker(e.latlng,{radius:5,color:'#087f70',fillColor:'#fff',fillOpacity:1}).addTo(ui.measureLayer);if(ui.measurePoints.length===2){const distance=state.map.distance(...ui.measurePoints);L.polyline(ui.measurePoints,{color:'#087f70',weight:3,dashArray:'5 5'}).bindTooltip(distance>=1000?`${(distance/1000).toFixed(2)} km`:`${distance.toFixed(0)} m`,{permanent:true,className:'pv-measure-value'}).addTo(ui.measureLayer);}});
     for(const [id,layer] of Object.entries(state.planLayers)){
       let failed=false,retries=0,retryTimer;
       layer.on('loading',()=>{failed=false;ui.layerStatus[id]='loading';layerStates();});

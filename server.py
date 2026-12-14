@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -36,9 +37,11 @@ CODEX_APP_BINS = (
 )
 AI_MODEL = 'gpt-6-luna'
 AI_REASONING = 'high'
-INTERPRETER_VERSION = 6
+INTERPRETER_VERSION = 11
 AI_TIMEOUT_SECONDS = 120
 RUN_LOCK = threading.Lock()
+RULE_EVIDENCE_SLOTS = threading.BoundedSemaphore(2)
+DISCOVERY_SLOT = threading.BoundedSemaphore(1)
 CACHE = {}
 PERMIT_QUESTION_LOCK = threading.Lock()
 PERMIT_QUESTION_REQUESTS = []
@@ -80,9 +83,10 @@ def backend():
 def validate_schema(value, schema):
     kind = 'null' if value is None else 'boolean' if isinstance(value,bool) else 'number' if isinstance(value,(int,float)) else 'string' if isinstance(value,str) else 'array' if isinstance(value,list) else 'object' if isinstance(value,dict) else ''
     types=schema.get('type',[]);types=types if isinstance(types,list) else [types]
+    if kind=='number' and 'integer' in types and (isinstance(value,int) or isinstance(value,float) and value.is_integer()):kind='integer'
     if kind not in types or 'enum' in schema and value not in schema['enum']:
         raise ValueError('Invalid filter type')
-    if kind=='number' and (not __import__('math').isfinite(value) or value<schema.get('minimum',float('-inf')) or value>schema.get('maximum',float('inf'))):raise ValueError('Invalid distance')
+    if kind in ('number','integer') and (not __import__('math').isfinite(value) or value<schema.get('minimum',float('-inf')) or value>schema.get('maximum',float('inf'))):raise ValueError('Invalid distance')
     if kind=='string' and len(value)>schema.get('maxLength',3000):raise ValueError('Filter text too long')
     if kind=='array':
         if len(value)>schema.get('maxItems',30):raise ValueError('Filter array too long')
@@ -94,13 +98,27 @@ def validate_schema(value, schema):
 
 
 def validate_filters(filters):
+    if isinstance(filters,dict) and 'planningIntent' not in filters:
+        filters={**filters,'planningIntent':{'project':'none','checks':[],'targetStoreys':None,'addedStoreys':None}}
+    if isinstance(filters,dict) and isinstance(filters.get('distanceRules'),dict) and 'surface_water' not in filters['distanceRules']:
+        filters={**filters,'distanceRules':{**filters['distanceRules'],'surface_water':{'minKm':None,'maxKm':None}}}
     filters=validate_schema(filters,SCHEMA)
     for rule in filters.get('distanceRules',{}).values():
         if rule['minKm'] is not None and rule['maxKm'] is not None and rule['minKm']>rule['maxKm']:raise ValueError('Invalid distance range')
     site=filters.get('siteCriteria',{})
     if site.get('parcelMinAreaM2') is not None and site.get('parcelMaxAreaM2') is not None and site['parcelMinAreaM2']>site['parcelMaxAreaM2']:raise ValueError('Invalid parcel area range')
     if set(filters.get('groups',[]))&set(filters.get('excludeGroups',[])) or set(filters.get('statuses',[]))&set(filters.get('excludeStatuses',[])):raise ValueError('Conflicting inclusion and exclusion')
-    if filters['potentialBuildingLand']:filters['requireEnvelope']=filters['requireUnbuilt']=True
+    planning=filters.get('planningIntent',{})
+    if planning.get('targetStoreys') is not None and planning.get('project')=='none':raise ValueError('Invalid storey intent')
+    if planning.get('addedStoreys') is not None and (planning.get('targetStoreys') is not None or planning.get('project')!='additional_storey'):raise ValueError('Invalid storey intent')
+    planning['checks']=list(dict.fromkeys(planning.get('checks',[])))
+    if planning.get('project')=='additional_storey':
+        if filters['requireUnbuilt'] or filters['potentialBuildingLand'] or site.get('maxBuildingCoveragePercent')==0:raise ValueError('An extension needs an existing building')
+        filters['siteCriteria']['requireExistingBuilding']=True
+        if 'building_height' not in planning['checks']:planning['checks'].insert(0,'building_height')
+    if filters['potentialBuildingLand'] or planning.get('project')=='new_build':
+        if site.get('requireExistingBuilding'):raise ValueError('New building land conflicts with an existing building requirement')
+        filters['potentialBuildingLand']=filters['requireEnvelope']=filters['requireUnbuilt']=True
     return filters
 
 
@@ -152,7 +170,9 @@ def rules_node(payload):
     result=subprocess.run([node,str(ROOT/'cloud/lib/rules-cli.mjs')],input=json.dumps(payload),capture_output=True,text=True,timeout=75)
     try:data=json.loads(result.stdout)
     except ValueError:raise RuntimeError('rule_sources_unavailable') from None
-    if result.returncode or data.get('error'):raise RuntimeError('rule_sources_unavailable')
+    if payload.get('mode')=='evidence' and data.get('error')=='invalid_rules_request':raise ValueError('invalid_rules_request')
+    missing_key = payload.get('mode')=='evidence' and data.get('state')=='unavailable' and data.get('error')=='dso_key_missing'
+    if result.returncode or (data.get('error') and not missing_key):raise RuntimeError('rule_sources_unavailable')
     return data
 
 
@@ -484,12 +504,28 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
-        if self.path not in ('/api/interpret', '/api/settings', '/api/ai/settings', '/api/ai/test', '/api/rules/search', '/api/routes', '/api/permits/point', '/api/permits/search'):
+        if self.path not in ('/api/interpret', '/api/settings', '/api/ai/settings', '/api/ai/test', '/api/rules/search', '/api/rules/evidence', '/api/routes', '/api/permits/point', '/api/permits/search', '/api/permits/discover'):
             self.send_json(404, {'error': 'Unknown endpoint'})
             return
         if (not self.same_local_origin()
                 or self.headers.get('Content-Type', '').split(';')[0].strip() != 'application/json'):
             self.send_json(403, {'error': 'Same-origin JSON requests only'})
+            return
+        if self.path == '/api/permits/discover':
+            if not DISCOVERY_SLOT.acquire(blocking=False):
+                self.send_json(429, {'error': 'permit_discovery_limit'})
+                return
+            try:
+                size = int(self.headers.get('Content-Length', '0'))
+                if not 2 <= size <= 4096:
+                    raise ValueError()
+                self.send_json(200, permit_questions_node(json.loads(self.rfile.read(size)), discovery=True))
+            except PermitError as error:
+                self.send_json(error.status, {'error': error.code})
+            except (ValueError, OSError):
+                self.send_json(400, {'error': 'invalid_permit_discovery'})
+            finally:
+                DISCOVERY_SLOT.release()
             return
         if self.path == '/api/permits/search':
             try:
@@ -523,6 +559,24 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_json(error.status, {'error': error.code})
             except (ValueError, OSError):
                 self.send_json(400, {'error': 'invalid_route_request'})
+            return
+        if self.path == '/api/rules/evidence':
+            if not RULE_EVIDENCE_SLOTS.acquire(blocking=False):
+                self.send_json(429, {'error': 'rule_evidence_limit'})
+                return
+            try:
+                size = int(self.headers.get('Content-Length', '0'))
+                if not 2 <= size <= 1024:
+                    raise ValueError('invalid_rules_request')
+                payload = json.loads(self.rfile.read(size))
+                result = rules_node({'mode': 'evidence', 'input': payload, 'key': credentials().get('dso')})
+                self.send_json(200, result)
+            except ValueError:
+                self.send_json(400, {'error': 'invalid_rules_request'})
+            except (RuntimeError, OSError, subprocess.TimeoutExpired):
+                self.send_json(502, {'error': 'rule_sources_unavailable'})
+            finally:
+                RULE_EVIDENCE_SLOTS.release()
             return
         if self.path == '/api/rules/search':
             try:
@@ -642,7 +696,13 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(502, {'error': 'AI interpreter unavailable'})
 
 
+class PlanViewHTTPServer(ThreadingHTTPServer):
+    # Several cold browser tabs can open more connections than Python 3.14's
+    # default backlog of five while loading the map's local styles and scripts.
+    request_queue_size = socket.SOMAXCONN
+
+
 if __name__ == '__main__':
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 4174
     print(f'PlanView: http://127.0.0.1:{port}/ · AI backend: {backend()}', flush=True)
-    ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
+    PlanViewHTTPServer(('127.0.0.1', port), Handler).serve_forever()

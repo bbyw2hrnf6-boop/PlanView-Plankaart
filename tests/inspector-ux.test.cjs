@@ -40,8 +40,8 @@ test('ArrowUp begins at the final address suggestion, ArrowDown at the first',()
 });
 test('Explicit shared-note updates preserve a different saved note once, not every keystroke',()=>{
   const saved={lat:50.85,lng:5.69,notes:'Saved inspection note'},compare={lat:50.85,lng:5.69,notes:'Legacy comparison snapshot'};const events=[];let writes=0;
-  const context={state:{saved:[saved]},ui:{compare:[compare]},samePoint:(a,b)=>a.lat===b.lat&&a.lng===b.lng,persistSaved:()=>writes++,writeStorage(){},window:{dispatchEvent:event=>events.push(event.detail)},CustomEvent:class{constructor(name,options){this.detail=options.detail;}}};
-  const code=source('interface.js');vm.runInNewContext(code.slice(code.indexOf('  function getSharedNote'),code.indexOf('  function noteArchive'))+';this.update=setSharedNote;this.read=getSharedNote;',context);
+  const context={state:{saved:[saved]},ui:{compare:[compare]},samePoint:(a,b)=>a.lat===b.lat&&a.lng===b.lng,persistSaved:()=>{writes++;return true;},writeStorage(){return true;},window:{dispatchEvent:event=>events.push(event.detail)},CustomEvent:class{constructor(name,options){this.detail=options.detail;}}};
+  const code=source('interface.js');vm.runInNewContext(code.slice(code.indexOf('  const noteDrafts='),code.indexOf('  function noteArchive'))+';this.update=setSharedNote;this.read=getSharedNote;',context);
   assert.equal(context.read(saved),'Saved inspection note');assert.equal(writes,0);
   context.update(saved,'Shared',{source:'comparison'});context.update(saved,'Shared draft',{source:'comparison'});
   assert.equal(saved.notes,'Shared draft');assert.equal(compare.notes,'Shared draft');assert.equal(saved.notesHistory.length,1);assert.equal(saved.notesHistory[0].text,'Saved inspection note');assert.equal(events[1].source,'comparison');

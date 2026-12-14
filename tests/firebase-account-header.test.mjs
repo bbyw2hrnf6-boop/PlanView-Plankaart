@@ -61,6 +61,26 @@ test('account labels and open profile follow English, Dutch and German without e
  h.languageChange('de');assert.match(h.api.accountButton.getAttribute('aria-label'),/Angemeldet als TestUser02/);assert.match(h.profile.textContent,/Dein Planview-Profil/);assert.match(h.profile.textContent,/Testnutzer/);assert.match(h.profile.textContent,/zentral/);assert.doesNotMatch(h.profile.textContent,/\.invalid/);assert.equal(h.signOutButton.textContent,'Abmelden');
 });
 
+test('approved Google trial, tester, administrator and member display their distinct role in each supported language', () => {
+ const labels = {
+   trial: ['Google trial', 'Google-proefperiode', 'Google-Testphase'],
+   tester: ['Test user', 'Testgebruiker', 'Testnutzer'],
+   admin: ['Administrator', 'Beheerder', 'Administrator'],
+   member: ['Member', 'Lid', 'Mitglied'],
+ };
+ for (const [accountType, translations] of Object.entries(labels)) {
+   const h = harness({accountType, isAdmin: accountType === 'admin', user: {name: 'Fixture'}});
+   h.api.accountButton.click();
+   h.profileButton.click();
+   for (const [index, lang] of ['en','nl','de'].entries()) {
+     h.languageChange(lang);
+     assert.equal(h.api.accountButton.title, 'Fixture · ' + translations[index]);
+     assert.ok(h.profile.textContent.includes(translations[index]));
+   }
+   h.api.destroy();
+ }
+});
+
 test('sign out invokes one action, prevents duplicate submissions, and keeps a recoverable error without private detail',async()=>{
  let reject,attempts=0;const h=harness({onSignOut:()=>{attempts++;return new Promise((resolve,no)=>{reject=no;});}});h.api.accountButton.click();const waiting=h.signOutButton.click().pending[0];assert.equal(attempts,1);assert.equal(h.api.accountButton.disabled,true);assert.equal(h.signOutButton.disabled,true);assert.equal(h.profileButton.disabled,true);assert.equal(h.menu.getAttribute('aria-busy'),'true');assert.match(h.signOutButton.textContent,/Signing out/);h.signOutButton.click();assert.equal(attempts,1);
  reject(new Error('sensitive sign-out implementation detail'));await waiting;assert.equal(h.signOutButton.disabled,false);assert.equal(h.api.accountButton.disabled,false);assert.equal(h.menu.hidden,false);assert.match(h.menu.textContent,/Please try again/);assert.doesNotMatch(h.menu.textContent,/sensitive/);assert.equal(h.doc.activeElement,h.signOutButton);assert.equal(h.menu.getAttribute('aria-busy'),null);

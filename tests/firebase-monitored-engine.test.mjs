@@ -42,3 +42,30 @@ test('Firebase gateway cannot turn a guest token or owner hint into admin monito
   const res={statusCode:0,set(){return this;},status(code){this.statusCode=code;return this;},type(){return this;},json(value){this.body=value;return this;},send(value){this.body=value;return this;}};
   await gateway(req,res);assert.equal(res.statusCode,403);assert.equal(h.reads,0);assert.equal(h.events.length,0);assert.equal(JSON.parse(res.body).error,'admin_required');
 });
+
+test('HTTP success and source coverage are independent, with fixed model labels and no answer text', async () => {
+  const cases = [
+    ['/api/rules/search', {state:'unavailable',coverage:{documentsChecked:0,complete:false}}, 'unavailable'],
+    ['/api/rules/evidence', {state:'no_matching_excerpt',sources:[],coverage:{documentsChecked:0,complete:false}}, 'unavailable'],
+    ['/api/dso/rules', {complete:false,instruments:[{error:'private'}]}, 'unavailable'],
+    ['/api/rules/search', {state:'answered',sources:[{text:'private'}],coverage:{complete:false}}, 'partial'],
+    ['/api/routes', {routes:[{status:'available'},{status:'unavailable'}]}, 'partial'],
+    ['/api/permits/search', {state:'answered',coverage:{complete:true}}, 'complete'],
+    ['/api/permits/point', {coverage:{complete:false,available:false}}, 'unavailable'],
+  ];
+  for (const [path, body, outcome] of cases) {
+    const h = fixture({
+      engine:async (req,env,user,config,schema,fetcher) => {
+        if (body.state === 'answered') await fetcher('https://api.openai.com/v1/responses',{method:'POST'});
+        return Response.json({...body, address:'private address', model:'private model'});
+      },
+      fetcher:async () => Response.json({model:'gpt-6.2-sol',output:'private answer'}),
+    });
+    const response = await h.run(path);
+    assert.equal(response.status,200);
+    assert.equal((await response.json()).address,'private address');
+    assert.equal(h.events[0].outcome,outcome);
+    assert.equal(h.events[0].model,body.state === 'answered' ? 'gpt-6.2-sol' : 'none');
+    assert.doesNotMatch(JSON.stringify(h.events),/private/);
+  }
+});

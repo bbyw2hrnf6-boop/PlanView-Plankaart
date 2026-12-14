@@ -1,3 +1,4 @@
+import {pinnedTestAccount} from './login-policy.mjs';
 import {FeedbackError, feedbackCategory, feedbackId} from './feedback-store.mjs';
 
 const json = (value, status = 200) => Response.json(value, {
@@ -16,14 +17,14 @@ async function body(request, allowed, required = allowed) {
   return value;
 }
 
-export function createFeedbackApi({store, ownerUid, testUserUid}) {
+export function createFeedbackApi({store, ownerUid, testUserUid, testUser03Uid = () => ''}) {
   return async (request, user) => {
     const url = new URL(request.url), isAdmin = url.pathname === '/api/admin/feedback';
     if (!isAdmin && url.pathname !== '/api/feedback') return null;
-    const owner = ownerUid(), tester = testUserUid();
+    const owner = ownerUid(), tester = pinnedTestAccount(user, testUserUid(), testUser03Uid());
     if (isAdmin) {
       if (!owner || user !== owner) return json({error: 'admin_required'}, 403);
-    } else if (!tester || user !== tester || user === owner) {
+    } else if (!tester || user === owner) {
       return json({error: 'test_user_required'}, 403);
     }
     try {
@@ -31,7 +32,7 @@ export function createFeedbackApi({store, ownerUid, testUserUid}) {
         if (request.method !== 'POST') return json({error: 'method_not_allowed'}, 405);
         if (url.search) invalid();
         const value = await body(request, ['text', 'category', 'submissionId'], ['text', 'submissionId']);
-        const result = await store.submit(user, value);
+        const result = await store.submit(user, value, tester.name);
         return json({ok: true, ...result.receipt}, result.duplicate ? 200 : 201);
       }
       if (request.method === 'GET') {

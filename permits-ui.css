@@ -93,3 +93,31 @@ body[data-appearance="night"] .pv-permits-highlight{background:#74612a;color:#ff
 @media(max-width:600px){.pv-permits-question{padding:12px}.pv-permits-question-input{font-size:16px;min-height:112px}.pv-permits-question-example,.pv-permits-citations button,.pv-permits-quote>summary{min-height:44px}.pv-permits-question-example{flex:1}.pv-permits-question-submit{flex-basis:180px}.pv-permits-question-intro,.pv-permits-question-note,.pv-permits-question-status,.pv-permits-question-coverage,.pv-permits-source-text{font-size:12px}}
 @media(max-width:600px){.pv-permits-read-hit,.pv-permits-search-intent>summary{min-height:44px}.pv-permits-document-page,.pv-permits-ocr-note,.pv-permits-hit-note,.pv-permits-incomplete-note{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.pv-permits *,.pv-permits *::before,.pv-permits *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.pv-permits-jump { display:none }
+@media screen and (max-width:900px) {
+  #detail-panel .pv-permits-jump {
+    display:flex; align-items:center; justify-content:space-between; width:100%; min-height:48px;
+    padding:10px 14px; margin:0 0 16px; border-radius:12px; border:0;
+    background:var(--mint-soft); color:var(--mint); font-weight:700; font-size:14px
+  }
+  #detail-panel .pv-permits-jump::after { content:'↓'; font-size:18px }
+  #detail-panel .pv-permits-list-heading { scroll-margin-block-start:12px }
+  #detail-panel .pv-permits-eyebrow { font-size:10px; letter-spacing:.8px }
+  #detail-panel .pv-permits-heading h3 { font-size:21px; line-height:1.2 }
+  #detail-panel .pv-permits-heading { align-items:center }
+  #detail-panel .pv-permits-question-form label { font-size:15px }
+  #detail-panel .pv-permits-question-input { min-height:108px; line-height:1.45; scroll-margin-block:12px }
+  #detail-panel .pv-permits-question-example { flex:1 1 150px; font-size:13px; padding:10px 12px; border-radius:12px }
+  #detail-panel .pv-permits-question-actions button { min-height:48px; font-size:15px; border-radius:12px }
+  #detail-panel .pv-permits-citations button { min-width:44px }
+  #detail-panel .pv-permits :is(.pv-permits-question-source,.pv-permits-highlight) { scroll-margin-block:12px }
+  #detail-panel .pv-permits :is(.pv-permits-source-link,.pv-permits-read-hit) { min-height:44px; font-size:14px }
+  #detail-panel .pv-permits :is(.pv-permits-provenance span,.pv-permits-case-status,.pv-permits-case-status strong,.pv-permits-association,.pv-permits-event-meta,.pv-permits-citations,.pv-permits-answer-label) { font-size:12px }
+  #detail-panel .pv-permits :is(.pv-permits-view-label,.pv-permits-event h5,.pv-permits-filter-row label,.pv-permits-source-text,.pv-permits-answer-conditions,.pv-permits-answer-gaps,.pv-permits-search-label,.pv-permits-question-source > summary) { font-size:14px }
+  #detail-panel .pv-permits :is(.pv-permits-list-heading,.pv-permits-case > h4,.pv-permits-question > h4,.pv-permits-group-heading) { font-size:16px }
+  #detail-panel .pv-permits-filter-row { grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr)) }
+}
+@media screen and (max-width:380px) {
+  #detail-panel .pv-permits-views { grid-template-columns:minmax(0,1fr) }
+}

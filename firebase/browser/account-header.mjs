@@ -1,7 +1,7 @@
 // Firebase account controls belong to the page header; they never reserve map space.
 const words={
  account:['Account','Account','Konto'],profile:['My profile','Mijn profiel','Mein Profil'],signOut:['Sign out','Afmelden','Abmelden'],
- admin:['Administrator','Beheerder','Administrator'],tester:['Test user','Testgebruiker','Testnutzer'],
+ admin:['Administrator','Beheerder','Administrator'],trial:['Google trial','Google-proefperiode','Google-Testphase'],member:['Member','Lid','Mitglied'],tester:['Test user','Testgebruiker','Testnutzer'],
  signedIn:['Signed in as {name}. Open account menu.','Aangemeld als {name}. Accountmenu openen.','Angemeldet als {name}. Kontomenü öffnen.'],
  tools:['Account tools','Accountfuncties','Kontofunktionen'],name:['Account name','Accountnaam','Kontoname'],role:['Account role','Accountrol','Kontorolle'],email:['Email address','E-mailadres','E-Mail-Adresse'],
  profileTitle:['Your Planview profile','Je Planview-profiel','Dein Planview-Profil'],
@@ -43,7 +43,7 @@ function text(doc,key){return words[key][{nl:1,de:2}[doc.documentElement.lang]||
 function initials(name){const parts=name.trim().split(/\s+/);return (parts.length>1?parts[0][0]+parts.at(-1)[0]:name.slice(0,2)).toUpperCase();}
 
 /** Mounted only after the Firebase backend has approved this identity. */
-export function mountAccountHeader({user,isAdmin=false,onSignOut,window:win=globalThis.window,document:doc=globalThis.document}={}){
+export function mountAccountHeader({user,isAdmin=false,accountType='tester',onSignOut,window:win=globalThis.window,document:doc=globalThis.document}={}){
  if(win.__planviewAccountHeader)return win.__planviewAccountHeader;
  const actions=doc.querySelector('.topbar .header-actions');
  if(!actions)throw new TypeError('The Planview header actions are required');
@@ -61,7 +61,7 @@ export function mountAccountHeader({user,isAdmin=false,onSignOut,window:win=glob
  let open=false,busy=false,failed=false,destroyed=false;
  function draw(){
   if(destroyed)return;
-  const role=text(doc,isAdmin?'admin':'tester');root.setAttribute('aria-label',text(doc,'tools'));buttonRole.textContent=menuRole.textContent=role;accountButton.setAttribute('aria-label',text(doc,'signedIn').replace('{name}',name));accountButton.title=`${name} · ${role}`;profileLabel.textContent=text(doc,'profile');signOutLabel.textContent=text(doc,busy?'busy':'signOut');profileTitle.textContent=text(doc,'profileTitle');closeButton.setAttribute('aria-label',text(doc,'close'));managed.textContent=text(doc,'managed');error.textContent=failed?text(doc,'failure'):'';error.hidden=!failed;
+  const role=text(doc,isAdmin?'admin':accountType);root.setAttribute('aria-label',text(doc,'tools'));buttonRole.textContent=menuRole.textContent=role;accountButton.setAttribute('aria-label',text(doc,'signedIn').replace('{name}',name));accountButton.title=`${name} · ${role}`;profileLabel.textContent=text(doc,'profile');signOutLabel.textContent=text(doc,busy?'busy':'signOut');profileTitle.textContent=text(doc,'profileTitle');closeButton.setAttribute('aria-label',text(doc,'close'));managed.textContent=text(doc,'managed');error.textContent=failed?text(doc,'failure'):'';error.hidden=!failed;
   facts.replaceChildren();for(const [key,value] of [['name',name],['role',role],...(email?[['email',email]]:[])]){const row=el('div');row.append(el('dt',text(doc,key)),el('dd',value));facts.append(row);}
  }
  function closeMenu(restore=false){open=false;menu.hidden=true;accountButton.setAttribute('aria-expanded','false');if(restore&&!destroyed)accountButton.focus();}

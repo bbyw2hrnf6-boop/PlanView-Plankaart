@@ -1,4 +1,6 @@
 import {createHash, randomUUID} from 'node:crypto';
+import {isTestUserName, TEST_USER_NAME} from './login-policy.mjs';
+import {expiresAt} from './retention.mjs';
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}';
 const UUID_ID = new RegExp(`^${UUID}$`, 'i');
@@ -47,11 +49,15 @@ export function searchFeedbackId(value) {
   return value.toLowerCase().replace('t', 'T').replace('z_', 'Z_');
 }
 const hash = value => createHash('sha256').update(value).digest('hex');
+function testerName(name = TEST_USER_NAME) {
+  if (!isTestUserName(name)) invalid();
+  return name;
+}
 function publicItem(snapshot) {
   const row = snapshot.data(), id = searchFeedbackId(snapshot.id);
   // Only explicit rating context leaves storage. Queries, addresses, source text,
   // browser identity and provider output are never added automatically.
-  return {id, ...content(row), createdAt: id.slice(0, 24), user: 'TestUser02'};
+  return {id, ...content(row), createdAt: id.slice(0, 24), user: testerName(row.user)};
 }
 
 export function createSearchFeedbackStore(db, {now = () => Date.now(), id = randomUUID} = {}) {
@@ -60,7 +66,8 @@ export function createSearchFeedbackStore(db, {now = () => Date.now(), id = rand
   const searches = db.collection('planview_search_feedback_searches');
   const limits = db.collection('planview_search_feedback_limits');
   return {
-    async submit(uid, value) {
+    async submit(uid, value, trustedTesterName = TEST_USER_NAME) {
+      const user = testerName(trustedTesterName);
       if (typeof uid !== 'string' || !uid || uid.length > 128) invalid();
       fields(value, INPUT_FIELDS);
       const item = content(value), submissionId = uuid(value.submissionId);
@@ -92,10 +99,10 @@ export function createSearchFeedbackStore(db, {now = () => Date.now(), id = rand
           });
         }
         if (existing.exists) throw new SearchFeedbackError('search_feedback_unavailable', 503);
-        transaction.set(recordRef, {...item, createdAt, user: 'TestUser02'});
-        transaction.set(receiptRef, {id: recordId, createdAt, contentHash});
-        transaction.set(searchRef, {id: recordId});
-        transaction.set(limitRef, {timestamps: [...timestamps, currentTime]});
+        transaction.set(recordRef, {...item, createdAt, user, expiresAt: expiresAt('feedback', currentTime)});
+        transaction.set(receiptRef, {id: recordId, createdAt, contentHash, expiresAt: expiresAt('reference', currentTime)});
+        transaction.set(searchRef, {id: recordId, expiresAt: expiresAt('reference', currentTime)});
+        transaction.set(limitRef, {timestamps: [...timestamps, currentTime], expiresAt: expiresAt('rate', currentTime)});
         return {receipt: {id: recordId, createdAt}, duplicate: false};
       });
     },
@@ -109,8 +116,9 @@ export function createSearchFeedbackStore(db, {now = () => Date.now(), id = rand
         query = query.startAfter(cursor.slice(0, 24), cursor);
       }
       const result = await query.limit(PAGE_SIZE + 1).get();
-      const items = result.docs.slice(0, PAGE_SIZE).map(publicItem);
-      return {items, nextCursor: result.docs.length > PAGE_SIZE ? items.at(-1).id : null};
+      const cutoff = now();
+      const items = result.docs.slice(0, PAGE_SIZE).filter(doc => expiresAt('feedback', Date.parse(doc.id.slice(0, 24))) > cutoff).map(publicItem);
+      return {items, nextCursor: result.docs.length > PAGE_SIZE && items.length === PAGE_SIZE ? items.at(-1).id : null};
     },
   };
 }

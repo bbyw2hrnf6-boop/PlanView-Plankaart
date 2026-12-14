@@ -1,6 +1,8 @@
 // Firebase-only owner dashboard. Filters never send prompt text or credentials.
+import {TEST_ACCOUNTS} from '../functions/login-policy.mjs';
 const fields=['requests','prompts','providerCalls','errors','durationMs','inputTokens','cachedInputTokens','cacheWriteTokens','outputTokens','reasoningTokens','estimatedCostUsd','unpricedCalls','usageMissingCalls'];
-const users=['Admin','TestUser02','Approved user'];
+const users=['Admin',...TEST_ACCOUNTS.map(account=>account.name),'Approved user'];
+const translatedUsers={Admin:'admin','Approved user':'other'};
 const num=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0?value:0;
 const userLabel=value=>users.includes(value)?value:'Approved user';
 const tidy=value=>typeof value==='string'?value.slice(0,200):'';
@@ -10,11 +12,11 @@ const copy={
  intro:['Keep an eye on your test, without the noise.','Je test volgen, zonder ruis.','Deinen Test im Blick behalten.'],
  refresh:['Refresh','Vernieuwen','Aktualisieren'],csv:['Full usage CSV','Volledig gebruik als CSV','Vollständige Nutzung als CSV'],csvLog:['Export filtered log','Gefilterd logboek exporteren','Gefilterte Tabelle exportieren'],
  period:['Period','Periode','Zeitraum'],days14:['Last 14 days','Laatste 14 dagen','Letzte 14 Tage'],days7:['Last 7 days','Laatste 7 dagen','Letzte 7 Tage'],today:['Today','Vandaag','Heute'],
- user:['User','Gebruiker','Nutzer'],all:['All users','Alle gebruikers','Alle Nutzer'],admin:['Admin','Beheerder','Admin'],test:['TestUser02','TestUser02','TestUser02'],other:['Approved user','Toegelaten gebruiker','Freigegebener Nutzer'],
+ user:['User','Gebruiker','Nutzer'],all:['All users','Alle gebruikers','Alle Nutzer'],admin:['Admin','Beheerder','Admin'],other:['Approved user','Toegelaten gebruiker','Freigegebener Nutzer'],
  loading:['Loading usage…','Gebruik laden…','Nutzung wird geladen…'],error:['Usage could not be loaded. Please try Refresh.','Gebruik kon niet worden geladen. Probeer Vernieuwen.','Nutzung konnte nicht geladen werden. Bitte aktualisieren.'],forbidden:['Monitoring is available only to the administrator.','Monitoring is alleen beschikbaar voor de beheerder.','Monitoring ist nur für den Administrator verfügbar.'],
  stale:['Refresh failed. The previously loaded snapshot remains below.','Vernieuwen mislukt. De eerder geladen momentopname blijft hieronder staan.','Aktualisierung fehlgeschlagen. Der zuvor geladene Stand bleibt unten sichtbar.'],
  ready:['Snapshot','Momentopname','Stand'],
- requests:['API requests','API-aanvragen','API-Anfragen'],prompts:['AI prompts sent','Verzonden AI-prompts','Gesendete KI-Prompts'],cost:['Estimated OpenAI cost','Geschatte OpenAI-kosten','Geschätzte OpenAI-Kosten'],duration:['Average server time','Gemiddelde servertijd','Mittlere Serverzeit'],errors:['Failed requests','Mislukte aanvragen','Fehlgeschlagene Anfragen'],
+ requests:['API requests','API-aanvragen','API-Anfragen'],prompts:['AI prompts sent','Verzonden AI-prompts','Gesendete KI-Prompts'],cost:['Estimated OpenAI cost','Geschatte OpenAI-kosten','Geschätzte OpenAI-Kosten'],duration:['Average server time','Gemiddelde servertijd','Mittlere Serverzeit'],errors:['HTTP errors','HTTP-fouten','HTTP-Fehler'],
  promptShort:['OpenAI calls, including retries','OpenAI-oproepen, inclusief herhalingen','OpenAI-Aufrufe, inklusive Wiederholungen'],durationShort:['Across all API requests','Over alle API-aanvragen','Über alle API-Anfragen'],costShort:['Known usage · USD','Bekend gebruik · USD','Bekannte Nutzung · USD'],
  requestNote:['Backend API requests, including connection and status checks. This dashboard is excluded.','Backend-API-aanvragen, inclusief verbindings- en statuscontroles. Dit dashboard is uitgesloten.','Backend-API-Anfragen einschließlich Verbindungs- und Statusprüfungen. Dieses Dashboard ist ausgenommen.'],
  promptNote:['Actual OpenAI calls, including retries. One search can send multiple prompts.','Echte OpenAI-oproepen, inclusief herhalingen. Eén zoekopdracht kan meerdere prompts sturen.','Tatsächliche OpenAI-Aufrufe, inklusive Wiederholungen. Eine Suche kann mehrere Prompts senden.'],
@@ -39,7 +41,13 @@ const copy={
  matches:['{n} of {total} loaded entries','{n} van {total} geladen vermeldingen','{n} von {total} geladenen Einträgen'],
  previous:['Previous','Vorige','Zurück'],next:['Next','Volgende','Weiter'],page:['Page {page} of {pages}','Pagina {page} van {pages}','Seite {page} von {pages}'],
  day:['Day (UTC)','Dag (UTC)','Tag (UTC)'],time:['Time (UTC)','Tijd (UTC)','Zeit (UTC)'],feature:['Feature','Functie','Funktion'],state:['Result','Resultaat','Ergebnis'],durationColumn:['Server time','Servertijd','Serverzeit'],tokens:['Tokens in / out','Tokens in / uit','Tokens ein / aus'],estimate:['Est. USD','Schatting USD','Schätzung USD'],
- ok:['Successful','Geslaagd','Erfolgreich'],failed:['Failed','Mislukt','Fehler'],unknown:['Unknown','Onbekend','Unbekannt'],
+ budget:['Firebase AI budget, all users today including reservations (Amsterdam)','Firebase AI-budget, alle gebruikers vandaag inclusief reserveringen (Amsterdam)','Firebase-KI-Budget, alle Nutzer heute einschließlich Reservierungen (Amsterdam)'],
+ budgetScope:['Only OpenAI requests through Firebase count. Manual search and source access remain available.','Alleen OpenAI-aanvragen via Firebase tellen mee. Handmatig zoeken en bronnen blijven beschikbaar.','Nur OpenAI-Anfragen über Firebase zählen. Manuelle Suche und Quellenzugriff bleiben verfügbar.'],
+ budgetError:['AI budget unavailable','AI-budget niet beschikbaar','KI-Budget nicht verfügbar'],
+ results:['Search results by source and model','Zoekresultaten per bron en model','Suchergebnisse nach Quelle und Modell'],
+ source:['Source','Bron','Quelle'],model:['Model','Model','Modell'],
+ completeResult:['Complete','Volledig','Vollständig'],partialResult:['Partial','Gedeeltelijk','Teilweise'],unavailableResult:['Unavailable','Niet beschikbaar','Nicht verfügbar'],
+ ok:['HTTP OK','HTTP OK','HTTP OK'],failed:['HTTP error','HTTP-fout','HTTP-Fehler'],unknown:['Unknown','Onbekend','Unbekannt'],
  unpriced:['Calls without a known rate','Oproepen zonder bekend tarief','Aufrufe ohne bekannten Tarif'],missing:['Calls without usage data','Oproepen zonder gebruiksgegevens','Aufrufe ohne Nutzungsdaten'],
  tokenDetail:['Cached input / cache writes / reasoning tokens','Gecachete invoer / cacheschrijfacties / redeneertokens','Gecachte Eingabe / Cache-Schreibvorgänge / Reasoning-Tokens'],
  prices:['Price catalog as of','Prijscatalogus per','Preiskatalog vom'],pricing:['OpenAI pricing','OpenAI-prijzen','OpenAI-Preise'],
@@ -50,27 +58,41 @@ function language(doc){return {nl:1,de:2}[doc.documentElement.lang]||0;}
 function text(doc,key){return copy[key]?.[language(doc)]||copy[key]?.[0]||key;}
 function metric(source={}){return Object.fromEntries(fields.map(key=>[key,num(source[key])]));}
 function sum(rows){return rows.reduce((total,row)=>{for(const key of fields)total[key]+=num(row[key]);return total;},metric());}
-function displayedUser(doc,user){return text(doc,{Admin:'admin',TestUser02:'test','Approved user':'other'}[userLabel(user)]);}
+function displayedUser(doc,user){const label=userLabel(user);return translatedUsers[label]?text(doc,translatedUsers[label]):label;}
 function featureKey(endpoint){
  if(endpoint==='/api/interpret')return 'interpret';
- if(endpoint==='/api/rules/search')return 'rules';
- if(endpoint==='/api/permits/search')return 'permits';
+ if(endpoint==='/api/rules/search'||endpoint==='/api/rules/evidence')return 'rules';
+ if(endpoint==='/api/permits/search'||endpoint==='/api/permits/discover')return 'permits';
  if(endpoint==='/api/permits/point')return 'history';
  if(endpoint==='/api/dso/rules')return 'dso';
  if(endpoint==='/api/rp/plan')return 'rp';
- if(['/api/status','/api/settings','/api/ai/settings','/api/ai/test','/api/routes/status'].includes(endpoint))return 'system';
+ if(['/api/status','/api/settings','/api/ai/settings','/api/ai/model','/api/ai/test','/api/routes/status'].includes(endpoint))return 'system';
  if(endpoint==='/api/routes'||endpoint?.startsWith('/api/routes/'))return 'route';
  return 'data';
 }
 function resultKey(status){return status>=400?'failed':status>=200&&status<400?'ok':'unknown';}
 function iso(value){const date=new Date(value);return Number.isFinite(date.valueOf())?date.toISOString():'';}
 function dayString(value){return /^\d{4}-\d{2}-\d{2}$/.test(tidy(value))?value:'';}
+const outcomes=['complete','partial','unavailable','unknown'];
+const outcomeLabel=key=>outcomes.includes(key)&&key!=='unknown'?key+'Result':'unknown';
+const safeModel=model=>['gpt-6-luna','gpt-6.1-sol','gpt-6.2-sol','multiple','none'].includes(model)?model:'unknown';
+function resultTotals(rows){
+ const groups=new Map();
+ for(const row of rows)for(const item of Array.isArray(row.outcomes)?row.outcomes:[]){
+  if(!['DSO','KOOP','RP','Routing','OpenAI'].includes(item?.source))continue;
+  const model=safeModel(item.model),key=item.source+'/'+model;
+  if(!groups.has(key))groups.set(key,{source:item.source,model,complete:0,partial:0,unavailable:0,unknown:0});
+  const totals=groups.get(key);
+  for(const name of outcomes)totals[name]+=num(item[name]);
+ }
+ return [...groups.values()];
+}
 function normalized(raw){
  if(!raw||!raw.window||!Array.isArray(raw.daily)||!Array.isArray(raw.recent))throw new Error('Invalid monitoring response');
  const from=iso(raw.window.from),to=iso(raw.window.to);if(!from||!to)throw new Error('Invalid monitoring window');
  return {window:{from,to,trackingStartedAt:raw.window.trackingStartedAt?iso(raw.window.trackingStartedAt):null},summary:metric(raw.summary),
-  daily:raw.daily.map(row=>({...metric(row),day:dayString(row.day),user:userLabel(row.user)})).filter(row=>row.day),
-  recent:raw.recent.slice(0,100).map(row=>({...metric(row),startedAt:iso(row.startedAt),user:userLabel(row.user),endpoint:/^\/api\/[a-z/-]{1,80}$/.test(row.endpoint)?row.endpoint:'',status:typeof row.status==='number'?row.status:0})),
+  budget:raw.budget,daily:raw.daily.map(row=>({...metric(row),outcomes:resultTotals([row]),day:dayString(row.day),user:userLabel(row.user)})).filter(row=>row.day),
+  recent:raw.recent.slice(0,100).map(row=>({...metric(row),outcome:outcomes.includes(row.outcome)?row.outcome:'unknown',model:safeModel(row.model),startedAt:iso(row.startedAt),user:userLabel(row.user),endpoint:/^\/api\/[a-z/-]{1,80}$/.test(row.endpoint)?row.endpoint:'',status:typeof row.status==='number'?row.status:0})),
   recentLimit:Math.min(100,num(raw.recentLimit)||100),recentTruncated:raw.recentTruncated===true,
   priceCatalog:{asOf:tidy(raw.priceCatalog?.asOf),source:tidy(raw.priceCatalog?.source)}};
 }
@@ -94,9 +116,9 @@ function selectedRecent(data,filters={},doc){
   const started=Date.parse(row.startedAt);
   if(!Number.isFinite(started)||started<from||started>to||(user!=='all'&&row.user!==user))return false;
   if(feature!=='all'&&(feature==='ai'?!(row.prompts>0):featureKey(row.endpoint)!==feature))return false;
-  if(result!=='all'&&resultKey(row.status)!==result)return false;
+  if(result!=='all'&&(result.endsWith('Result')?outcomeLabel(row.outcome):resultKey(row.status))!==result)return false;
   const key=featureKey(row.endpoint),state=resultKey(row.status);
-  const haystack=[row.user,row.endpoint,row.status,key,state,...(copy[key]||[]),...(copy[state]||[]),...(copy[{Admin:'admin',TestUser02:'test','Approved user':'other'}[userLabel(row.user)]]||[]),doc?displayedUser(doc,row.user):''].join(' ').toLocaleLowerCase();
+  const haystack=[row.user,row.endpoint,row.status,key,state,safeModel(row.model),...(copy[outcomeLabel(row.outcome)]||[]),...(copy[key]||[]),...(copy[state]||[]),...(copy[translatedUsers[userLabel(row.user)]]||[]),doc?displayedUser(doc,row.user):''].join(' ').toLocaleLowerCase();
   return terms.every(term=>haystack.includes(term));
  });
  return selected.sort((a,b)=>sort==='cost'?num(b.estimatedCostUsd)-num(a.estimatedCostUsd)||b.startedAt.localeCompare(a.startedAt):sort==='duration'?num(b.durationMs)-num(a.durationMs)||b.startedAt.localeCompare(a.startedAt):sort==='oldest'?a.startedAt.localeCompare(b.startedAt):b.startedAt.localeCompare(a.startedAt));
@@ -112,19 +134,21 @@ function exportMetadata(data,user,period){
 /** Full rollup export: table-only filters intentionally do not change these totals. */
 export function monitoringCsv(data,filter='all',period='14'){
  const rows=exportMetadata(data,filter,period);
- rows.push(['export_scope','complete rollups for selected user and period; recent log may be truncated'],[],['section','day_utc','started_at_utc','user','endpoint','http_status',...fields]);
+ rows.push(['export_scope','complete rollups for selected user and period; recent log may be truncated'],[],['section','day_utc','started_at_utc','user','endpoint','http_status',...fields,'outcome','model']);
  const totals=selectedTotals(data,filter,period);
- rows.push(['summary','','',filter==='all'?'All users':filter,'','',...fields.map(field=>totals[field])]);
- for(const row of selectedDaily(data,filter,period))rows.push(['daily',row.day,'',row.user,'','',...fields.map(field=>row[field])]);
- for(const row of selectedRecent(data,{user:filter,period}))rows.push(['recent','',row.startedAt,row.user,row.endpoint,row.status,...fields.map(field=>row[field])]);
+ rows.push(['summary','','',filter==='all'?'All users':filter,'','',...fields.map(field=>totals[field]),'','']);
+ for(const row of selectedDaily(data,filter,period))rows.push(['daily',row.day,'',row.user,'','',...fields.map(field=>row[field]),'','']);
+ for(const row of selectedRecent(data,{user:filter,period}))rows.push(['recent','',row.startedAt,row.user,row.endpoint,row.status,...fields.map(field=>row[field]),outcomes.includes(row.outcome)?row.outcome:'unknown',safeModel(row.model)]);
+ const counts=resultTotals(selectedDaily(data,filter,period));
+ if(counts.length)rows.push([],['source','model',...outcomes],...counts.map(group=>[group.source,group.model,...outcomes.map(key=>group[key])]));
  return csvString(rows);
 }
 /** Filtered event export has no falsely complete aggregate totals. Includes all pages. */
 export function monitoringLogCsv(data,filters={}){
  const {user='all',period='14',feature='all',result='all',query='',sort='newest'}=filters;
  const rows=exportMetadata(data,user,period);
- rows.push(['export_scope','filtered recent log only; not complete usage totals'],['feature_filter',feature],['result_filter',result],['query_filter',query],['sort',sort],[],['started_at_utc','user','endpoint','http_status',...fields]);
- for(const row of selectedRecent(data,filters))rows.push([row.startedAt,row.user,row.endpoint,row.status,...fields.map(field=>row[field])]);
+ rows.push(['export_scope','filtered recent log only; not complete usage totals'],['feature_filter',feature],['result_filter',result],['query_filter',query],['sort',sort],[],['started_at_utc','user','endpoint','http_status',...fields,'outcome','model']);
+ for(const row of selectedRecent(data,filters))rows.push([row.startedAt,row.user,row.endpoint,row.status,...fields.map(field=>row[field]),outcomes.includes(row.outcome)?row.outcome:'unknown',safeModel(row.model)]);
  return csvString(rows);
 }
 const styles=[
@@ -210,7 +234,10 @@ export function mountAdminMonitoring({window:win=globalThis.window,document:doc=
   if(row.prompts)summary.append(el('span','',number(row.prompts)+' '+label('prompts').toLocaleLowerCase()));
   detail.append(summary,el('code','',row.endpoint||'—'),el('p','','HTTP '+(row.status||'—')),el('p','',label('prompts')+': '+number(row.prompts)),el('p','',label('tokens')+': '+number(row.inputTokens)+' / '+number(row.outputTokens)),el('p','',label('tokenDetail')+': '+number(row.cachedInputTokens)+' / '+number(row.cacheWriteTokens)+' / '+number(row.reasoningTokens)));
   if(row.unpricedCalls||row.usageMissingCalls)detail.append(el('p','',label('partial')),el('p','',label('unpriced')+': '+number(row.unpricedCalls)+' · '+label('missing')+': '+number(row.usageMissingCalls)));
-  const result=el('span','pv-monitor-result',label(resultKey(row.status)));result.dataset.result=resultKey(row.status);result.title='HTTP '+row.status;
+  const state=row.outcome==='unknown'?resultKey(row.status):outcomeLabel(row.outcome);
+  const result=el('span','pv-monitor-result',label(state));result.title='HTTP '+row.status;
+  result.dataset.result=row.outcome==='unavailable'?'failed':row.outcome==='partial'?'partial':resultKey(row.status);
+  if(row.model!=='none'&&row.model!=='unknown')detail.append(el('p','',label('model')+' · '+row.model));
   const amount=el('span','',cost(row));if(row.unpricedCalls||row.usageMissingCalls)amount.title=label('partial');
   return [time,displayedUser(doc,row.user),detail,result,duration(row.durationMs),amount];
  }
@@ -230,13 +257,17 @@ export function mountAdminMonitoring({window:win=globalThis.window,document:doc=
    const context=el('div','pv-monitor-context'),requestCount=el('p');requestCount.dataset.monitorMetric='requests';requestCount.append(el('strong','',label('requests')+' '+number(totals.requests)));
    const window=selectedWindow(data,filters.period);context.append(requestCount,el('p','',shortDate(window.from)+' – '+shortDate(window.to)+' · '+label('utc')));
    overview.append(kpis,context,el('p','',label('scopeShort')));
+   if(data.budget)overview.append(el('p','',label('budget')+' · '+dollars(data.budget.usedMicros/1e6)+' / '+dollars(data.budget.limitMicros/1e6)),el('p','',label('budgetScope')));
+   else if(data.budget===null)overview.append(el('p','pv-monitor-warning',label('budgetError')));
+   const counts=resultTotals(rows);
+   if(counts.length)overview.append(el('h4','',label('results')),table(['source','model',...outcomes.map(outcomeLabel)].map(label),counts.map(group=>[group.source,group.model==='none'?'—':group.model,...outcomes.map(key=>number(group[key]))]),'pv-monitor-results'));
    if(totals.unpricedCalls||totals.usageMissingCalls)overview.append(el('p','pv-monitor-warning',label('partial')));
    if(!totals.requests)overview.append(el('p','pv-monitor-empty',label('empty')));panel.append(overview);
    const recent=el('section','pv-monitor-recent'),logHeading=el('div','pv-monitor-log-heading');logHeading.append(el('h4','',label('recent')),button('csvLog','csv-log',()=>exportFile(monitoringLogCsv(data,filters),'filtered-log'),loading));recent.append(logHeading,el('p','',label('logLimit').replace('{n}',number(data.recentLimit))));
    if(data.recentTruncated)recent.append(el('p','',label('truncated')));
    const tableTools=el('div','pv-monitor-filters'),queryWrap=el('label','',label('search')),query=el('input');query.type='search';query.value=filters.query;query.maxLength=200;query.placeholder=label('searchPlaceholder');query.dataset.monitorControl='query';query.setAttribute('aria-label',label('search'));
    query.addEventListener('input',()=>{filters.query=query.value.slice(0,200);page=0;draw();});queryWrap.append(query);
-   tableTools.append(queryWrap,selectControl('feature','feature',[['all',label('allFeatures')],['ai',label('ai')],...['interpret','rules','permits','history','dso','rp','route','system','data'].map(key=>[key,label(key)])]),selectControl('state','result',[['all',label('allResults')],...['ok','failed','unknown'].map(key=>[key,label(key)])]),selectControl('sort','sort',['newest','oldest','cost','duration'].map(key=>[key,label(key==='cost'?'costSort':key==='duration'?'durationSort':key)])));
+   tableTools.append(queryWrap,selectControl('feature','feature',[['all',label('allFeatures')],['ai',label('ai')],...['interpret','rules','permits','history','dso','rp','route','system','data'].map(key=>[key,label(key)])]),selectControl('state','result',[['all',label('allResults')],...['ok','failed','completeResult','partialResult','unavailableResult','unknown'].map(key=>[key,label(key)])]),selectControl('sort','sort',['newest','oldest','cost','duration'].map(key=>[key,label(key==='cost'?'costSort':key==='duration'?'durationSort':key)])));
    recent.append(tableTools);
    const entries=selectedRecent(data,filters,doc),pages=Math.max(1,Math.ceil(entries.length/10));page=Math.min(page,pages-1);
    const count=el('p','',label('matches').replace('{n}',number(entries.length)).replace('{total}',number(data.recent.length)));count.setAttribute('role','status');count.setAttribute('aria-live','polite');recent.append(count);

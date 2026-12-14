@@ -1,11 +1,12 @@
 // Firebase-only Settings extension. Mount only after /api/status confirms the owner.
-import {mountAdminSearchFeedback} from './admin-search-feedback.mjs';
+import {TEST_ACCOUNTS} from '../functions/login-policy.mjs';
+import {mountAdminSearchFeedback,testerFilter} from './admin-search-feedback.mjs';
 const categories=['uncategorized','interface','search','rules','permits','map','idea','other'];
 const copy={
  tab:['Test-user feedback','Feedback testgebruiker','Testnutzer-Feedback'],
  sections:['Feedback type','Soort feedback','Feedback-Art'],notes:['General notes','Algemene opmerkingen','Allgemeine Hinweise'],ratings:['Search ratings','Zoekbeoordelingen','Suchbewertungen'],
- title:['Feedback from TestUser02','Feedback van TestUser02','Feedback von TestUser02'],
- intro:['Notes and ideas saved by your tester. Open this tab or refresh to load them.','Opmerkingen en ideeën van je tester. Open dit tabblad of vernieuw om ze te laden.','Gespeicherte Hinweise und Ideen deines Testnutzers. Zum Laden diesen Reiter öffnen oder aktualisieren.'],
+ title:['Tester feedback','Feedback van testers','Feedback der Testnutzer'],
+ intro:['Notes and ideas submitted by testers.','Opmerkingen en ideeën van testers.','Hinweise und Ideen der Testnutzer.'],
  refresh:['Refresh','Vernieuwen','Aktualisieren'],more:['Load more','Meer laden','Mehr laden'],
  filter:['Category filter','Categoriefilter','Kategoriefilter'],all:['All categories','Alle categorieën','Alle Kategorien'],
  scope:['The filter applies to the entries loaded below. Load more to include older feedback.','Het filter geldt voor de hieronder geladen berichten. Laad meer voor oudere feedback.','Der Filter gilt für die unten geladenen Einträge. „Mehr laden“ zeigt auch älteres Feedback.'],
@@ -15,8 +16,8 @@ const copy={
  stale:['Loading failed. The previously loaded feedback remains below. Please try again.','Laden mislukt. De eerder geladen feedback blijft hieronder staan. Probeer het opnieuw.','Laden fehlgeschlagen. Das zuvor geladene Feedback bleibt unten sichtbar. Bitte erneut versuchen.'],
  forbidden:['Feedback is available only to the administrator.','Feedback is alleen beschikbaar voor de beheerder.','Feedback ist nur für den Administrator verfügbar.'],
  retry:['Try again','Opnieuw proberen','Erneut versuchen'],
- empty:['No feedback yet. Saved notes from TestUser02 will appear here.','Nog geen feedback. Opgeslagen opmerkingen van TestUser02 verschijnen hier.','Noch kein Feedback. Gespeicherte Hinweise von TestUser02 erscheinen hier.'],
- noMatch:['No entries in this category among the feedback loaded so far.','Geen berichten in deze categorie binnen de tot nu toe geladen feedback.','Keine Einträge in dieser Kategorie unter dem bisher geladenen Feedback.'],
+ empty:['No feedback yet.','Nog geen feedback.','Noch kein Feedback.'],
+ noMatch:['No loaded entries match the selected filters.','Geen geladen berichten voor de geselecteerde filters.','Keine geladenen Einträge für die gewählten Filter.'],
  category:['Category','Categorie','Kategorie'],save:['Save category','Categorie opslaan','Kategorie speichern'],saving:['Saving…','Opslaan…','Wird gespeichert…'],
  saved:['Category saved.','Categorie opgeslagen.','Kategorie gespeichert.'],
  saveError:['Category could not be saved. Your selection is kept; please try again.','Categorie kon niet worden opgeslagen. Je keuze blijft staan; probeer het opnieuw.','Kategorie konnte nicht gespeichert werden. Deine Auswahl bleibt erhalten; bitte erneut versuchen.'],
@@ -28,8 +29,8 @@ const lang=doc=>({nl:1,de:2}[doc.documentElement.lang]||0);
 const label=(doc,key)=>copy[key]?.[lang(doc)]||copy[key]?.[0]||key;
 function normalizedItem(item){
  const match=typeof item?.id==='string'&&/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)_([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/i.exec(item.id);
- if(!match||!Number.isFinite(Date.parse(match[1]))||new Date(match[1]).toISOString()!==match[1]||item.createdAt!==match[1]||typeof item.text!=='string'||item.text.length>3000||!item.text.trim()||!categories.includes(item.category)||item.user!=='TestUser02')throw new Error('Invalid feedback response');
- return {id:match[1]+'_'+match[2].toLowerCase(),text:item.text,category:item.category,createdAt:match[1],user:'TestUser02'};
+ if(!match||!Number.isFinite(Date.parse(match[1]))||new Date(match[1]).toISOString()!==match[1]||item.createdAt!==match[1]||typeof item.text!=='string'||item.text.length>3000||!item.text.trim()||!categories.includes(item.category)||!TEST_ACCOUNTS.some(account=>account.name===item.user))throw new Error('Invalid feedback response');
+ return {id:match[1]+'_'+match[2].toLowerCase(),text:item.text,category:item.category,createdAt:match[1],user:item.user};
 }
 function normalizedPage(raw){
  if(!raw||!Array.isArray(raw.items)||raw.items.length>50||(raw.nextCursor!==null&&(typeof raw.nextCursor!=='string'||!raw.nextCursor||raw.nextCursor.length>1000)))throw new Error('Invalid feedback response');
@@ -73,7 +74,7 @@ export function mountAdminFeedback({window:win=globalThis.window,document:doc=gl
  const panel=el('section','pv-admin-feedback'),notesPanel=el('section','pv-feedback-notes'),sections=el('div','pv-feedback-sections'),notesButton=el('button'),ratingsButton=el('button'),drafts=new Map(),saving=new Set(),messages=new Map();
  const ratings=mountAdminSearchFeedback({window:win,document:doc});
  let section='notes';
- let entry=null,items=[],nextCursor=null,loaded=false,loading=false,failed=false,forbidden=false,filter='all',retryCursor=null;
+ let entry=null,items=[],nextCursor=null,loaded=false,loading=false,failed=false,forbidden=false,filter='all',author='all',retryCursor=null;
  const text=key=>label(doc,key);
  const dateTime=value=>new Intl.DateTimeFormat(doc.documentElement.lang||'en',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
  notesPanel.id='pv-admin-general-feedback';sections.setAttribute('role','group');
@@ -99,15 +100,15 @@ export function mountAdminFeedback({window:win=globalThis.window,document:doc=gl
   const heading=el('div');heading.append(el('h3','',text('title')),el('p','',text('intro')));notesPanel.append(heading);
   const tools=el('div','pv-feedback-tools'),filterLabel=el('label','',text('filter')),select=categorySelect(filter,'filter'),all=el('option','',text('all'));all.value='all';select.replaceChildren(all,...select.children);select.value=filter;select.setAttribute('aria-label',text('filter'));
   select.addEventListener('change',()=>{filter=select.value;draw();});filterLabel.append(select);
-  const refresh=el('button','',text('refresh'));refresh.type='button';refresh.dataset.feedbackControl='refresh';refresh.disabled=loading||saving.size>0;refresh.addEventListener('click',()=>load(null));tools.append(filterLabel,refresh);notesPanel.append(tools);
+  const refresh=el('button','',text('refresh'));refresh.type='button';refresh.dataset.feedbackControl='refresh';refresh.disabled=loading||saving.size>0;refresh.addEventListener('click',()=>load(null));tools.append(testerFilter(el,doc,'feedbackControl',author,value=>{author=value;draw();}),filterLabel,refresh);notesPanel.append(tools);
   const status=el('p','pv-feedback-status',text(loading?'loading':forbidden?'forbidden':failed?loaded?'stale':'error':loaded?'ready':'loading'));status.setAttribute('role','status');status.setAttribute('aria-live','polite');notesPanel.append(status);
   if(failed&&!forbidden){const retry=el('button','',text('retry'));retry.type='button';retry.dataset.feedbackControl='retry';retry.disabled=loading;retry.addEventListener('click',()=>load(retryCursor));notesPanel.append(retry);}
   if(loaded){
    notesPanel.append(el('p','',text('scope')),el('p','',text('time')));
-   const list=el('div','pv-feedback-list'),shown=items.filter(item=>filter==='all'||item.category===filter);
+   const list=el('div','pv-feedback-list'),shown=items.filter(item=>(author==='all'||item.user===author)&&(filter==='all'||item.category===filter));
    for(const item of shown){
     const card=el('article','pv-feedback-card');card.dataset.feedbackId=item.id;
-    const meta=el('div','pv-feedback-meta'),time=el('time','',dateTime(item.createdAt));time.setAttribute('datetime',item.createdAt);meta.append(el('strong','','TestUser02'),time);
+    const meta=el('div','pv-feedback-meta'),time=el('time','',dateTime(item.createdAt));time.setAttribute('datetime',item.createdAt);meta.append(el('strong','',item.user),time);
     // Tester text is deliberately rendered as text. HTML and Markdown are never executed.
     const body=el('p','pv-feedback-text',item.text),controls=el('div','pv-feedback-category'),categoryLabel=el('label','',text('category')),category=categorySelect(drafts.get(item.id)??item.category,`category-${item.id}`),busy=saving.has(item.id);
     category.setAttribute('aria-label',`${text('category')} · ${dateTime(item.createdAt)}`);category.disabled=busy;category.addEventListener('change',()=>{drafts.set(item.id,category.value);messages.delete(item.id);draw();});categoryLabel.append(category);
@@ -141,7 +142,7 @@ export function mountAdminFeedback({window:win=globalThis.window,document:doc=gl
    if(!response.ok){messages.set(id,response.status===404?'missing':'saveError');throw new Error('Category unavailable');}
    const result=await response.json();if(result?.ok!==true)throw new Error('Invalid category response');
    const updated=result.item?normalizedItem(result.item):{...item,category};
-   if(updated.id!==id||updated.category!==category)throw new Error('Invalid category response');
+   if(updated.id!==id||updated.category!==category||updated.user!==item.user)throw new Error('Invalid category response');
    items=items.map(row=>row.id===id?updated:row);drafts.delete(id);messages.set(id,'saved');
   }catch{if(!messages.has(id))messages.set(id,'saveError');}finally{saving.delete(id);draw();}
  }

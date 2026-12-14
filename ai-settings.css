@@ -3,6 +3,30 @@
 .pv-ai-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.pv-ai-heading h3{margin:0;font-size:17px}.pv-ai-heading p{margin:5px 0 0;color:var(--muted);font-size:12px}.pv-ai-heading>span{font-size:11px;color:var(--muted);padding:5px 8px;border:1px solid var(--line);border-radius:6px}.pv-ai-heading>span[data-ready=true]{color:var(--mint);background:var(--mint-soft)}
 .pv-ai-settings>label{font-size:13px;font-weight:700}.pv-ai-settings>input{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:16px;min-height:46px;padding:10px 12px}.pv-ai-settings>input:focus{outline:2px solid var(--mint);outline-offset:2px}
 #ai-key-help,#ai-key-message{font-size:12px;line-height:1.6;color:var(--muted);margin:0}#ai-key-message{color:var(--mint);overflow-wrap:anywhere}#ai-key-message:empty{display:none}#ai-key-message[data-error=true]{color:var(--text)}.pv-ai-settings .services-actions{gap:8px}.pv-ai-settings .services-actions button{margin:0;min-height:44px;font-size:12px}.pv-ai-settings button:disabled{opacity:.5;cursor:default}
+.pv-ai-model-settings{min-width:0;margin:0;padding:14px;border:1px solid var(--line);border-radius:8px;display:grid;gap:12px}.pv-ai-model-settings[hidden]{display:none}.pv-ai-model-settings legend{padding:0 6px;font-size:13px;font-weight:700}.pv-ai-model-settings p{margin:0;font-size:12px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}.pv-ai-model-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pv-ai-model-fields>div{display:grid;min-width:0;gap:6px}.pv-ai-model-fields label{font-size:13px;font-weight:700}.pv-ai-model-fields select{box-sizing:border-box;width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:16px}.pv-ai-model-fields select:focus-visible{outline:2px solid var(--mint);outline-offset:2px}.pv-ai-model-settings #ai-model-draft,.pv-ai-model-settings #ai-model-message{color:var(--mint)}.pv-ai-model-settings #ai-model-message[data-error=true]{color:var(--text)}#ai-model-draft:empty,#ai-model-message:empty{display:none}
 @media(max-width:500px){.pv-ai-settings{padding:14px}.pv-ai-heading{flex-wrap:wrap}.pv-ai-settings .services-actions{display:grid;grid-template-columns:1fr 1fr}.pv-ai-settings .services-save{grid-column:1/-1;width:100%}}
+@media(max-width:500px){.pv-ai-model-settings{padding:12px}.pv-ai-model-fields{grid-template-columns:1fr}}
 
-@media(max-width:900px){.pv-routing-settings{display:none!important}}
+/* Optional routing uses the same server permissions as the other connections. */
+@media (max-width:900px) {
+  #services-form .pv-ai-settings {
+    min-width:0; grid-template-columns:minmax(0,1fr); gap:14px;
+    padding:clamp(12px,4vw,20px); border:1px solid var(--line); border-radius:16px;
+  }
+  #services-form .pv-ai-heading { flex-wrap:wrap; align-items:center; gap:8px; }
+  #services-form .pv-ai-heading h3 { font-size:19px; line-height:1.25; letter-spacing:-.02em; }
+  #services-form .pv-ai-heading > span { border-radius:9px; }
+  #services-form .pv-ai-model-settings {
+    grid-template-columns:minmax(0,1fr); padding:0; border:0;
+  }
+  #services-form .pv-ai-model-settings legend { padding:0 0 6px; font-size:16px; }
+  #services-form .pv-ai-model-fields { grid-template-columns:repeat(auto-fit,minmax(min(184px,100%),1fr)); }
+  #services-form .pv-ai-settings label { font-size:14px; }
+  #services-form .pv-ai-settings .services-actions { display:flex; flex-wrap:wrap; gap:8px; }
+  #services-form #routing-advanced summary { color:var(--mint); font-weight:650; }
+  #services-form #routing-api-key {
+    margin-top:8px; padding:10px 12px; border:1px solid var(--line2);
+    color:var(--text); background:var(--surface);
+  }
+  #services-form .pv-routing-settings a { display:inline-grid; min-height:44px; align-items:center; font-size:14px; }
+}

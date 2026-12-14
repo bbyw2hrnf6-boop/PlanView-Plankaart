@@ -5,7 +5,7 @@ const plain=value=>JSON.parse(JSON.stringify(value));
 function harness(){
  const fields=new Map(),element=id=>{if(!fields.has(id))fields.set(id,{value:'',innerHTML:'',textContent:'',querySelector:()=>null,querySelectorAll:()=>[],scrollIntoView:()=>{},prepend:()=>{},focus:()=>{}});return fields.get(id);};
  const context=vm.createContext({document:{getElementById:element,querySelectorAll:()=>[],documentElement:{lang:'en'},createElement:()=>({})},window:{addEventListener:()=>{},dispatchEvent:()=>{},matchMedia:()=>({matches:false}),PlanViewSearchCore:core},L:{latLngBounds:()=>({pad:()=>({})})},state:{map:{fitBounds:()=>{}}},console,Map,Set,URLSearchParams,AbortController,DOMException,CustomEvent:class{constructor(name,details){this.type=name;this.detail=details?.detail;}},esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),PLAN_WMS:'plans',CAD_WMS:'cadaster',municipalityAt:()=>({name:'Test Municipality'}),fetchFeatures:async()=>[],choosePrimary:features=>features[0]});
- vm.runInContext(source.replace(/\}\)\(\);\s*$/, `globalThis.search={parcelEnvelopes,parcelEvidenceText,parcelSourceLinks,siteNeeds,normalize,completeInterpretation,advanced,runSearch,
+ vm.runInContext(source.replace(/\}\)\(\);\s*$/, `globalThis.search={parcelEnvelopes,parcelEvidenceText,parcelSourceLinks,resultCard,siteNeeds,normalize,completeInterpretation,advanced,runSearch,
  setupRun(candidates){
  selectedScope=()=>({name:'Test scope',bounds:{toBBoxString:()=> '5,52,6,53'}});
  previewMap=async()=>[];loadContext=async()=>({camping:[],towns:[],industry:[],roads:[],features:{}});candidatePoints=()=>candidates;
@@ -61,4 +61,40 @@ test('source links show available official endpoints without inventing missing e
  const {search}=harness();const markup=search.parcelSourceLinks({parcelEvidence:{parcel:{source:{url:parcelScreen.endpoints.parcel+'/items?bbox=5,52,6,53'}},buildings:{state:'unknown'},natura2000:{source:{url:'javascript:alert(1)'}}}});
  assert.match(markup,/BRK/);assert.doesNotMatch(markup,/BAG|javascript:|Natura 2000/);
  const evidence=search.parcelEvidenceText({parcelEvidence:{parcel:{state:'unknown'},natura2000:{state:'unknown'}}});assert.match(evidence,/checks open/);assert.doesNotMatch(evidence,/0%|≥ 0/);
+});
+
+
+test('mobile proximity cards cite both objects and BRK outside the button, explain overlap and keep mapped upper bounds',()=>{
+ const {context,search}=harness();
+ context.document.documentElement.lang='de';
+ const spec={groups:[],excludeGroups:[],statuses:[],excludeStatuses:[],nearFeatures:['industry','surface_water'],
+  distanceRules:{industry:{maxKm:.5},surface_water:{maxKm:.5}}};
+ const base='https://api.pdok.nl/';
+ const result={municipality:'Maastricht',name:'',parcelEvidence:{parcel:{label:'MTT00 I 3934',areaM2:5300,source:{featureUrl:base+'brk/items/parcel'}}},distances:{
+  industry:{status:'pass',distanceM:0,accuracy:'parcel-edge',coverageComplete:true,item:{name:'Beatrixhaven',url:base+'brt/items/area'}},
+  surface_water:{status:'pass',distanceM:60.54,accuracy:'upper-bound',coverageComplete:false,item:{type:'meer, plas',url:base+'brt/items/water'}}
+ }};
+ const out=search.resultCard(result,0,spec),[button,links]=out.split('</button>');
+ for(const content of ['Flurstück MTT00 I 3934','2 von 2 Abstandsvorgaben erfüllt','0 m','Flächen berühren oder überschneiden sich','höchstens 61 m','meer, plas','Kartendaten nur teilweise geprüft','Vorgabe ≤ 500 m','Beatrixhaven'])assert.ok(button.includes(content),content);
+ assert.doesNotMatch(button,/<a\b|DSO|Baurecht|Rechtsprüfung|advanced-imro|surface_water|PDOK · </);
+ for(const url of ['brk/items/parcel','brt/items/area','brt/items/water'])assert.ok(links.includes('href="'+base+url+'"'));
+ assert.equal((links.match(/<a\b/g)||[]).length,3);
+ result.distances.surface_water.status='unknown';result.distances.surface_water.distanceM=.4;result.distances.surface_water.accuracy='parcel-edge';
+ result.distances.surface_water.item={name:'<em>Test</em>',url:'javascript:alert(1)'};
+ const uncertain=search.resultCard(result,0,spec);
+ assert.match(uncertain,/1 von 2/);assert.match(uncertain,/Kriterium offen/);assert.match(uncertain,/&lt; 1 m/);assert.doesNotMatch(uncertain,/javascript:|<em>Test/);
+ for(const [lang,overlap] of [['nl','raken of overlappen'],['en','touch or overlap']]){
+   context.document.documentElement.lang=lang;
+   assert.ok(search.resultCard(result,0,spec).includes(overlap));
+ }
+ for(const collection of ['functioneel_gebied_vlak','functioneel_gebied_multivlak']){
+   const url=base+'kadaster/brt-top10nl/ogc/v1/collections/'+collection+'/items/test-feature?f=html';
+   result.distances.industry.item.url=url;
+   const [card,anchors]=search.resultCard(result,0,spec).split('</button>');
+   assert.ok(anchors.includes('href="'+url+'"'),collection);
+   assert.ok(!card.includes(url),collection);
+ }
+ const withPlanning={...spec,groups:['wonen']};
+ const mixed=search.resultCard(result,0,withPlanning);
+ assert.match(mixed,/DSO/);assert.doesNotMatch(mixed,/advanced-imro/);
 });

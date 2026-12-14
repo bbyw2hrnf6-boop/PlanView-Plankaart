@@ -11,7 +11,7 @@ function harness(language){
     esc:value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),URL
   });
   const source=fs.readFileSync(require.resolve('../comparison-ui.js'),'utf8');
-  vm.runInContext(source.replace('window.PlanViewComparison={','globalThis.fixture={climateDisplay,label,sourceHtml};window.PlanViewComparison={'),context);
+  vm.runInContext(source.replace('window.PlanViewComparison={','globalThis.fixture={climateDisplay,label,sourceHtml,comparisonValue};window.PlanViewComparison={'),context);
   return context.fixture;
 }
 const pixel=value=>({type:'FeatureCollection',features:[{properties:{GRAY_INDEX:value}}]});
@@ -55,4 +55,12 @@ test('German descriptions and unknown future source wording are retained',()=>{
  const future={...original,scenario:'Different verified scenario',source:{...original.source,dataPeriod:'Future source edition',method:'Different source method'}};
  const shown=harness('en').climateDisplay(future,'flood');
  assert.equal(shown.scenario,future.scenario);assert.equal(shown.source.dataPeriod,future.source.dataPeriod);assert.equal(shown.source.method,future.source.method);
+});
+
+test('parcel comparisons use metres and round an observed upper bound outwards',()=>{
+ const row={key:'surface_water',scope:'parcel',unit:'km'},ui=harness('de');
+ assert.equal(ui.comparisonValue({actual:.06054,distanceM:60.54,upperBound:true},row),'≤ 61 m');
+ assert.equal(ui.comparisonValue({actual:0,distanceM:0},row),'0 m');
+ assert.equal(ui.comparisonValue({actual:null,distanceM:null,status:'fail',coverageComplete:true},row),'Kein Objekt im geprüften Radius');
+ assert.equal(ui.comparisonValue({actual:null,distanceM:null,status:'unknown'},row),'—');
 });

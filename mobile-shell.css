@@ -1,0 +1,350 @@
+/* One shell, four themes. Layout-specific desktop controls park inside Tools on phones. */
+#phone-apply-layers,#phone-logo,#phone-map-action,#phone-result-card,#phone-browse-results {display:none}
+.pv-group-picker {
+  width:min(360px,calc(100vw - 32px));max-height:70dvh;overflow:auto;overscroll-behavior:contain;
+  margin:auto;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--text)
+}
+.pv-group-picker::backdrop {background:#071a2c65}
+.pv-group-picker h2 {font-size:18px;margin:0 0 12px}
+.pv-group-picker button {
+  display:block;width:100%;margin-top:6px;padding:10px 12px;min-height:44px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface2);color:var(--text);
+  text-align:left;font:inherit;overflow-wrap:anywhere;cursor:pointer
+}
+.pv-group-picker button:last-child {color:var(--mint);text-align:center}
+.pv-group-picker button:focus-visible,#phone-result-card button:focus-visible {outline:3px solid var(--mint);outline-offset:1px}
+#map.drawing-area .leaflet-pane,#map.drawing-area .leaflet-pane *,
+body.pv-measuring #map .leaflet-pane,body.pv-measuring #map .leaflet-pane * {pointer-events:none!important}
+@media screen and (max-width:900px) {
+  body {
+    --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+    --phone-l:max(12px,env(safe-area-inset-left,0px));--phone-r:max(12px,env(safe-area-inset-right,0px));
+    --pv-phone-top:calc(68px + var(--safe-t));--pv-phone-nav:calc(70px + var(--safe-b));
+    --mobile-nav-height:var(--pv-phone-nav);--tools-height:0px;--phone-card:0px;
+    --phone-shadow:0 2px 6px #102e3821,0 6px 20px #102e3819;
+    --phone-edge:1px solid color-mix(in srgb,var(--text) 13%,transparent);
+    -webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+  }
+  body[data-keyboard=open] {--pv-phone-nav:0px}
+  body[data-inspector=open] {--phone-card:96px}
+  body[data-map-layout=team] #pv-criteria-picker,
+  body[data-map-layout=team] .workspace :is(#pv-mobile-nav,#pv-toolbar,#phone-map-action,#phone-result-card) {
+    --surface:var(--dc-sheet);--surface2:var(--dc-stock);--text:var(--dc-ink);--muted:var(--dc-soft);--mint:var(--dc-wine);
+    --mint-soft:color-mix(in srgb,var(--mint) 12%,var(--surface));--line:var(--dc-rule);--on-accent:var(--dc-sheet)
+  }
+  body[data-map-layout=studio] #pv-criteria-picker,
+  body[data-map-layout=studio] .workspace :is(#pv-mobile-nav,#pv-toolbar,#phone-map-action,#phone-result-card) {
+    --surface:var(--dc-coal);--surface2:var(--dc-deep);--line:var(--dc-grid);--text:#f4faf8;
+    --mint:var(--dc-cyan);--mint-soft:#304840;--muted:#c4d4d1;--on-accent:#102521
+  }
+  body .app-shell {position:relative;padding:0;display:block;height:var(--app-height,100dvh);width:100%;overflow:hidden}
+  body .app-shell .workspace {position:absolute;inset:0;display:block;width:auto;height:auto;margin:0;border:0}
+  body[data-map-layout] .app-shell .workspace .map-stage {position:absolute;inset:0 0 var(--pv-phone-nav)!important;height:auto;width:auto}
+  body .app-shell .workspace :is(#pv-welcome,#focus-lens,#focus-expand,#focus-tools-toggle,#atlas-tools,#gh-resume-detail,#dc-console-status) {display:none!important}
+  /* These bars float over the actual map. Their empty areas never consume taps. */
+  body[data-map-layout] .app-shell .topbar {
+    display:flex;align-items:center;position:absolute;inset:calc(var(--safe-t) + 10px) var(--phone-r) auto var(--phone-l);
+    border:0;background:transparent!important;height:50px;min-height:0;gap:8px;margin:0;padding:0;box-shadow:none;
+    overflow:visible;z-index:1210;pointer-events:none
+  }
+  body .app-shell .topbar :is(.brand,#journey-nav,#pv-nav,.language-picker,.search-icon,kbd) {display:none!important}
+  body[data-map-layout] .app-shell .topbar .search-wrap {
+    display:flex;align-items:center;position:static;flex:1;gap:9px;min-width:0;width:auto;max-width:none;height:50px;
+    background:var(--surface);color:var(--text);border:var(--phone-edge);border-radius:18px;box-shadow:var(--phone-shadow);
+    margin:0;padding:0 10px;pointer-events:auto;
+  }
+  body .topbar .search-wrap #search:focus-visible {outline:none}
+  body .topbar .search-wrap:focus-within {outline:2px solid var(--mint);outline-offset:1px}
+  body .topbar .search-wrap #search {width:0;min-width:0;flex:1;padding:0 3px 0 0;height:46px;color:var(--text);font:500 16px/1.35 system-ui,sans-serif;letter-spacing:-.25px}
+  body .topbar #search::placeholder {color:var(--muted);opacity:1}
+  #phone-logo {flex:none;display:grid;place-items:center;background:var(--mint);color:var(--on-accent);border-radius:10px;width:32px;height:32px}
+  #phone-logo svg {width:27px;height:27px;stroke:none}
+  #phone-logo svg path+path {stroke:var(--mint)}
+  body[data-map-layout] .app-shell .topbar :is(.header-actions,.pv-account-native-actions,#pv-firebase-user-tools) {
+    position:static;display:flex;align-items:center;gap:6px;min-width:0;margin:0;padding:0;pointer-events:auto
+  }
+  body[data-map-layout] .topbar :is(#services-settings,#pv-firebase-account) {
+    display:grid;place-items:center;flex:none;width:48px;min-width:48px;min-height:48px;height:48px;
+    padding:0;border:var(--phone-edge);border-radius:17px;color:var(--text);background:var(--surface);box-shadow:var(--phone-shadow)
+  }
+  body[data-map-layout] .app-shell .topbar #services-settings {color:var(--text);background:var(--surface)}
+  body .topbar #services-settings svg {height:28px;width:28px;stroke-width:1.75}
+  body .topbar #pv-firebase-account-menu {width:min(310px,calc(100vw - var(--phone-l) - var(--phone-r)));max-height:calc(var(--app-height,100dvh) - var(--pv-phone-top) - 16px);overflow-y:auto}
+  #pv-firebase-account-menu [role=menuitem] {min-height:48px}
+  body .topbar #search-results {
+    position:absolute;inset:calc(100% + 8px) 0 auto;z-index:3;max-height:calc(var(--app-height,100dvh) - var(--pv-phone-top) - var(--pv-phone-nav) - 8px);
+    background:var(--surface);box-shadow:var(--phone-shadow);border-radius:18px;border:var(--phone-edge);overscroll-behavior:contain
+  }
+  #search-results .search-result {padding:13px 15px;min-height:64px;white-space:normal;overflow-wrap:anywhere}
+  #search-results .search-result small {font-size:13px;line-height:1.4}
+  #search-results .search-result strong {line-height:1.4}
+  body .app-shell:has(#search-results:not([hidden])) :is(#pv-toolbar,.map-top),
+  body.pv-phone-sheet .app-shell .topbar,body.pv-phone-sheet .app-shell .workspace #pv-toolbar,
+  body.phone-tool-active .app-shell :is(.topbar,#pv-toolbar,.map-top) {visibility:hidden;pointer-events:none}
+  body[data-map-layout] .app-shell .workspace #pv-toolbar {
+    display:flex;position:absolute;inset:var(--pv-phone-top) auto auto var(--phone-l);margin:0;padding:0;gap:8px;
+    min-height:0;height:46px;width:max-content;max-width:none;transform:none;backdrop-filter:none;
+    border:0;border-radius:0;box-shadow:none;background:transparent;z-index:910
+  }
+  body .workspace #pv-toolbar #mobile-map-options {position:static;margin:0;order:-1}
+  body .workspace #pv-toolbar :is(#mobile-perspective,#mobile-map-options>summary),body .workspace .map-top #fit-city {
+    display:flex;align-items:center;justify-content:center;min-height:46px;height:46px;min-width:46px;padding:0 14px;
+    border-radius:16px;border:var(--phone-edge);box-shadow:var(--phone-shadow);color:var(--text);background:var(--surface);
+    font:650 14px/1.2 system-ui,sans-serif;gap:7px
+  }
+  body .workspace #pv-toolbar :is(#mobile-perspective[aria-pressed=true],#mobile-map-options[open]>summary) {background:var(--mint);color:var(--on-accent)}
+  body .workspace #pv-toolbar #mobile-perspective {padding:0 12px}
+  body .workspace #pv-toolbar :is(#mobile-perspective,#mobile-map-options>summary) svg {width:20px;height:20px}
+  body[data-map-layout] .app-shell .workspace .map-top {display:flex;inset:var(--pv-phone-top) var(--phone-r) auto auto;gap:0;z-index:810}
+  body .workspace .map-top #fit-city {padding:0;width:46px}
+  #fit-city>span:not([data-icon]),body .map-top .view-chip {display:none}
+  #fit-city svg {width:21px;height:21px}
+  .workspace .leaflet-bottom,.workspace .maplibregl-ctrl-bottom-right,.workspace .maplibregl-ctrl-bottom-left {bottom:var(--phone-card)}
+  body .map-stage .leaflet-control-zoom {display:block;border:var(--phone-edge);border-radius:16px!important;box-shadow:var(--phone-shadow);margin:0 var(--phone-r) 14px 0}
+  body .map-stage .leaflet-control-zoom a {width:46px!important;height:46px!important;line-height:46px!important;background:var(--surface);color:var(--text)}
+  .workspace .leaflet-control-attribution {font-size:9px!important;max-width:calc(100vw - var(--phone-l));line-height:1.3;background:#ffffffe3;color:#193537;white-space:normal}
+  .workspace .maplibregl-ctrl-bottom-right {bottom:calc(35px + var(--phone-card));right:var(--phone-r)}
+  .workspace #city3d-credit {bottom:calc(16px + var(--phone-card));pointer-events:auto}
+  .workspace .toast {bottom:calc(38px + var(--phone-card));left:var(--phone-l);right:var(--phone-r);width:fit-content;margin-inline:auto;pointer-events:none}
+  body .app-shell .workspace #phone-map-action:not([hidden]) {
+    position:absolute;inset:calc(var(--safe-t) + 10px) var(--phone-r) auto var(--phone-l);margin:auto;
+    max-width:540px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 16px;
+    font:600 15px/1.35 system-ui,sans-serif;z-index:1020;box-shadow:var(--phone-shadow);border-radius:18px;background:var(--surface);color:var(--text)
+  }
+  #phone-tool-exit {border:0;border-radius:13px;min-height:46px;padding:8px 14px;font-weight:650;color:var(--mint);background:var(--mint-soft)}
+  #phone-result-card:not([hidden]) {
+    display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;position:absolute;z-index:900;
+    inset:auto var(--phone-r) calc(var(--pv-phone-nav) + 8px) var(--phone-l);margin:auto;
+    max-width:480px;padding:10px;border:var(--phone-edge);border-radius:18px;
+    box-shadow:var(--phone-shadow);background:var(--surface);color:var(--text);
+    font:500 13px/1.35 system-ui,sans-serif
+  }
+  #phone-result-info {
+    touch-action:pan-y pinch-zoom;user-select:none;overflow-y:auto;overscroll-behavior:contain;
+    overflow-wrap:anywhere;padding:0 3px;max-height:min(136px,20dvh)
+  }
+  #phone-result-info>*:not([hidden]) {display:block}
+  #phone-result-info strong {font-size:15px;margin-bottom:3px}
+  #phone-result-info small {color:var(--muted);font-size:12px;margin-top:3px}
+  #phone-result-actions {display:grid;grid-column:1/-1;grid-template-columns:46px 1fr 1fr 46px;gap:6px}
+  #phone-result-card button,#advanced-panel #phone-browse-results:not([hidden]) {
+    min-height:44px;min-width:0;border:0;border-radius:12px;background:var(--mint-soft);color:var(--mint);
+    padding:6px;align-self:start;font:650 15px/1.25 system-ui,sans-serif;cursor:pointer
+  }
+  #phone-result-card button:disabled {opacity:.4;cursor:default}
+  #phone-result-card :is(#phone-result-previous,#phone-result-next,#phone-result-close) {font-size:22px}
+  #phone-result-card #phone-result-close {background:var(--surface2);color:var(--text)}
+  #phone-result-card #phone-result-details,#advanced-panel #phone-browse-results:not([hidden]) {background:var(--mint);color:var(--on-accent)}
+  #advanced-panel #phone-browse-results:not([hidden]) {display:block;width:100%;margin-bottom:10px}
+  @media(max-height:520px) {
+    #phone-result-card:not([hidden]) {padding:6px;gap:4px}
+    #phone-result-info {max-height:clamp(44px,calc(100dvh - 322px),85px)}
+    body:has(#phone-result-card:not([hidden])) .map-stage .leaflet-control-zoom {display:none}
+    @media(min-width:610px) {
+      #phone-result-card:not([hidden]) {right:auto;width:min(42vw,340px);bottom:calc(var(--pv-phone-nav) + 24px)}
+      #phone-result-info {max-height:min(125px,calc(100dvh - 260px))}
+    }
+  }
+  #advanced-draw-hint {display:none!important}
+
+  /* The tools menu has a fixed close action, phone-size controls and one scroll area. */
+  body .app-shell .workspace #pv-toolbar:has(#mobile-map-options[open]) {z-index:1260}
+  body .workspace #pv-toolbar #mobile-map-options[open] .mobile-map-menu {
+    position:fixed;inset:auto var(--phone-r) calc(var(--safe-b) + 12px) var(--phone-l);
+    margin-inline:auto;max-width:480px;width:auto;max-height:calc(var(--app-height,100dvh) - var(--safe-t) - var(--safe-b) - 24px);
+    padding:0 18px 16px;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;
+    background:var(--surface);color:var(--text);box-shadow:var(--phone-shadow);
+    border:var(--phone-edge);border-radius:24px;transform:none
+  }
+  body .workspace #pv-toolbar #phone-tools-title {position:sticky;top:0;z-index:2;background:var(--surface);padding:10px 0;display:flex;align-items:center;justify-content:space-between;order:-1}
+  #phone-tools-label {font-size:22px;letter-spacing:-.8px}
+  body .workspace #pv-toolbar #phone-close-tools {display:grid;place-items:center;min-width:46px;min-height:46px;padding:0;border-radius:50%;background:var(--surface2);color:var(--text)}
+  #pv-toolbar #phone-close-tools svg {width:22px;height:22px}
+  body .workspace #pv-toolbar .mobile-map-menu .workspace-map-choices {display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));align-items:end}
+  body .workspace #pv-toolbar .mobile-map-menu .workspace-map-choices label:last-child {grid-column:1/-1}
+  body .workspace #pv-toolbar .mobile-map-menu .workspace-map-choices select {width:100%;max-width:none;min-height:48px;border-radius:13px;font-size:16px;min-width:0;padding-inline:12px 22px}
+  #pv-toolbar .mobile-map-menu .sr-only {font-size:13px;letter-spacing:0}
+  #phone-tools-extra {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+  body .workspace #pv-toolbar .mobile-map-menu :is(.mobile-draw-tools button,#phone-tools-extra>button,#phone-tools-extra>a) {
+    flex:auto;justify-content:center;align-items:center;min-height:48px;padding:8px;gap:6px;margin:0;
+    border-radius:13px;background:var(--surface2);color:var(--text);border:1px solid var(--line);font:600 14px/1.3 system-ui,sans-serif
+  }
+  body:not([data-map-layout=team]) #phone-tools-extra #dc-folio-toggle,
+  body:not([data-map-layout=studio]) #phone-tools-extra #dc-command-toggle,
+  body:not([data-map-layout=atlas]) #phone-tools-extra #atlas-browse {display:none!important}
+  #phone-tools-extra .pv-demo-link {display:flex;text-decoration:none}
+  #phone-tools-extra .pv-account-slot:not(:empty) {flex:1 1 100%;min-width:0}
+  #phone-tools-extra .pv-account-slot button {min-height:46px;font-size:14px}
+  #phone-tools-extra #pv-firebase-quota {width:100%}
+  #phone-tools-extra #pv-firebase-quota-detail {position:relative;inset:auto;width:auto;margin-top:8px}
+  body .workspace #pv-toolbar #phone-apply-tools,body .workspace #sidebar #phone-apply-layers {
+    display:flex;flex:none;align-items:center;justify-content:center;min-height:50px;width:100%;padding:10px 12px;
+    border:0;border-radius:15px;background:var(--mint);color:var(--on-accent);font:650 16px/1.35 system-ui,sans-serif
+  }
+  body .workspace #pv-toolbar #phone-apply-tools {margin-top:8px}
+  #phone-tools-scrim:not([hidden]) {display:block;position:fixed;inset:0;background:#071a2c59;z-index:1255;touch-action:none}
+  body .app-shell .workspace #pv-toolbar:has(#mobile-map-options[open]) #mobile-perspective,
+  body .app-shell .workspace #pv-toolbar #mobile-map-options[open] > summary {visibility:hidden}
+  body .app-shell .workspace #pv-toolbar .mobile-map-menu {scroll-padding:70px 0 10px}
+  body .workspace #pv-toolbar #mobile-map-options[open]>.mobile-map-menu .mobile-draw-tools {padding-top:12px;margin-top:12px}
+  body[data-map-layout] .app-shell .workspace #pv-toolbar:has(#mobile-map-options[open]) {pointer-events:none}
+  body[data-map-layout] .app-shell .workspace #pv-toolbar #mobile-map-options[open]>.mobile-map-menu {pointer-events:auto}
+  body .app-shell .topbar #search {text-overflow:ellipsis}
+  #sidebar .select-wrap:has(#municipality), #sidebar .select-wrap:has(#province), #sidebar .panel-heading {order:-1}
+  #sidebar:has(#phone-apply-layers) {scrollbar-width:thin}
+
+  /* Research, layers, comparison and cases temporarily use the whole screen. */
+  body[data-map-layout] .app-shell .workspace :is(#advanced-panel,#sidebar,#pv-workbench,#atlas-guide) {
+    position:absolute;inset:var(--safe-t) 0 var(--pv-phone-nav);width:auto;min-width:0;max-width:none;
+    height:auto;min-height:0;max-height:none;box-sizing:border-box;transform:none;
+    border:0;border-radius:0;box-shadow:none;z-index:1110;overscroll-behavior:contain
+  }
+  body[data-map-layout] .app-shell .workspace #advanced-panel {padding:0}
+  body[data-map-layout] .app-shell .workspace #sidebar {
+    display:flex;flex-flow:column nowrap;background:var(--surface);padding:0 max(0px,env(safe-area-inset-right)) 10px max(0px,env(safe-area-inset-left));overflow:auto;
+    scroll-padding-block:78px 72px
+  }
+  body[data-map-layout] .app-shell .workspace #sidebar>* {flex:none}
+  body .workspace #sidebar .sidebar-scroll {overflow:visible;height:auto;max-height:none;min-height:auto;flex:none;scrollbar-gutter:auto}
+  #sidebar .panel-heading {position:sticky;top:0;z-index:5;gap:12px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line);margin-bottom:14px}
+  #sidebar .panel-heading .eyebrow {font-size:11px;font-weight:650;color:var(--mint)}
+  #sidebar .panel-heading h1 {font-size:22px;line-height:1.16;overflow-wrap:anywhere;letter-spacing:-.4px;margin:2px 0}
+  body #sidebar #close-layers {display:grid;place-items:center;min-height:46px;min-width:46px;border-radius:50%}
+  #sidebar .select-wrap {padding:0 16px 13px}
+  #sidebar .select-wrap>label {font-size:12px;letter-spacing:.3px}
+  #sidebar .fake-select {height:48px;border-radius:13px}
+  #sidebar .fake-select select {height:46px;font-size:16px}
+  #sidebar .section-title h2 {font-size:16px;line-height:1.3}
+  #sidebar #pv-presets {padding:0 16px 16px}
+  #sidebar #pv-presets button,#sidebar :is(.workspace-layer-group,.workspace-legend,.official-symbols)>summary,
+  #sidebar :is(#pv-zoom-detail,.quiet-action,.map-info-button,.legend-item) {min-height:46px;font-size:14px}
+  #sidebar .layer-toggle {min-height:60px;padding:10px 0;gap:10px}
+  #sidebar .layer-label {font-size:15px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+  #sidebar .pv-layer-state {font-size:12px}
+  #sidebar .map-info-button {width:44px;min-width:44px}
+  #sidebar .control-section {padding-inline:16px}
+  body .workspace #sidebar #phone-apply-layers {
+    position:sticky;bottom:0;z-index:6;width:calc(100% - 32px);margin:10px 16px 0;
+    box-shadow:0 9px 0 7px var(--surface),0 -4px 14px color-mix(in srgb,var(--surface) 85%,transparent)
+  }
+  body .workspace #atlas-guide {overflow:auto;background:var(--surface);padding-inline:var(--phone-l) var(--phone-r)}
+  #atlas-guide .gh-action,#dc-command-dialog button {min-height:46px}
+  #dc-command-dialog input {font-size:16px}
+  body .workspace #dc-command-dialog {max-height:calc(var(--app-height,100dvh) - 24px)}
+  /* Consistent tab order and thumb targets, including in the former Studio rail. */
+  body[data-map-layout] .app-shell .workspace #pv-mobile-nav {
+    display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;
+    position:absolute;inset:auto 0 0;width:100%;margin:0;height:var(--pv-phone-nav);z-index:1240;
+    padding:6px max(4px,env(safe-area-inset-right,0px)) calc(6px + var(--safe-b)) max(4px,env(safe-area-inset-left,0px));
+    gap:2px;border-radius:0;border:0;border-top:1px solid var(--line);background:var(--surface);box-shadow:0 -4px 14px #102f3812
+  }
+  body[data-map-layout] .app-shell .workspace #pv-mobile-nav button {
+    display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:52px;min-width:0;gap:4px;
+    background:transparent;padding:3px 1px;color:var(--muted);font:550 clamp(11px,3vw,13px)/1.2 system-ui,sans-serif;
+    letter-spacing:-.15px;border-radius:16px
+  }
+  body[data-map-layout] .app-shell .workspace #pv-mobile-nav button[aria-pressed=true] {
+    color:var(--mint);background:var(--mint-soft);font-weight:700
+  }
+  #pv-mobile-nav button>svg {width:23px;height:23px;stroke-width:1.8}
+  #pv-mobile-nav .pv-nav-count {right:calc(50% - 24px);top:1px;background:var(--mint);color:var(--on-accent);font-weight:700;font-size:11px}
+  body[data-map-layout][data-keyboard=open] .app-shell .workspace #pv-mobile-nav {display:none!important}
+  @media(max-width:365px) {
+    body {--phone-l:8px;--phone-r:8px}
+    body[data-map-layout] .app-shell .topbar {gap:6px}
+    body[data-pv-account-header] .app-shell .topbar :is(#pv-firebase-account,#services-settings) {width:44px;min-width:44px}
+    body[data-pv-account-header] .topbar #phone-logo {width:24px;height:28px;border-radius:8px}
+    body .app-shell .workspace #pv-mobile-nav button>span {letter-spacing:-.35px}
+  }
+  @media (max-height:520px) {
+    body {--pv-phone-nav:calc(54px + var(--safe-b));--pv-phone-top:calc(60px + var(--safe-t))}
+    body[data-map-layout] .app-shell .topbar {top:calc(6px + var(--safe-t));height:46px}
+    body[data-map-layout] .app-shell .topbar .search-wrap {height:46px}
+    body[data-map-layout] .app-shell .workspace #pv-mobile-nav {padding-block:3px calc(3px + var(--safe-b))}
+    body[data-map-layout] .app-shell .workspace #pv-mobile-nav button {min-height:46px;gap:2px}
+    #sidebar .panel-heading {padding-block:6px}
+    #sidebar .panel-heading .eyebrow {display:none}
+    body .app-shell .workspace #pv-toolbar #mobile-map-options[open] .mobile-map-menu {max-width:680px;padding-inline:14px}
+    body .workspace #pv-toolbar .mobile-map-menu .workspace-map-choices label:last-child {grid-column:auto}
+    body .workspace #pv-toolbar #phone-tools-title {padding:4px 0}
+    body .workspace #pv-toolbar .mobile-map-menu .workspace-map-choices {gap:7px}
+    #phone-tools-extra {margin-bottom:8px}
+    body .workspace .map-stage .leaflet-control-zoom {margin-bottom:3px}
+    body[data-inspector=open] .workspace .map-stage .leaflet-control-zoom {display:none}
+    @media(min-width:610px) {
+      body[data-map-layout] .app-shell .topbar {right:calc(var(--phone-r) + 256px)}
+      body[data-map-layout] .app-shell .workspace #pv-toolbar {inset:calc(6px + var(--safe-t)) calc(54px + var(--phone-r)) auto auto}
+      body[data-map-layout] .app-shell .workspace .map-top {top:calc(6px + var(--safe-t))}
+      body .workspace #pv-toolbar :is(#mobile-perspective,#mobile-map-options>summary) {padding:0 9px;font-size:13px}
+      body[data-map-layout] .app-shell .workspace #pv-mobile-nav button {flex-direction:row;gap:6px;font-size:13px}
+      #pv-mobile-nav .pv-nav-count {position:static}
+    }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    #pv-mobile-nav button,.mobile-map-menu :is(button,a),#mobile-perspective,#mobile-map-options>summary,
+    #services-settings,#phone-apply-layers,#phone-tool-exit {transition:background-color .16s ease,color .16s ease,transform .12s ease}
+    #pv-mobile-nav button:active,.mobile-map-menu :is(button,a):active,#mobile-perspective:active,#services-settings:active,
+    #mobile-map-options>summary:active,#phone-apply-layers:active,#phone-tool-exit:active {transform:scale(.965)}
+    #mobile-map-options[open] .mobile-map-menu,#phone-map-action:not([hidden]),#search-results:not([hidden]),
+    body[data-left=layers] #sidebar:not([inert]),#atlas-guide:not([hidden]) {animation:pv-phone-enter .18s ease-out}
+    @keyframes pv-phone-enter {from{opacity:.55;translate:0 8px}to{opacity:1;translate:0 0}}
+  }
+}
+
+#phone-route-sites,.dc-mobile-number {display:none}
+@media screen and (max-width:900px) {
+  /* Maintain the exact geographic anchor; the touch box extends past the visible pin. */
+  #map .smart-pin {
+    display:grid;place-items:center;box-sizing:border-box;width:46px!important;height:46px!important;
+    margin:-23px 0 0 -23px!important;background:transparent;box-shadow:none;border:0;touch-action:manipulation
+  }
+  #map .smart-pin span {
+    display:grid;place-items:center;min-width:34px;min-height:34px;border-radius:12px;
+    background:#00685b;color:#fff;border:2px solid #fff;box-shadow:0 2px 6px #002b3699;font:750 14px/1 system-ui,sans-serif
+  }
+  #map .smart-pin.review-pin span {background:#ffc36f;color:#39250e}
+  #map .smart-pin.negative-pin span {background:#9e3f3f}
+  #map .smart-pin.cluster-pin span {min-width:39px;min-height:39px;background:var(--surface);color:var(--mint);border-color:var(--mint)}
+  #map .smart-pin[aria-current="location"] {z-index:2000!important}
+  #map .smart-pin[aria-current="location"] span {
+    min-width:39px;min-height:39px;border-radius:50%;
+    box-shadow:0 0 0 3px #122d38,0 0 0 6px #ffffffc9,0 5px 13px #002b3699
+  }
+  #map .smart-pin:focus-visible {outline:3px solid #08786d;outline-offset:1px}
+  .workspace .maplibregl-ctrl-attrib.maplibregl-compact {min-width:44px;min-height:44px}
+  .workspace .maplibregl-ctrl-attrib.maplibregl-compact-show {padding-right:44px}
+  .workspace .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {height:44px;width:44px;background-position:center}
+  #advanced-panel #dc-register tbody th {background:none;display:flex;gap:8px;align-items:center}
+  #advanced-panel #dc-register .dc-mobile-number {
+    display:grid;place-items:center;width:30px;height:30px;flex-shrink:0;
+    border-radius:10px;background:var(--mint-soft);color:var(--mint);font-size:14px
+  }
+  #advanced-panel #dc-register thead tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #advanced-panel #dc-register thead tr th button {width:100%;margin:0}
+  #advanced-panel #dc-register thead tr th[aria-sort]:not([aria-sort=none]) button {background:var(--mint-soft);color:var(--mint)}
+  #advanced-panel #journey-routes[open] {padding:0 12px 12px;background:var(--surface2);border-radius:16px}
+  #journey-routes :is(p,label) {font-size:14px;line-height:1.45}
+  #journey-routes p {margin-block:8px}
+  #journey-routes #phone-route-sites {
+    display:grid;gap:4px;max-height:clamp(120px,32dvh,310px);overflow:auto;
+    padding:4px 0;margin-bottom:12px
+  }
+  #phone-route-sites label {
+    display:grid;grid-template-columns:24px minmax(0,1fr);align-content:center;align-items:center;
+    padding:6px 10px;column-gap:8px;border-radius:11px;min-height:54px;background:var(--surface);
+    font-weight:600;overflow-wrap:anywhere;cursor:pointer
+  }
+  #phone-route-sites input {grid-row:1/3;min-height:0;width:22px;height:22px;margin:0;accent-color:var(--mint)}
+  #phone-route-sites label:has(input:checked) {background:var(--mint-soft)}
+  #phone-route-sites [data-search-route-value] {grid-column:2;font-size:13px;font-weight:400;color:var(--muted)}
+  #phone-route-sites [data-search-route-value] small {display:block}
+  #journey-route-form,#journey-route-form label {display:grid;gap:8px;min-width:0}
+  #advanced-panel #journey-route-form :is(input,button,select) {
+    display:block;min-width:0;width:100%;min-height:46px;padding:8px 11px;font-size:16px;border:1px solid var(--line2);
+    border-radius:11px;color:var(--text);background:var(--surface)
+  }
+  #advanced-panel #journey-route-form #journey-route-go {background:var(--mint);color:var(--on-accent);font-weight:650}
+  #journey-target-options {max-height:220px;overflow:auto}
+  #journey-target-options button {text-align:left;overflow-wrap:anywhere}
+  #journey-route-source a {display:inline-flex;align-items:center;min-height:44px}
+}

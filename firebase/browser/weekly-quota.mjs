@@ -1,6 +1,9 @@
 // Firebase-only allowance indicator. All enforcement and counting happen on the server.
 const searchPaths=new Set(['/api/interpret','/api/ai/test','/api/rules/search','/api/permits/search']);
 const copy={
+ dailyTitle:['Daily AI search allowance','Dagelijks AI-zoektegoed','Tägliches KI-Suchkontingent'],
+ daily:['Five AI searches per day. Your allowance resets at midnight in Amsterdam.','Vijf AI-zoekopdrachten per dag. Het tegoed wordt om middernacht in Amsterdam vernieuwd.','Fünf KI-Suchen pro Tag. Dein Kontingent wird um Mitternacht in Amsterdam erneuert.'],
+ dailyExhausted:['You have used today’s five AI searches. Maps and public records remain available during your trial.','Je hebt de vijf AI-zoekopdrachten voor vandaag gebruikt. Kaarten en openbare bronnen blijven beschikbaar tijdens je proefperiode.','Deine fünf KI-Suchen für heute sind verbraucht. Karten und öffentliche Quellen bleiben während der Testphase verfügbar.'],
  count:['AI: {remaining} / {limit} left','AI: {remaining} / {limit} over','KI: {remaining} / {limit} übrig'],
  loading:['Loading AI allowance…','AI-tegoed laden…','KI-Kontingent laden…'],
  unavailable:['AI allowance unavailable','AI-tegoed niet beschikbaar','KI-Kontingent nicht verfügbar'],
@@ -30,14 +33,14 @@ const styles=`
 `;
 function label(doc,key){return copy[key][{nl:1,de:2}[doc.documentElement.lang]||0];}
 function iso(value){if(typeof value!=='string')throw new Error('Invalid allowance');const date=new Date(value);if(!Number.isFinite(date.valueOf()))throw new Error('Invalid allowance');return date.toISOString();}
-function normalize(raw){
+function normalize(raw,limit){
  if(raw?.limited===false)return {limited:false};
- if(raw?.limited!==true||raw.limit!==150||!Number.isInteger(raw.used)||raw.used<0||raw.used>150||raw.remaining!==150-raw.used||raw.timezone!=='Europe/Amsterdam')throw new Error('Invalid allowance');
+ if(raw?.limited!==true||raw.limit!==limit||!Number.isInteger(raw.used)||raw.used<0||raw.used>limit||raw.remaining!==limit-raw.used||raw.timezone!=='Europe/Amsterdam')throw new Error('Invalid allowance');
  const resetsAt=iso(raw.resetsAt),periodStart=iso(raw.periodStart);if(resetsAt<=periodStart)throw new Error('Invalid allowance');
- return {limited:true,limit:150,used:raw.used,remaining:raw.remaining,resetsAt,periodStart,timezone:'Europe/Amsterdam'};
+ return {limited:true,limit,used:raw.used,remaining:raw.remaining,resetsAt,periodStart,timezone:'Europe/Amsterdam'};
 }
 /** Only mount for the test login. GET /api/quota remains authoritative. */
-export function mountWeeklyQuota({container,window:win=globalThis.window,document:doc=globalThis.document}={}){
+export function mountWeeklyQuota({container,daily=false,window:win=globalThis.window,document:doc=globalThis.document}={}){
  if(win.__planviewWeeklyQuota)return win.__planviewWeeklyQuota;
  if(!container?.append)throw new TypeError('A header quota container is required');
  const el=(tag,value)=>{const node=doc.createElement(tag);if(value!==undefined)node.textContent=value;return node;};
@@ -61,18 +64,18 @@ export function mountWeeklyQuota({container,window:win=globalThis.window,documen
   if(!open)restoreRefreshFocus=false;
   quota.hidden=data?.limited===false;
   const text=data?.limited?label(doc,'count').replace('{remaining}',data.remaining).replace('{limit}',data.limit):label(doc,failed?'unavailable':'loading');
-  count.textContent=text;badge.dataset.state=failed?'unavailable':data?.remaining===0?'exhausted':data?.remaining<=15?'low':'ready';
-  badge.title=label(doc,'title');badge.setAttribute('aria-expanded',String(open));detail.hidden=!open;detail.replaceChildren();
-  const title=el('h3',label(doc,'title'));title.id='pv-firebase-quota-title';detail.append(title);
+  count.textContent=text;badge.dataset.state=failed?'unavailable':data?.remaining===0?'exhausted':data?.remaining<=(daily?1:15)?'low':'ready';
+  badge.title=label(doc,daily?'dailyTitle':'title');badge.setAttribute('aria-expanded',String(open));detail.hidden=!open;detail.replaceChildren();
+  const title=el('h3',label(doc,daily?'dailyTitle':'title'));title.id='pv-firebase-quota-title';detail.append(title);
   if(data?.limited){
    if(failed)paragraph(label(doc,'stale'));
    paragraph(text);
    const date=new Intl.DateTimeFormat(doc.documentElement.lang||'en',{timeZone:'Europe/Amsterdam',dateStyle:'medium',timeStyle:'short'}).format(new Date(data.resetsAt));
    paragraph(label(doc,'reset').replace('{date}',date));
-   if(data.remaining===0)paragraph(label(doc,'exhausted'));
+   if(data.remaining===0)paragraph(label(doc,daily?'dailyExhausted':'exhausted'));
   }
   if(failed)paragraph(label(doc,'failure'));
-  paragraph(label(doc,'week'));paragraph(label(doc,'scope'));
+  paragraph(label(doc,daily?'daily':'week'));paragraph(label(doc,'scope'));
   const refresh=el('button',label(doc,'refresh'));refresh.id='pv-firebase-quota-refresh';refresh.type='button';refresh.disabled=loading;refresh.addEventListener('click',()=>void load());detail.append(refresh);
   positionDetail();
   if(restoreRefreshFocus&&!loading){refresh.focus();restoreRefreshFocus=false;}
@@ -85,7 +88,7 @@ export function mountWeeklyQuota({container,window:win=globalThis.window,documen
    try{
     const response=await win.fetch('/api/quota',{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
     if(!response.ok)throw new Error('Allowance unavailable');
-    const next=normalize(await response.json());if(destroyed)return;data=next;failed=false;
+    const next=normalize(await response.json(),daily?5:150);if(destroyed)return;data=next;failed=false;
     if(showExhausted&&data.limited&&data.remaining===0)open=true;
    }catch{if(!destroyed)failed=true;}
    finally{

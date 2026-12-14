@@ -175,16 +175,41 @@ export function permitStatus(title,body=''){
   const head=cleanText(title).toLowerCase();
   if(/\b(?:ontwerp(?:besluit|beschikking|vergunning)?|voornemen|voorgenomen)\b/.test(head))return 'draft';
   const paragraphs=body.split('\n').filter(Boolean),decision=paragraphs.find(p=>/^\s*(?:besluit|beslissing|beschikking)\s*:/i.test(p))||'';
+  // Some official titles shorten an application withdrawal to "ingetrokken
+  // omgevingsvergunning". A standalone factual body heading resolves that scope.
+  const applicationWithdrawal=paragraphs.some(p=>/^\s*(?:intrekken|intrekking)\s+(?:van\s+(?:de\s+)?)?aanvraag\s+omgevingsvergunning\s*\.?\s*$/i.test(p));
+  if(!decision&&applicationWithdrawal)return 'withdrawn';
   const probe=(decision||head).toLowerCase();
   if(/\b(?:ontwerp(?:besluit|beschikking|vergunning)?|voornemen|voorgenomen)\b/.test(probe))return 'draft';
-  if(/\b(?:niet|geen)\b(?:\s+[\p{L}]+){0,3}\s+(?:verleend\w*|geweigerd\w*|afgewezen|ingetrokken)/u.test(probe))return 'unknown';
+  if(/\b(?:niet|geen)\b(?:\s+[\p{L}]+){0,3}\s+(?:verleend\w*|geweigerd\w*|afgewezen|ingetrokken|vernietigd|herroepen)/u.test(probe))return 'unknown';
+  // An objection or appeal can quote a grant without deciding the permit.
+  // A separate decision line is assessed in its own right.
+  if(/\b(?:bezwaar(?:schrift|procedure|commissie|termijn)?|bezwaren|(?:hoger\s*)?beroep(?:schrift|sprocedure|stermijn)?|voorlopige voorziening|zienswijze\w*|hoorzitting)\b/.test(probe))return 'unknown';
+  const refused=/\b(?:geweigerde?|weigering|afgewezene?|afwijzing)\b/.test(probe),granted=/\b(?:verleende?|verlening|toegekende?)\b/.test(probe);
+  if(/\b(?:gedeeltelijke?|deels|ten dele|voor een deel)\b/.test(probe))return refused&&granted?'mixed':'unknown';
+  // An amendment application may name a previously granted or revoked permit.
+  // That historical reference does not decide the current submitted request.
+  const applicationHeading=/^(?:[^.:]{0,150}[.:]\s*)?(?:kennisgeving\s+(?:van\s+)?)?(?:(?:ingediende|ontvangen|nieuwe)\s+)?(?:aanvraag\s+(?:omgevings)?vergunning|vergunningaanvraag)\b/.test(head);
+  if(!decision&&applicationHeading){
+    if(/\b(?:aanpass\w*|aanvull\w*|wijzig\w*|rectificatie)\b.{0,70}\b(?:verleende?|ingetrokken|geweigerde?)\b/.test(probe))return 'submitted';
+    const outcome=probe.match(/\b(?:ingetrokken|geweigerd|afgewezen|verleend|toegekend)\b(?!\s+(?:omgevings)?vergunning\b)/g)||[];
+    if(!outcome.length)return 'submitted';
+    if(outcome.length!==1)return 'unknown';
+    if(outcome[0]==='ingetrokken')return 'withdrawn';
+    if(['geweigerd','afgewezen'].includes(outcome[0]))return 'refused';
+    if(/\b(?:eerder|voorheen|destijds)\b/.test(probe))return 'unknown';
+  }
+  const repealed=/(?:besluit|beschikking|vergunning).{0,80}(?:vernietigd|herroepen)|(?:vernietiging|vernietigd|herroeping|herroepen).{0,60}(?:besluit|beschikking|vergunning)/.test(probe);
+  if(repealed)return /\b(?:gedeeltelijk|deels|voornemen|voorgenomen)\b/.test(probe)?'unknown':'repealed';
   if(/(?:aanvraag|verzoek).{0,70}(?:ingetrokken|intrekken)|(?:ingetrokken|intrekking).{0,50}(?:aanvraag|verzoek)/.test(probe))return 'withdrawn';
   if(/(?:vergunning).{0,60}(?:ingetrokken|intrekken)|(?:intrekking|ingetrokken).{0,40}(?:omgevings)?vergunning/.test(probe))return 'revoked';
   if(/\b(?:verleng\w*|verdaag\w*|verdaging|opschort\w*)\b/.test(probe))return 'extended';
-  const refused=/\b(?:geweigerde?|weigering|afgewezene?|afwijzing)\b/.test(probe),granted=/\b(?:verleende?|verlening|toegekende?)\b/.test(probe);
-  if(refused&&granted)return /\b(?:gedeeltelijk|deels)\b|verleend\w*\s+en\s+geweigerd\w*|geweigerd\w*\s+en\s+verleend\w*/.test(probe)?'mixed':'unknown';
+  if(refused&&granted)return /verleend\w*\s+en\s+geweigerd\w*|geweigerd\w*\s+en\s+verleend\w*/.test(probe)?'mixed':'unknown';
   if(refused)return 'refused';
-  if(granted)return 'granted';
+  if(granted){
+    if(/\b(?:wijziging|aanpassing|rectificatie|herstelbesluit)\b.{0,50}\bverleende\b/.test(probe))return 'amended';
+    return 'granted';
+  }
   if(/\b(?:gewijzigd|wijziging|rectificatie|herstelbesluit)\b/.test(probe))return 'amended';
   // RWS application notices use this Dutch compound instead of a separate "aanvraag".
   // A generic decision about an application still cannot establish submission or outcome.
@@ -240,7 +265,7 @@ async function makeEvent(record,resolved,fetcher,signal,warnings){
     try{const source=xmlTree(await publicGet(u,fetcher,signal,1200000));const content=all(source,'zakelijke-mededeling-tekst')[0]||all(source,'gemeenteblad')[0]||source;body=all(content,'al').map(n=>cleanText(text(n))).join('\n');links=documentLinks(content);retrieved=true;}
     catch{warnings.push('notice_document_unavailable');}
   }else warnings.push('notice_document_unavailable');
-  const status=permitStatus(title,body),summary=projectSummary(title,body),linked=association(record,resolved),sourceTextTruncated=body.length>12000;
+  const status=permitStatus(title,body),summary=projectSummary(title,body),linked=resolved?association(record,resolved):{kind:'municipality_notice',label:authority,certain:false},sourceTextTruncated=body.length>12000;
   links=uniq([...links,...fields(record,'terinzageleggingBG').map(urlAllowed).filter(Boolean)]).slice(0,12);
   if(sourceTextTruncated)warnings.push('notice_text_truncated');
   const event={id,title,summary,status,date:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:null,decisionDate:decisionDate(body),caseNumber:caseNumber(body),url:`https://zoek.officielebekendmakingen.nl/${id}.html`,documentUrls:links,sourceAvailable:retrieved,sourceText:body.slice(0,12000),sourceTextTruncated,association:linked};
@@ -249,12 +274,41 @@ async function makeEvent(record,resolved,fetcher,signal,warnings){
 export function groupPermitEvents(items){
   const strength=a=>a?.certain?5:a?.kind==='title_address'?4:a?.kind==='area'?3:a?.kind==='mapped_location'?2:1;
   const groups=new Map();for(const item of items.filter(Boolean).sort((a,b)=>a.event.id.localeCompare(b.event.id))){const e=item.event,key=e.caseNumber&&item.authority?`case-${encodeURIComponent(cleanText(item.authorityKey||item.authority).toLowerCase())}-${encodeURIComponent(e.caseNumber)}`:e.id;let g=groups.get(key);if(!g){g={id:key,title:e.title,summary:e.summary,status:e.status,activity:item.activity||null,authority:item.authority,caseNumber:e.caseNumber,association:item.association,events:[],latestDate:e.date};groups.set(key,g);}if(!g.events.some(x=>x.id===e.id))g.events.push(e);if(strength(item.association)>strength(g.association))g.association=item.association;}
-  const decisive=new Set(['granted','refused','withdrawn','revoked','mixed']);for(const g of groups.values()){
+  const decisive=new Set(['granted','refused','withdrawn','revoked','repealed','mixed']);for(const g of groups.values()){
     g.events.sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.id.localeCompare(b.id));
     const latest=g.events.at(-1),decisions=g.events.filter(e=>decisive.has(e.status)).sort((a,b)=>(a.decisionDate||a.date||'').localeCompare(b.decisionDate||b.date||'')||(a.date||'').localeCompare(b.date||''));
     const statusEvent=decisions.at(-1)||latest;g.latestDate=latest.date;g.status=statusEvent.status;g.statusDate=statusEvent.decisionDate||statusEvent.date;g.statusEventId=statusEvent.id;g.title=latest.title;g.summary=latest.summary;
   }
   return [...groups.values()].sort((a,b)=>(b.latestDate||'').localeCompare(a.latestDate||'')||a.id.localeCompare(b.id));
+}
+/** A bounded municipal collection supplement. The caller supplies validated fixed
+ * topic terms, never browser CQL. A notice locates no selected parcel by itself. */
+export async function fetchMunicipalityPermitPage(input,fetcher=fetch,signal=null){
+  const {authority,terms,fromDate,asOf,start=1,maxDocuments=12}=input||{};
+  if(typeof authority!=='string'||!/[\p{L}]/u.test(authority)||authority.length>100||!/^[\p{L}\p{M} .'-]+$/u.test(authority)||!Array.isArray(terms)||!terms.length||terms.length>8||terms.some(t=>typeof t!=='string'||! /^[\p{L}\p{M}\d -]{3,40}$/u.test(t))||![fromDate,asOf].every(d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d))||!Number.isInteger(start)||start<1||start>50||!Number.isInteger(maxDocuments)||maxDocuments<1||maxDocuments>12)throw new PermitError(400,'invalid_permit_discovery');
+  const topics=terms.map(t=>`dt.title=${q(t)}`).join(' OR ');
+  const query=`c.product-area=="officielepublicaties" AND dt.type="omgevingsvergunning" AND dt.creator=${q(authority)} AND dt.modified>=${fromDate} AND dt.modified<=${asOf} AND (${topics}) AND (dt.title="verleend" OR dt.title="verleende" OR dt.title="afgehandelde" OR dt.title="besluit") sortBy dt.modified/sort.descending dt.identifier/sort.ascending`;
+  const url=PERMIT_SRU+'?'+new URLSearchParams({operation:'searchRetrieve',version:'2.0',recordSchema:'gzd',maximumRecords:String(PAGE_SIZE),startRecord:String(start),query});
+  const root=xmlTree(await publicGet(url,fetcher,signal));
+  if(all(root,'diagnostic').length||!all(root,'numberOfRecords').length)throw new PermitError(502,'permit_discovery_source_unavailable');
+  const records=all(root,'record'),warnings=[],seen=new Set();
+  const eligible=records.filter(record=>{
+    const id=first(record,'identifier'),owner=first(record,'authority')||first(record,'creator');
+    if(seen.has(id)||norm(owner)!==norm(authority)||!isBuilding(record))return false;
+    const title=first(record,'title');
+    seen.add(id);return (!input.acceptTitle||input.acceptTitle(title))&&terms.some(term=>title.toLocaleLowerCase('nl').includes(term.toLocaleLowerCase('nl')));
+  });
+  const selected=eligible.slice(0,maxDocuments),items=[];
+  let index=0;
+  await Promise.all(Array.from({length:Math.min(3,selected.length)},async()=>{
+    while(index<selected.length){
+      const record=selected[index++],item=await makeEvent(record,null,fetcher,signal,warnings);
+      if(item)items.push({...item,addresses:all(record,'Adres').map(addressFromNode).filter(a=>a.street&&a.number&&a.place)});
+    }
+  }));
+  const total=Math.max(0,Math.min(1000000,+first(root,'numberOfRecords')||0));
+  const next=+first(root,'nextRecordPosition')||start+records.length;
+  return {items,total,recordsFetched:records.length,documentsCapped:eligible.length>selected.length,next:records.length&&next>start&&next<=total?next:null,warnings:uniq(warnings)};
 }
 export async function fetchPermits(raw,fetcher=fetch,externalSignal=null){
   const input=cleanPermitInput(raw),{start,asOf}=decodeCursor(input),state=stateFor(fetcher),now=Date.now();

@@ -126,6 +126,12 @@ body[data-appearance="sand"]{--bg:#f4efe4;--surface:#fffaf0;--surface2:#f4edde;-
 .pv-context-popup span{font-size:12px;margin:3px 0}
 .pv-context-popup p{font-size:12px;margin:8px 0;color:#516760}
 .pv-context-popup a,.advanced-rule-link{color:#087f70;font-weight:700}
+.pv-layer-coverage,.pv-source-dates{font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.pv-layer-coverage{padding:0 12px 8px;break-inside:avoid}
+.pv-layer-coverage summary{cursor:pointer;padding:7px 0;font-weight:600}
+.pv-layer-coverage div{margin-bottom:4px}
+.pv-source-dates p{margin:8px 0}
+.pv-source-dates a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 .advanced-rule-link{display:block;font-size:12px;margin:-4px 14px 11px 48px;text-decoration:underline}
 .pv-layer-state[data-state="empty"]{color:#c48b43}
 

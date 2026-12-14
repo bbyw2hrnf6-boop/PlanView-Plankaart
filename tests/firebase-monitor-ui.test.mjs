@@ -137,6 +137,12 @@ test('feature grouping distinguishes AI attempts, history, DSO, plan metadata, r
  change(h,'feature','ai');assert.equal(logRows(h).length,4);assert.ok(logRows(h).every(row=>!/\/api\/(status|permits\/point|rp\/plan)/.test(row.textContent)));
  change(h,'feature','all');change(h,'result','unknown');assert.equal(logRows(h).length,1);assert.match(logRows(h)[0].textContent,/101/);
 });
+test('model preferences appear as a system request without adding AI usage',async()=>{
+ const data=fixture();data.recent=[{id:'model-settings',startedAt:'2026-11-01T12:40:00Z',user:'Admin',endpoint:'/api/ai/model',status:200,...metrics({requests:1})}];
+ const h=harness();h.open();await h.response(data);
+ change(h,'feature','system');assert.equal(logRows(h).length,1);assert.match(logRows(h)[0].textContent,/\/api\/ai\/model/);
+ change(h,'feature','ai');assert.equal(logRows(h).length,0);
+});
 test('table sorting orders loaded records and survives refresh without changing totals',async()=>{
  const h=harness();h.open();await h.response(filterFixture());
  change(h,'sort','oldest');assert.match(logRows(h)[0].textContent,/\/api\/interpret/);assert.match(logRows(h)[0].textContent,/101/);
@@ -211,4 +217,31 @@ test('extended Settings tabs use dynamic arrow, Home and End keyboard navigation
  key(0,'End');key(2,'ArrowRight');key(0,'ArrowLeft');key(2,'Home');
  assert.deepEqual(selected,[['monitoring',true],['connections',true],['monitoring',true],['connections',true]]);
  tabs.dispatch('click',{target:tabs.children[2]});assert.deepEqual(selected.at(-1),['monitoring']);
+});
+
+test('distinct test accounts have independent monitor totals, log filters and CSV rows',async()=>{
+ const h=harness(),data=fixture(),third='testuser03';
+ data.daily.push({day:'2026-11-01',user:third,...metrics({requests:3,prompts:4})});
+ data.recent.push({id:'tester-three',startedAt:'2026-11-01T12:41:00Z',user:third,endpoint:'/api/interpret',status:200,...metrics({requests:1,prompts:1})});
+ data.summary.requests+=3;data.summary.prompts+=4;
+ h.open();await h.response(data);change(h,'user',third);
+ assert.match(metricText(h,'prompts'),/4/);assert.equal(logRows(h).length,1);
+ assert.ok(logRows(h)[0].textContent.includes(third));
+ const csv=monitoringCsv(data,third);assert.match(csv,/"summary","","","testuser03","","","3","4"/);assert.doesNotMatch(csv,/TestUser02/);
+ change(h,'user','TestUser02');assert.equal(logRows(h).length,1);assert.match(logRows(h)[0].textContent,/TestUser02/);
+});
+
+test('owner dashboard separates HTTP status, actual coverage and the unfiltered Firebase budget', async () => {
+ const data=fixture();
+ data.daily[0].outcomes=[{source:'DSO',model:'gpt-6-luna',partial:3,unavailable:1,complete:2}];
+ data.recent[0]={...data.recent[0],status:200,outcome:'unavailable',model:'gpt-6-luna'};
+ data.budget={usedMicros:1050000,limitMicros:5000000};
+ const h=harness();h.open();await h.response(data);
+ assert.match(h.get('.pv-monitor-results').textContent,/DSOgpt-6-luna231/);
+ assert.match(h.api.panel.textContent,/Firebase.*Amsterdam.*1\.0500.*5\.0000/);
+ change(h,'result','unavailableResult');
+ assert.equal(logRows(h).length,1);
+ assert.match(logRows(h)[0].textContent,/HTTP 200.*Unavailable/);
+ assert.match(monitoringCsv(data),/"DSO","gpt-6-luna","2","3","1","0"/);
+ assert.match(monitoringLogCsv(data,{result:'unavailableResult'}),/"unavailable","gpt-6-luna"/);
 });

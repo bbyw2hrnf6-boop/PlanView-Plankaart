@@ -66,6 +66,7 @@
   }
   function warningText(value) {
     const code = typeof value === 'string' ? value : text(value?.code) || text(value?.errorCode);
+    if (['daily_ai_budget', 'ai_budget_unavailable'].includes(code) && window.planviewAIMessage) return window.planviewAIMessage(code);
     const messages = {
       dso_key_missing: () => tr('A DSO source key is needed to discover current rule documents. Add it in Connections.', 'Een DSO-bronsleutel is nodig om actuele regeldocumenten te vinden. Voeg deze toe bij Verbindingen.', 'Für aktuelle Regeldokumente wird ein DSO-Quellenschlüssel benötigt. Unter Verbindungen hinterlegen.'),
       api_key_missing: () => tr('Add your AI API key in Connections for a cited summary. Available source passages remain readable.', 'Voeg je AI-API-sleutel toe bij Verbindingen voor een samenvatting met bronverwijzingen. Beschikbare bronpassages blijven leesbaar.', 'Für eine Zusammenfassung mit Belegen den KI-API-Schlüssel unter Verbindungen hinterlegen. Verfügbare Originaltexte bleiben lesbar.'),
@@ -86,8 +87,92 @@
   function selectionChanged(point) {
     const key = pointKey(point);
     if (key === model.key) return;
+    model.heightAbort?.abort();model.heightAbort=null;model.heightRecord=null;model.heightPending=false;model.heightMultiple=false;
     stop(); model.key = key; model.point = point ? { lat: Number(point.lat), lng: Number(point.lng) } : null;
-    model.selection = null; model.query = ''; model.responseQuery = ''; model.response = null; model.error = ''; model.node?.remove(); model.node = null;
+    model.selection = null; model.focusHeightQuestion = false; model.query = ''; model.responseQuery = ''; model.response = null; model.error = ''; model.node?.remove(); model.node = null;
+  }
+  function focusHeightQuestion(){
+    const input=model.node?.querySelector('textarea');
+    if(!model.focusHeightQuestion||!input?.isConnected)return;
+    model.focusHeightQuestion=false;
+    if(window.planviewUI?.inspectorTab==='rules')input.focus();
+  }
+  function paintHeightEvidence(){
+    const box=model.node?.querySelector('.pv-rules-height-evidence');
+    if(!box)return;
+    box.replaceChildren();
+    if(model.heightPending)box.append(el('p','pv-loading',tr('Checking mapped dimensions and the roof model…','Kaartmaten en dakmodel ophalen…','Planmaße und Dachmodell werden abgerufen…')));
+    if(model.heightRecord&&window.PlanViewHeightScreen){
+      const evidence=window.PlanViewHeightScreen.render(model.heightRecord,{multiple:model.heightMultiple,onPermits:()=>{
+        if(pointKey(currentSelection()?.point)===model.key)window.planviewUI.setInspectorTab('permits');
+      }});
+      evidence.open=true;box.append(evidence);
+    }
+  }
+  async function loadHeightEvidence(point,onLoaded){
+    const screen=window.PlanViewHeightScreen;if(!screen)return;
+    model.heightAbort?.abort();model.heightAbort=null;model.heightPending=false;
+    model.heightRecord=point.heightEvidence||null;model.heightMultiple=!!point.heightMultiple;
+    const previous=model.heightRecord;
+    const retry=!previous?.rules||['not-checked','not-configured','unavailable'].includes(previous.rules.state)||previous.plans?.state==='unavailable'||previous.model?.state==='unavailable';
+    if(previous&&!retry){paintHeightEvidence();return;}
+    const selection=currentSelection();
+    const bagId=pointKey(selection?.point)===pointKey(point)?selection?.buildingInsights?.building?.properties?.identificatie:null;
+    const building=point.heightBuilding||(previous?.bagId?{bagId:previous.bagId,point:previous.point||point}:bagId?{bagId,point}:null);
+    if(!building){model.heightRecord={state:'no-building'};paintHeightEvidence();return;}
+    const abort=new AbortController();model.heightAbort=abort;model.heightPending=true;paintHeightEvidence();
+    try{
+      const evidence=await screen.inspect(building,point.heightPlan||selection?.primary?.properties?.plangebied||previous?.planId,{signal:abort.signal,previous,includeRules:true});
+      if(model.heightAbort!==abort||pointKey(point)!==model.key)return;
+      model.heightRecord=evidence;point.heightEvidence=evidence;model.heightPending=false;paintHeightEvidence();onLoaded?.(evidence);
+    }catch(error){if(!abort.signal.aborted)console.warn('Height screening:',error.name);}
+    finally{if(model.heightAbort===abort&&pointKey(point)===model.key){model.heightPending=false;model.heightAbort=null;paintHeightEvidence();}}
+  }
+  function prepareHeightReview(point,onLoaded){
+    const selectedPoint=state.selectedPoint||currentSelection()?.point;
+    if(!model.key||pointKey(point)!==model.key||pointKey(selectedPoint)!==model.key)return;
+    model.query=tr(
+      'Which rules on building height and number of storeys apply here if I add a storey to the existing building? Please cite the relevant provisions.',
+      'Welke regels voor bouwhoogte en aantal bouwlagen gelden hier als ik een verdieping aan het bestaande gebouw toevoeg? Graag de toepasselijke bepalingen vermelden.',
+      'Welche Vorschriften zu Gebäudehöhe und Geschosszahl gelten hier, wenn ich das bestehende Gebäude um ein Geschoss aufstocken möchte? Bitte nenne die einschlägigen Bestimmungen.'
+    );
+    loadHeightEvidence(point,onLoaded);
+    model.focusHeightQuestion=true;
+    window.planviewUI.setInspectorTab('rules');
+    if(model.node){
+      model.node.querySelector('textarea').value=model.query;
+      paintResults();
+      focusHeightQuestion();
+    }
+  }
+  function heightReviewButton(spec,onClick){
+    if(!spec?.unsupported?.some(window.PlanViewSearchCore.requestsBuildingHeightReview))return null;
+    const button=el('button','pv-button pv-height-review',tr('Check height rules here','Controleer hier de hoogteregels','Höhenregeln am Standort prüfen'));
+    button.type='button';
+    button.addEventListener('click',onClick);
+    return button;
+  }
+  function resultHeightReviewButton(result){
+    return heightReviewButton(result?.searchCriteria,()=>window.planviewAdvanced.openResult(result,{reviewHeight:true}));
+  }
+  function selectedHeightReviewButton(selection,spec){
+    if(!selection?.point)return null;
+    const search=window.planviewAdvanced;
+    const query=document.getElementById('advanced-query')?.value.trim();
+    const activeSpec=search?.pending?.query===query?search?.pending?.spec:query&&search?.lastQuery===query?search.lastSpec:null;
+    return heightReviewButton(spec||selection.point.searchEvidence?.searchCriteria||activeSpec,()=>{
+      if(pointKey(selection.point)!==pointKey(currentSelection()?.point))return;
+      if(window.planviewAdvanced?.open)window.planviewAdvanced.setOpen(false);
+      if(window.planviewUI.view!=='inspect')window.planviewUI.setView?.('inspect');
+      const evidence=selection.point.searchEvidence;
+      const representative=evidence?.parcelEvidence?.buildings?.representativeBuilding;
+      if(representative?.point&&representative.bagId){
+        const target={...representative.point,heightBuilding:{bagId:representative.bagId,point:representative.point},
+          heightPlan:selection.primary?.properties?.plangebied,heightMultiple:evidence.parcelEvidence.buildings.existing?.count>1};
+        if(pointKey(target)!==pointKey(selection.point)){navigateToPoint(target,17);selectPoint(target);}
+        prepareHeightReview(target);
+      }else prepareHeightReview(selection.point);
+    });
   }
   function scopeText(selection) {
     const p = model.point;
@@ -211,6 +296,7 @@
     for(const step of [tr('Describe your proposal','Beschrijf je voorstel','Vorhaben beschreiben'),tr('Check original text','Originele tekst controleren','Originaltexte prüfen'),tr('Clarify open points','Open punten verduidelijken','Offene Punkte klären')])steps.append(el('li','',step));section.append(steps);
     section.append(el('p', 'pv-rules-scope', scopeText(selection)));
     section.append(el('p', 'pv-rules-scope-note', tr('Scope: the selected GPS point. Rules can differ within the same parcel; the whole parcel is not checked.', 'Bereik: het geselecteerde GPS-punt. Regels kunnen binnen hetzelfde perceel verschillen; het hele perceel wordt niet gecontroleerd.', 'Prüfumfang: der gewählte GPS-Punkt. Regeln können innerhalb eines Flurstücks abweichen; das gesamte Flurstück wird nicht geprüft.')));
+    section.append(el('div','pv-rules-height-evidence'));
     const form = el('form', 'pv-rules-form');
     const label = el('label', '', tr('What would you like to check?', 'Wat wil je controleren?', 'Was möchtest du prüfen?')); label.htmlFor = 'pv-rules-query';
     const input = el('textarea'); input.id = 'pv-rules-query'; input.rows = 3; input.maxLength = 1000; input.value = model.query; input.required = true;
@@ -235,7 +321,7 @@
     const progress=el('div','pv-progress pv-rules-progress');progress.setAttribute('role','progressbar');progress.setAttribute('aria-label',tr('Rule text check','Regeltekstcontrole','Regeltextprüfung'));progress.append(el('span'));progress.hidden=true;
     const previous=el('p','pv-rules-previous');previous.hidden=true;
     const results = el('div', 'pv-rules-results'); section.append(status, progress, previous, results);
-    model.node = section; model.language = lang(); model.renderedKey = model.key; paintResults(); return section;
+    model.node = section; model.language = lang(); model.renderedKey = model.key; paintResults(); paintHeightEvidence(); return section;
   }
   function render(selection = currentSelection()) {
     if (!pointKey(selection?.point)) { selectionChanged(null); return; }
@@ -247,9 +333,18 @@
     const anchor = container.querySelector(':scope > .pv-rule-controls, :scope > [data-pv-tab="rules"]');
     if (model.node.parentNode !== container) { if (anchor) anchor.before(model.node); else container.append(model.node); }
     if (model.feedback?.phase === 'completed') searchFeedback('completed');
+    if(!window.PlanViewDesktop?.enabled){
+      const summary=container.querySelector('[data-pv-tab="summary"]:not(.pv-location-context)');
+      if(summary){
+        summary.querySelector('.pv-height-review')?.remove();
+        const height=selectedHeightReviewButton(selection);
+        if(height)summary.prepend(height);
+      }
+    }
     model.node.hidden = window.planviewUI?.inspectorTab !== 'rules';
     // Refresh tab relationships after adding our section, using the shared controller.
     if (window.planviewUI?.setInspectorTab) window.planviewUI.setInspectorTab(window.planviewUI.inspectorTab);
+    focusHeightQuestion();
   }
   async function run() {
     const query = model.query.trim(), selection = model.selection;
@@ -268,7 +363,7 @@
       if (!response.ok) {
         const fallback = response.status === 401 || response.status === 403 ? tr('Sign in again to use the private rule search.', 'Meld je opnieuw aan om de privé-regelzoekfunctie te gebruiken.', 'Bitte erneut anmelden, um die private Regelsuche zu verwenden.') : response.status === 404 ? tr('Rule text search is not available on this version yet.', 'Regeltekst zoeken is nog niet beschikbaar in deze versie.', 'Die Regeltextsuche ist in dieser Version noch nicht verfügbar.') : response.status === 429 ? tr('The service is busy. Please try again shortly.', 'De service is bezet. Probeer het zo opnieuw.', 'Der Dienst ist ausgelastet. Bitte kurz warten und erneut versuchen.') : tr('Rule text could not be checked. Try again or open the official sources below.', 'De regeltekst kon niet worden gecontroleerd. Probeer opnieuw of open de officiële bronnen hieronder.', 'Die Regeltexte konnten nicht geprüft werden. Erneut versuchen oder die amtlichen Quellen unten öffnen.');
         const code = text(data?.error);
-        throw new Error(['weekly_search_limit', 'weekly_quota_unavailable'].includes(code) ? window.planviewAIMessage?.(code) || fallback : code ? code.slice(0, 500) : text(data?.error?.message) ? data.error.message.slice(0, 500) : fallback);
+        throw new Error(['weekly_search_limit', 'weekly_quota_unavailable', 'daily_search_limit', 'daily_quota_unavailable', 'trial_expired', 'daily_ai_budget', 'ai_budget_unavailable'].includes(code) ? window.planviewAIMessage?.(code) || fallback : code ? code.slice(0, 500) : text(data?.error?.message) ? data.error.message.slice(0, 500) : fallback);
       }
       if (!data || typeof data !== 'object' || !['answered', 'matches', 'unavailable'].includes(data.state)) throw new Error(tr('The rule service returned an unexpected result.', 'De regelservice gaf een onverwacht resultaat.', 'Der Regeldienst hat ein unerwartetes Ergebnis geliefert.'));
       if (abortForTimeout.signal.aborted || request !== model.request || key !== model.key || pointKey(currentSelection()?.point) !== key) return;
@@ -282,6 +377,6 @@
       if (request === model.request && key === model.key && pointKey(currentSelection()?.point) === key) { model.loading = false; model.abort = null; paintResults(); if (feedbackOutcome) finishSearchFeedback(feedbackId, feedbackOutcome, feedbackCount); }
     }
   }
-  window.planviewRulesSearch = { render, selectionChanged, cancel: () => { stop(); paintResults(); } };
+  window.planviewRulesSearch = { render, selectionChanged, prepareHeightReview, selectedHeightReviewButton, resultHeightReviewButton, cancel: () => { stop(); paintResults(); } };
   window.addEventListener('planview-language-change', () => render());
 })();

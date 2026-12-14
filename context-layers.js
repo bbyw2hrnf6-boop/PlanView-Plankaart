@@ -18,8 +18,30 @@
   const nationalProtection=[{id:'nature',url:'https://service.pdok.nl/provincies/natuurnetwerk-nederland/wms/v1_0',layers:'PS.ProtectedSite'},{id:'groundwater',url:'https://data.rivm.nl/geo/alo/wms',layers:'rivm_gwb_actueel'}];
   let protectionTiles=null;
   const empty={type:'FeatureCollection',features:[]};
-  const context={data:cache,load};
+  const context={data:cache,load,sourceEvidence};
   window.planviewContext=context;
+  const local=(en,nl,de)=>document.documentElement.lang==='nl'?nl:document.documentElement.lang==='de'?de:en;
+  const day=value=>typeof value==='string'&&/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(value)?value.slice(0,10):local('unknown','onbekend','unbekannt');
+  const imported=value=>local('Imported ','Geïmporteerd ','Import ')+day(value);
+  const observed=value=>local('Observation date ','Waarnemingsdatum ','Aufnahmedatum ')+day(value);
+
+  function sourceEvidence(rows){
+    const observations=new Map();
+    for(const row of rows){
+      if(!row.context)continue;
+      const key=row.key==='insideCamping'?'camping':row.key;
+      const close=Number.isFinite(row.actual)&&Number.isFinite(row.value)&&Math.abs(row.actual-row.value)<=.025000001;
+      if(!observations.has(key)||close)observations.set(key,{...row,close});
+    }
+    if(!observations.size)return '';
+    return '<div class="pv-source-dates">'+[...observations.values()].map(({label,context,close})=>{
+      const dates=[label,observed(context.sourceDate),imported(context.importedAt)].join(' · ');
+      const direct=/^https:\/\/api\.pdok\.nl\/kadaster\/brt-top10nl\/ogc\/v1\/collections\/[a-z_]+\/items\/[a-z0-9._-]+(?:\?f=html)?$/i.test(context.sourceUrl);
+      const url=direct?context.sourceUrl:'https://app.pdok.nl/viewer/';
+      const action=close?local('Within 25 m of your limit. Recheck on PDOK','Binnen 25 m van je grens. Controleer bij PDOK','Abstand zur Grenze höchstens 25 m. Bei PDOK nachprüfen'):local('Check current PDOK data','Controleer actuele PDOK-data','Aktuelle PDOK-Daten prüfen');
+      return `<p>${esc(dates)}<br><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(action)} ↗</a></p>`;
+    }).join('')+'</div>';
+  }
 
   async function load(id){
     if(cache.has(id))return cache.get(id);
@@ -55,10 +77,10 @@
   function card(id,feature){
     const p=feature.properties,type=labels[p.kind]||p.kind||'Mapped area';
     const rows=[p.phase,p.province,p.peilmoment?`Snapshot: ${p.peilmoment}`:null,p.homes!=null?`${p.homes} planned homes`:null,p.studentRooms!=null?`${p.studentRooms} student rooms`:null,
-      p.locationAccuracy,p.sourceDate?`Source geometry date: ${p.sourceDate}`:null].filter(Boolean);
+      p.locationAccuracy,id==='camping'?observed(p.sourceDate):null,imported(cache.get(id)?.metadata?.retrieved)].filter(Boolean);
     const note=id==='camping'?'Mapped site, not permission for accommodation. Check the local plan rules.':
       id==='provincial'?'Nationwide NNN nature network and groundwater protection (RIVM). The additional urban planning boundary is available only for Limburg. Confirm current legal effect in Omgevingsloket.':
-      id==='projects'?'Public LMVW inventory; locations and capacities are indicative, and publication is incomplete. No public project points are available for Fryslân, Gelderland or Noord-Brabant in this snapshot. Project plans may change.':'Indicative development area; check municipal source.';
+      id==='projects'?local('Public project locations and capacities are indicative. Publication is incomplete.','Openbare locaties en aantallen zijn indicatief. De publicatie is onvolledig.','Veröffentlichte Standorte und Kapazitäten sind Richtwerte. Die Veröffentlichung ist unvollständig.'):'Indicative development area; check municipal source.';
     const source=p.sourceUrl&&/^https:\/\//.test(p.sourceUrl)?`<a href="${esc(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">Official source ↗</a>`:'';
     return `<div class="pv-context-popup"><strong>${esc(p.name||type)}</strong><small>${esc(type)} · ${esc(p.municipality||p.source||'Nederland')}</small>${rows.map(row=>`<span>${esc(row)}</span>`).join('')}<p>${esc(note)}</p>${source}<br><a href="${OFFICIAL}" target="_blank" rel="noopener noreferrer">Check current rules ↗</a></div>`;
   }
@@ -77,14 +99,44 @@
     if(!state.map.hasLayer(layer))layer.addTo(state.map);
     showState(id,'visible');
   }
+  function layerCoverage(id,metadata){
+    const all=local('All 12 provinces','Alle 12 provincies','Alle 12 Provinzen');
+    const date=imported(metadata.retrieved);
+    if(id==='camping')return {title:all,lines:['PDOK TOP10NL · '+date,local('Each site has its own observation date.','Elk terrein heeft zijn eigen waarnemingsdatum.','Jedes Gebiet hat ein eigenes Aufnahmedatum.')]};
+    if(id==='provincial')return {title:all+' · NNN / RIVM',lines:[local('Nature network and groundwater protection via live maps.','Natuurnetwerk en grondwaterbescherming via live kaarten.','Naturnetz und Grundwasserschutz über Live-Karten.'),local('Urban boundary only in Limburg','Stedelijke grens alleen in Limburg','Siedlungsgrenze nur für Limburg')+' · '+date]};
+    const counts=metadata.provinceCounts||{};
+    const none=local('No published data in this source','Geen gepubliceerde gegevens in deze bron','Keine veröffentlichten Daten in dieser Quelle');
+    const title=local('Published points by province','Gepubliceerde punten per provincie','Veröffentlichte Punkte je Provinz');
+    const provinces=metadata.provincesExpected||Object.keys(counts);
+    return {title,lines:[
+      ['LMVW',metadata.featureCount,date].filter(v=>v!=null).join(' · '),
+      local('Incomplete inventory. Missing points do not rule out projects.','Onvolledige inventaris. Ontbrekende punten sluiten projecten niet uit.','Unvollständiger Bestand. Fehlende Punkte schließen Vorhaben nicht aus.'),
+      ...provinces.map(name=>name+' · '+(counts[name]===0?none:counts[name]??local('unknown','onbekend','unbekannt')))
+    ]};
+  }
+  function showCoverage(row,id,status){
+    let panel=row.nextElementSibling;
+    if(panel?.dataset?.coverage!==id)panel=null;
+    const metadata=cache.get(id)?.metadata;
+    if(!metadata||!['visible','empty'].includes(status)){panel?.remove();return;}
+    const lang=document.documentElement.lang;
+    if(panel?.lang===lang)return;
+    if(!panel){panel=document.createElement('details');panel.className='pv-layer-coverage';panel.dataset.coverage=id;row.after(panel);}
+    panel.lang=lang;
+    const {title,lines}=layerCoverage(id,metadata);
+    panel.innerHTML=`<summary>${esc(title)}</summary>`+lines.map(line=>`<div>${esc(line)}</div>`).join('');
+  }
   function showState(id,status){
-    const label=document.querySelector(`[data-layer="${id}"]`)?.closest('.layer-row')?.querySelector('.pv-layer-state');
+    const row=document.querySelector(`[data-layer="${id}"]`)?.closest('.layer-row');
+    if(!row)return;
+    showCoverage(row,id,status);
+    const label=row.querySelector('.pv-layer-state');
     if(!label)return;
     const lang=document.documentElement.lang;
     const localized={empty:['No verified data in view','Geen geverifieerde data in beeld','Keine geprüften Daten im Ausschnitt'],loading:['Loading…','Laden…','Lädt…'],error:['Source unavailable','Bron niet beschikbaar','Quelle nicht verfügbar'],visible:['Visible','Zichtbaar','Sichtbar'],off:['Off','Uit','Aus']};
     let text=localized[status][lang==='nl'?1:lang==='de'?2:0];
     if(status==='empty'&&id==='camping'&&(state.perspective?state.perspectiveMap:state.map).getZoom()<10)text=lang==='de'?'Ab Zoom 10':lang==='nl'?'Vanaf zoom 10':'Zoom to level 10';
-    if(status==='empty'&&id==='projects')text=lang==='de'?'Keine öffentlichen Projektpunkte im Ausschnitt':lang==='nl'?'Geen openbare projectpunten in beeld':'No public project locations in view';
+    if(status==='empty'&&id==='projects')text=local('No published data in this source here. Projects may exist.','Hier geen gepubliceerde gegevens in deze bron. Projecten zijn mogelijk.','Hier keine veröffentlichten Daten in dieser Quelle. Vorhaben sind möglich.');
     if(label.textContent!==text)label.textContent=text;label.dataset.state=status==='empty'?'zoom':status;
   }
   function updateAttribution(id,on){const value=attribution[id];if(!value||!state.map?.attributionControl)return;
@@ -123,6 +175,7 @@
       }
       const data=entry.on&&cache.get(entry.id);
       const features=data?visibleFeatures(entry.id,data):[];
+      if(data)showState(entry.id,features.length||entry.id==='provincial'?'visible':'empty');
       if(!sameFeatures(perspectiveDrawn.get(entry.id),features)){perspectiveDrawn.set(entry.id,features);map.getSource(sourceId).setData({type:'FeatureCollection',features});}
     }
   }

@@ -43,3 +43,146 @@ body.services-open::before{content:"";position:fixed;inset:0;background:#081b24a
 .pv-dso-instrument a{font-size:11px;color:var(--mint);font-weight:700;text-decoration:none}.pv-dso-loading{font-size:11px;color:var(--muted)}
 .pv-dso-documents{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.pv-dso-documents summary{cursor:pointer;font-size:11px;font-weight:700;color:var(--mint)}
 .pv-legal-check{display:grid;gap:4px;padding:9px 10px;margin-top:7px;border-radius:7px;background:var(--mint-soft);color:var(--text);font-size:10px;line-height:1.45}.pv-legal-check strong{color:var(--mint)}
+
+/* Keep navigation in one place even when a short tab replaces a long form.
+   The panel owns its scroll position, including while the keyboard is open. */
+@media (max-width:900px) {
+  #services-dialog:not([hidden]) {
+    --settings-pad:clamp(12px,4vw,24px);
+    inset:0 0 auto; transform:none; margin:0; width:100%; max-width:none;
+    height:var(--app-height,100dvh); max-height:none; overflow:hidden;
+    border:0; border-radius:0; box-shadow:none;
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);
+  }
+  #services-dialog #services-form {
+    display:grid; height:100%; padding:0; gap:0;
+    grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr);
+  }
+  #services-form > * { min-width:0; min-height:0; }
+  #services-dialog .services-heading {
+    align-items:center; padding:8px var(--settings-pad); min-height:60px;
+  }
+  #services-dialog .services-heading .eyebrow { display:none; }
+  #services-dialog #services-title {
+    margin:0; font-size:clamp(18px,5vw,22px); line-height:1.2;
+    letter-spacing:-.035em; overflow-wrap:anywhere; text-wrap:balance;
+  }
+  #services-dialog #services-close {
+    flex:none; width:44px; height:44px; border:0; border-radius:50%;
+    background:var(--surface2); color:var(--text); font-size:26px;
+  }
+  #services-dialog .workspace-settings-tabs {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px;
+    margin:0 var(--settings-pad) 10px; padding:4px;
+    border:0; border-radius:14px; background:var(--surface2);
+  }
+  /* The owner has two more tabs. Keep every destination visible in portrait. */
+  #services-dialog .workspace-settings-tabs:has(> :nth-child(4)) {
+    grid-template-columns:repeat(6,minmax(0,1fr));
+  }
+  #services-dialog .workspace-settings-tabs:has(> :nth-child(4)) > button {
+    grid-column:span 2;
+  }
+  #services-dialog .workspace-settings-tabs:has(> :nth-child(4)) > button:nth-child(-n+2) {
+    grid-column:span 3;
+  }
+  #services-dialog .workspace-settings-tabs button {
+    min-width:0; min-height:46px; padding:5px 3px; border-radius:10px;
+    font-size:clamp(13px,3.55vw,15px); line-height:1.25; font-weight:600;
+    overflow-wrap:anywhere; text-wrap:balance; touch-action:manipulation;
+  }
+  #services-dialog .workspace-settings-tabs [aria-selected=true] {
+    background:var(--mint); color:var(--on-accent); box-shadow:none;
+  }
+  #services-dialog [role=tabpanel]:not([hidden]) {
+    overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere;
+    align-content:start; grid-auto-rows:max-content; grid-template-columns:minmax(0,1fr);
+    padding:18px var(--settings-pad) calc(24px + env(safe-area-inset-bottom,0px));
+    scroll-padding-block:16px; border-top:1px solid var(--line);
+  }
+  #services-dialog [role=tabpanel][hidden] { display:none; }
+  #services-form [role=tabpanel] :is(button,input:not([type=checkbox],[type=radio]),select,summary),
+  #services-form .workspace-system-label {
+    min-height:48px; min-width:0; max-width:100%; touch-action:manipulation;
+  }
+  #services-form [role=tabpanel] :is(select,input:not([type=checkbox],[type=radio]),textarea) {
+    width:100%; font-size:16px; border-radius:11px;
+  }
+  #services-dialog #services-form [role=tabpanel] :is(button,summary) {
+    font-size:14px; line-height:1.35; white-space:normal; overflow-wrap:anywhere;
+  }
+  #services-dialog #services-form summary { align-content:center; cursor:pointer; }
+  #services-form :is(button,input,select,summary,a):focus-visible {
+    outline:2px solid var(--mint); outline-offset:2px;
+  }
+  #services-form #workspace-appearance p,
+  #services-form #workspace-connections :is(p,small),
+  #services-form #workspace-monitoring p,
+  #services-form #workspace-test-feedback p { font-size:14px; line-height:1.55; }
+  #services-form :is(.services-row > span,.pv-ai-heading > span) { font-size:13px; }
+  #services-form .services-row { border-radius:14px; padding:14px; }
+  #services-form .services-actions button { padding:10px 12px; border-radius:11px; }
+  #services-form .services-actions .services-save { flex:1 1 100%; margin:0; }
+  #services-form .services-actions .services-subtle { flex:1 1 130px; }
+  #services-form :is(#ai-remove-key,#remove-dso,#remove-rp):enabled { color:var(--pv-danger,#aa443b); }
+  #services-form .services-actions button:disabled { opacity:.55; cursor:default; }
+  #services-form #planview-hosting-status a { display:inline-grid; min-height:44px; align-items:center; color:var(--mint); }
+  #services-form .map-layout-option { gap:14px; border-radius:14px; padding:14px 12px; }
+  #services-form .map-layout-copy { min-width:0; gap:4px; }
+  #services-form .map-layout-copy strong { font-size:16px; }
+  #services-form .map-layout-copy small { font-size:13px; line-height:1.45; }
+  #services-form .map-layout-option:has(:checked) strong::after,
+  #services-form .workspace-theme-choices [aria-pressed=true] > span:last-child::after {
+    content:"✓"; padding-inline-start:6px; color:var(--mint); font-weight:750;
+  }
+  #services-form .workspace-theme-choices { gap:8px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #services-form .workspace-system-label { font-size:14px; gap:12px; }
+  #services-form .workspace-system-label input { width:22px; height:22px; margin:0; flex:none; }
+  #services-form #workspace-language { height:48px; max-width:none; }
+  #services-form #workspace-test-feedback :is(.pv-feedback-list,.pv-rating-list,.pv-feedback-notes,.pv-search-ratings),
+  #services-form #workspace-monitoring :is(.pv-monitor-recent,.pv-monitor-disclosure-content) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  #services-form #workspace-monitoring .pv-monitor-filters { grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); }
+  #services-form #workspace-monitoring .pv-monitor-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #services-form #workspace-monitoring .pv-monitor-pager { flex-wrap:wrap; }
+  #services-form #workspace-monitoring .pv-monitor-table-wrap { min-width:0; overscroll-behavior-x:contain; }
+  #services-form #workspace-test-feedback .pv-feedback-sections button { min-width:0; padding:8px; }
+}
+/* In a short viewport keep both settings navigation and body independently
+   reachable. The narrow rail also leaves space for the on-screen keyboard. */
+@media (min-width:600px) and (max-width:900px) and (max-height:500px) {
+  #services-dialog #services-form {
+    grid-template-columns:clamp(144px,24vw,200px) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr);
+  }
+  #services-dialog .services-heading { grid-column:1/-1; min-height:52px; padding-block:4px; }
+  #services-dialog #services-form .workspace-settings-tabs {
+    display:flex; flex-direction:column; flex-wrap:nowrap; margin:0; border-radius:0;
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px)); overflow:auto; overscroll-behavior:contain;
+  }
+  #services-dialog #services-form .workspace-settings-tabs button {
+    flex:none; text-align:left; font-size:14px; padding-inline:10px;
+  }
+}
+@media (max-width:599px) {
+  body[data-keyboard=open] #services-dialog #services-form .workspace-settings-tabs {
+    display:flex; flex-wrap:nowrap; overflow:auto; overscroll-behavior:contain;
+  }
+  body[data-keyboard=open] #services-dialog #services-form .workspace-settings-tabs button {
+    flex:none; padding-inline:12px;
+  }
+}
+@media (max-width:599px) and (max-height:460px) {
+  #services-dialog #services-form .workspace-settings-tabs { display:flex; flex-wrap:nowrap; overflow:auto; }
+  #services-dialog #services-form .workspace-settings-tabs button { flex:none; padding-inline:12px; }
+}
+@media (max-width:900px) and (prefers-reduced-motion:no-preference) {
+  #services-dialog:not([hidden]) { animation:pv-settings-enter .18s ease-out; }
+  #services-dialog :is(button,.map-layout-option) { transition:background-color .14s,color .14s,border-color .14s; }
+  @keyframes pv-settings-enter { from { opacity:.5; transform:translateY(8px); } }
+}
+
+@media (max-width:370px) and (min-height:461px) {
+  #services-dialog .workspace-settings-tabs:not(:has(> :nth-child(4))) {grid-template-columns:1.13fr 1.08fr 1fr;gap:2px;margin-inline:8px}
+  #services-dialog .workspace-settings-tabs button {font-size:12px;padding-inline:2px;letter-spacing:-.15px;overflow-wrap:normal}
+}

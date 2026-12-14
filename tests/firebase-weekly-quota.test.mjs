@@ -1,34 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {createWeeklyQuotaStore} from '../firebase/functions/weekly-quota.mjs';
+import {createDailyTrialQuotaStore, createWeeklyQuotaStore} from '../firebase/functions/weekly-quota.mjs';
+import {createTrialEnrollment, trialLaunch} from '../firebase/functions/google-trial.mjs';
+import {createGateway} from '../firebase/functions/gateway.mjs';
+import {createMonitoredEngine} from '../firebase/functions/monitored-engine.mjs';
+import {TEST_USER_EMAIL} from '../firebase/functions/login-policy.mjs';
 
-function database() {
-  const rows = new Map();
-  let pending = Promise.resolve(), failure;
-  const snapshot = path => ({exists: rows.has(path), data: () => structuredClone(rows.get(path))});
-  const reference = path => ({path, async get() { if (failure) throw failure; return snapshot(path); }});
-  return {
-    rows,
-    fail(error) { failure = error; },
-    collection: name => ({doc: id => reference(`${name}/${id}`)}),
-    runTransaction(fn) {
-      const result = pending.then(async () => {
-        if (failure) throw failure;
-        const staged = new Map();
-        let writing = false;
-        const value = await fn({
-          async get(ref) { assert.equal(writing, false, 'all reads precede writes'); return snapshot(ref.path); },
-          set(ref, data) { writing = true; staged.set(ref.path, structuredClone(data)); },
-        });
-        for (const [path, data] of staged) rows.set(path, data);
-        return value;
-      });
-      pending = result.catch(() => {});
-      return result;
-    },
-  };
-}
+import {database} from './firebase-quota-fixture.mjs';
 
 const NOW = Date.parse('2026-11-01T12:40:00.000Z');
 const USER = '5hCsyPxNqwcGJa3sqRnfyAuqFQ82';
@@ -162,7 +141,8 @@ test('ledger stores only counts, calendar boundaries, request ids and states', a
   for (const [path, row] of db.rows) {
     assert.equal(path.includes('/../'), false);
     const expected = path.startsWith('planview_weekly_quota/')
-      ? ['periodStart', 'resetsAt', 'used'] : ['periodId', 'requestId', 'state'];
+      ? ['periodStart', 'resetsAt', 'used', 'expiresAt'] : ['periodId', 'requestId', 'state', 'expiresAt'];
+    assert.ok(row.expiresAt instanceof Date);
     assert.deepEqual(Object.keys(row).sort(), expected.sort());
   }
 });
@@ -183,4 +163,143 @@ test('database failures and corrupt counters propagate rather than granting fres
   await assert.rejects(store.reserve(USER, randomUUID()), value => value === error);
   await assert.rejects(store.refund(USER, granted.reservation), value => value === error);
   await assert.rejects(createWeeklyQuotaStore(database(), {now: () => NaN}).status(USER), /invalid_quota_clock/);
+});
+
+test('Google trials reserve five slots under concurrency and reset at Amsterdam midnight',async()=>{
+  const {createDailyTrialQuotaStore}=await import('../firebase/functions/weekly-quota.mjs');
+  let clock=Date.parse('2026-11-28T22:59:59.999Z');
+  const store=createDailyTrialQuotaStore(database(),{now:()=>clock});
+  const results=await Promise.all(Array.from({length:12},()=>store.reserve('googleidentity',randomUUID())));
+  assert.equal(results.filter(value=>value.allowed).length,5);
+  assert.equal((await store.status('googleidentity')).remaining,0);
+  assert.equal((await store.status('anotheridentity')).remaining,5);
+  await store.refund('googleidentity',results.find(value=>value.allowed).reservation);
+  assert.equal((await store.status('googleidentity')).remaining,1);
+  clock++;
+  assert.equal((await store.status('googleidentity')).remaining,5);
+});
+
+test('Google enrollment requires a new account and keeps its original expiry on relink',async()=>{
+  const {createTrialEnrollment,googleSubject,trialLaunch}=await import('../firebase/functions/google-trial.mjs');
+  const token={uid:'newuid',email_verified:true,firebase:{sign_in_provider:'google.com',identities:{'google.com':['12345']}}};
+  const subject=googleSubject(token);
+  assert.match(subject,/^[a-f0-9]{64}$/);
+  assert.equal(googleSubject({...token,email_verified:false}),null);
+  assert.equal(googleSubject({...token,firebase:{sign_in_provider:'password'}}),null);
+  let now=trialLaunch+2000,created=trialLaunch-1;
+  const enrollment=createTrialEnrollment(database(),async()=>({metadata:{creationTime:new Date(created).toISOString()}}),()=>now);
+  assert.equal(await enrollment('old',subject),null);
+  created=trialLaunch+1;
+  const initial=await enrollment('uid',subject);
+  now=Date.parse(initial.endsAt);
+  created=now;
+  assert.deepEqual(await enrollment('recreated',subject),{...initial,expired:true});
+});
+
+function trialGateway() {
+  const db = database(), quotaDb = database();
+  const origin = 'https://fixture.example';
+  const created = trialLaunch + 1000;
+  let clock = created, calls = 0;
+  const google = uid => ({
+    uid, email: uid + '@example.test', email_verified: true,
+    firebase: {sign_in_provider: 'google.com', identities: {'google.com': ['fixture-' + uid]}},
+  });
+  const tokens = {
+    newcomer: google('newcomer'), existing: google('existing'), owner: google('owner'),
+    tester: {uid: 'tester', email: TEST_USER_EMAIL, firebase: {sign_in_provider: 'password'}},
+    password: {uid: 'password', email: 'other@example.test', email_verified: true, firebase: {sign_in_provider: 'password'}},
+    unverified: {...google('unverified'), email_verified: false},
+    unlinked: {...google('unlinked'), firebase: {sign_in_provider: 'google.com', identities: {}}},
+  };
+  const getUser = async uid => ({metadata: {creationTime: new Date(uid === 'existing' ? trialLaunch - 1 : created).toISOString()}});
+  const ownerUid = () => 'owner', testUserUid = () => 'tester', now = () => clock;
+  const engine = createMonitoredEngine({
+    ownerUid, testUserUid, quotaStore: createWeeklyQuotaStore(quotaDb, {now}),
+    dailyQuotaStore: createDailyTrialQuotaStore(quotaDb, {now}),
+    store: {record: async () => {}},
+    fetcher: async () => Response.json({model: 'fixture', usage: {input_tokens: 1, output_tokens: 1}}),
+    engine: async (request, env, user, config, schema, fetcher) => {
+      calls++;
+      if (request.method === 'POST' && (await request.json()).useAI) {
+        await fetcher('https://api.openai.com/v1/responses', {method: 'POST'});
+      }
+      return Response.json({credentialScope: 'shared', canManageKeys: user === ownerUid()});
+    },
+  });
+  const handler = createGateway({
+    verifyToken: async id => tokens[id], allowedEmails: () => tokens.owner.email, ownerUid, testUserUid,
+    enrollTrial: createTrialEnrollment(db, getUser, now), origins: new Set([origin]), engine, environment: () => ({}),
+  });
+  async function call(role, path = '/api/status', method = 'GET', useAI = false) {
+    const headers = {origin, authorization: 'Bearer ' + role, 'content-type': 'application/json'};
+    const req = {method, path, get: key => headers[key], rawBody: Buffer.from(JSON.stringify({useAI}))};
+    const response = {
+      statusCode: 200, set() { return this; }, type() { return this; },
+      status(code) { this.statusCode = code; return this; },
+      json(body) { return {status: this.statusCode, body}; },
+      send(body) { return this.json(JSON.parse(body)); },
+    };
+    return handler(req, response);
+  }
+  return {call, db, quotaDb, created, setClock(value) {clock = value;}, get calls() {return calls;}};
+}
+
+test('the same gateway gives a Google trial five daily searches, the tester 150 weekly, and the owner unlimited access', async () => {
+  const h = trialGateway();
+  const paid = ['/api/interpret', '/api/ai/test', '/api/rules/search', '/api/permits/search'];
+  const trial = await h.call('newcomer');
+  assert.equal(trial.body.accountType, 'google-trial');
+  assert.equal(trial.body.canManageKeys, false);
+  assert.equal(Date.parse(trial.body.trialEndsAt), h.created + 30 * 86_400_000);
+  assert.equal((await h.call('owner')).body.canManageKeys, true);
+  assert.equal((await h.call('tester')).body.accountType, 'test-user');
+  assert.equal((await h.call('tester')).body.trialEndsAt, undefined);
+  assert.equal((await h.call('newcomer', paid[0], 'POST', false)).status, 200);
+  for (let i = 0; i < 5; i++) assert.equal((await h.call('newcomer', paid[i % paid.length], 'POST', true)).status, 200);
+  const before = h.calls;
+  for (const path of paid) {
+    const denied = await h.call('newcomer', path, 'POST', true);
+    assert.equal(denied.status, 429);
+    assert.equal(denied.body.error, 'daily_search_limit');
+    assert.equal(denied.body.quota.remaining, 0);
+  }
+  assert.equal(h.calls, before);
+  assert.equal((await h.call('newcomer', '/api/permits/point', 'POST')).status, 200);
+  assert.equal((await h.call('newcomer', '/api/quota')).body.limit, 5);
+  assert.equal((await h.call('tester', '/api/quota')).body.remaining, 150);
+  assert.equal((await h.call('tester', paid[0], 'POST', true)).status, 200);
+  assert.equal((await h.call('tester', '/api/quota')).body.remaining, 149);
+  assert.equal((await h.call('owner', paid[0], 'POST', true)).status, 200);
+  assert.deepEqual((await h.call('owner', '/api/quota')).body, {limited: false});
+});
+
+test('trial expires at the exact server instant for free and paid calls, with independent access for existing roles', async () => {
+  const h = trialGateway();
+  const endsAt = (await h.call('newcomer')).body.trialEndsAt;
+  h.setClock(Date.parse(endsAt) - 1);
+  assert.equal((await h.call('newcomer')).status, 200);
+  h.setClock(Date.parse(endsAt));
+  const before = h.calls;
+  for (const [path, method] of [['/api/status','GET'], ['/api/quota','GET'], ['/api/permits/point','POST'], ['/api/interpret','POST']]) {
+    assert.deepEqual(await h.call('newcomer', path, method), {status: 402, body: {error: 'trial_expired', endsAt}});
+  }
+  assert.equal(h.calls, before);
+  for (const who of ['owner', 'tester']) assert.equal((await h.call(who)).status, 200);
+});
+
+test('provider checks, creation cutoff and unavailable trial storage return explicit server errors', async () => {
+  const h = trialGateway();
+  for (const who of ['existing','password','unverified','unlinked']) {
+    assert.deepEqual(await h.call(who), {status: 403, body: {error: 'account_not_allowed'}});
+  }
+  assert.equal(h.calls, 0);
+  h.quotaDb.fail(Error('fixture unavailable'));
+  for (const [path, method] of [['/api/quota','GET'], ['/api/interpret','POST']]) {
+    assert.deepEqual(await h.call('newcomer', path, method), {status: 503, body: {error: 'daily_quota_unavailable'}});
+  }
+  assert.equal(h.calls, 0);
+  h.db.fail(Error('fixture unavailable'));
+  assert.deepEqual(await h.call('newcomer'), {status: 503, body: {error: 'service_unavailable'}});
+  assert.equal((await h.call('owner')).status, 200);
 });

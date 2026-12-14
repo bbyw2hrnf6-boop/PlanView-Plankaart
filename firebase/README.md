@@ -1,6 +1,6 @@
 # Planview auf Firebase
 
-Stand: 1. November 2026. Verbindlicher Quellcode ist dieser Git-Checkout `InteractiveMap/app`, verbunden mit `https://github.com/bbyw2hrnf6-boop/PlanView-Plankaart`. Der GitHub-Repository-Stamm ist **app/**, nicht der äußere Ordner InteractiveMap. Das frühere lokale Verzeichnis `Documents/PlanView Plankaart` wird nicht neu angelegt.
+Dokumentation vom 14. Dezember 2026. Das Datum bezeichnet den Quellstand. Für die laufende Version gilt der geprüfte Auslieferungsbeleg. Verbindlicher Quellcode ist dieser Git-Checkout `InteractiveMap/app`, verbunden mit `https://github.com/bbyw2hrnf6-boop/PlanView-Plankaart`. Der GitHub-Repository-Stamm ist **app/**, nicht der äußere Ordner InteractiveMap. Das frühere lokale Verzeichnis `Documents/PlanView Plankaart` wird nicht neu angelegt.
 
 ## Eingerichtet und veröffentlicht
 
@@ -8,10 +8,16 @@ Stand: 1. November 2026. Verbindlicher Quellcode ist dieser Git-Checkout `Intera
 - Projektkonsole: https://console.firebase.google.com/project/planview-ecf9b/overview
 - Live-Adresse: **https://planview-ecf9b.web.app/**. Hosting und geschützte API sind seit 1. November 2026 veröffentlicht; TestUser02 wurde auf der echten Seite erfolgreich angemeldet. Anonyme API-Aufrufe liefern 401, fremde Ursprünge 403.
 - Hosting, Node.js-22-Function `planviewApi` in `europe-west1`, Google-Anmeldung, Test-Passwortlogin und Firestore-Anbindung eingerichtet. Läuft unabhängig vom lokalen Mac.
-- Backend-Zugriff für das verifizierte Google-Konto **hirsch.danny@gmx.de** sowie den separat eingerichteten Testzugang **TestUser02**, sobald seine konkrete UID konfiguriert ist. Die öffentliche Hosting-Adresse liefert die Anmeldeseite sowie öffentliche Karten-/App-Dateien; sensible APIs sind unabhängig davon geschützt. Hosting allein ist keine Zugriffssperre für die statischen Dateien.
+- Die API prüft die Besitzerkennung, die beiden fest zugeordneten Passwort-Testkonten und berechtigte verifizierte Google-Konten in der 30-tägigen Probezeit. Öffentliche Karten- und App-Dateien sind ohne Anmeldung abrufbar. Die API selbst verlangt eine gültige Sitzung.
 - API-Schlüssel werden **zentral vom Besitzer verwaltet**: AES-GCM-verschlüsselt in Firestore. Das verifizierte Besitzerkonto speichert/ändert sie in Settings → Connections. TestUser02 verwendet diese serverseitige Verbindung mit und darf die Schlüssel weder auslesen noch ändern. Der separate Hauptschlüssel liegt in Google Secret Manager und wird nur der Function bereitgestellt. Firestore-Regeln verbieten sämtliche direkten Browserzugriffe, auch auf verschlüsselte Schlüssel.
 - GitHub-Actions-Datei `.github/workflows/firebase-deploy.yml` vorbereitet. Anmeldung bei Google erfolgt über kurzlebige OIDC-Tokens, ohne heruntergeladene Service-Account-Schlüsseldatei und ohne OpenAI-/DSO-Keys in GitHub.
 - Lokale App, bestehende Sites-Veröffentlichung, alte Keys und Git-Historie bleiben erhalten. Firebase übernimmt den aktuellen kanonischen App-Code beim Bauen. Keys aus dem Mac oder der alten Sites-Datenbank werden nicht migriert; später in Firebase erneut eingeben.
+
+## Suchmodell als Besitzer wechseln
+
+Unter **Einstellungen → Verbindungen → KI-Suche** wählt der angemeldete Besitzer das Modell und die Reasoning-Stufe für das Firebase-Backend. Zur Auswahl stehen GPT-6 Luna, GPT-6.1 Sol und GPT-6.2 Sol mit Low, Medium oder High. Bis zur ersten gespeicherten Auswahl verwendet das Backend Luna High. Nach dem Speichern verwenden neue KI-Suchen aller zugelassenen Nutzer das gewählte Modell. Das gilt auch für Regelantworten und für die Interpretation und Beantwortung von Bauantragsfragen. Ein neues Deployment oder die erneute Eingabe eines API-Schlüssels ist für den Wechsel nicht erforderlich.
+
+Die Auswahl wird in Firestore gespeichert. Speichern löst keine Modellanfrage aus. **Verbindung prüfen** sendet eine kleine, kostenpflichtige Anfrage mit dem ausgewählten Modell. Für einen Qualitätsvergleich dieselben Fragen mit identischem Kartenausschnitt verwenden und erkannte Kriterien, belegte Aussagen, offene Fragen, Laufzeit und geschätzte Kosten vergleichen.
 
 ## 1. Abrechnung und Anmeldung in Firebase
 
@@ -97,8 +103,8 @@ Die App verwendet für längere API-Anfragen den authentifizierten direkten HTTP
 3. Als Besitzer in Einstellungen → Verbindungen den zentralen OpenAI-API-Key eintragen, speichern und Verbindung testen. Der Besitzer gibt ihn selbst ein; keine Keys im Chat oder Projekt hinterlegen.
 4. Als Besitzer den zentralen DSO-Key für aktuelle DSO-Regeltexte und optional den **separaten RP-V4-Key** für Metadaten des ausgewählten IMRO-Plans eintragen. Optionalen Routing-Key über die bestehende Routen-/Vergleichsverbindung hinterlegen. Diese Verbindungen gelten für alle ausdrücklich freigegebenen Konten.
 5. Grundstück anklicken: nur Grundstück markieren; bekannte Adresse im Kopf und Bauantragsverlauf prüfen. Eine KI-Frage und eine Regeltextfrage testen.
-6. In zweitem Browser mit anderem Konto prüfen: Backend-Zugriff muss abgewiesen werden. Fremde Konten nutzen nicht deinen OpenAI-Key.
-7. TestUser02 auf einem anderen Gerät anmelden: die zentralen Verbindungen sollen bereitstehen, ohne sichtbare Eingabe-/Änderungsfelder. Nicht freigegebene Konten bleiben ausgeschlossen. Nutzungslimits gelten weiterhin pro Nutzer. Notizen/Merkliste bleiben derzeit im jeweiligen Browser; keine automatische gemeinsame Falldatenbank.
+6. Ohne Anmeldung HTTP 401 prüfen. Ein berechtigtes neues Google-Konto erhält 30 Tage Probezugang mit fünf KI-Suchen pro Tag. Ein abgelaufenes Konto erhält HTTP 402, ein unberechtigtes Konto HTTP 403. Bei keinem dieser drei Fehler darf eine Modellanfrage starten.
+7. TestUser02 und testuser03 getrennt prüfen. Beide dürfen die zentralen Verbindungen verwenden. Nur der Besitzer darf Schlüssel verwalten. Beim Kontowechsel bleiben Fälle, Vergleich und Suchverlauf getrennt. Die lokale Ablage ist nicht verschlüsselt. Ältere Daten ohne Kontozuordnung übernimmt nur der bestätigte Besitzer in einen leeren Arbeitsbereich.
 
 PDOK und KOOP brauchen hierfür keinen neuen Anbieter-Key. Die lokale Codex-Anmeldung sowie die macOS-PDFKit-/Vision-OCR stehen in Firebase nicht zur Verfügung. Die Cloud-Bauantragssuche nutzt veröffentlichte Bekanntmachungstexte und kennzeichnet ungelesene Anlagen. Eine vollständige serverseitige PDF-/OCR-Pipeline ist ein eigenes Folgeprojekt; Firebase allein aktiviert sie nicht.
 
@@ -110,15 +116,14 @@ Der im Browser sichtbare Firebase-Web-Konfigurationswert `apiKey` ist eine öffe
 
 ### App-eigener Testzugang ohne Postfach
 
-Die Anmeldeseite bietet zusätzlich **TestUser02 + Passwort**. Das Konto wird von Firebase Authentication verwaltet und funktioniert geräteübergreifend; es ist kein nur im Browser gespeichertes Konto. Ein echtes E-Mail-Postfach oder Google-Konto ist nicht nötig. Firebase E-Mail/Passwort verlangt intern eine E-Mail-förmige Kennung: `testuser02@planview-ecf9b.invalid`. Die reservierte `.invalid`-Adresse dient ausschließlich dieser internen Zuordnung. Auf der Website wird nur der Benutzername eingegeben.
+In der Anmeldemaske stehen **TestUser02** und **testuser03** zur Auswahl. Beide verwenden Firebase Authentication mit einem jeweils eigenen Passwort.
 
-1. Firebase Authentication → Anmeldemethode → **E-Mail-Adresse/Passwort** aktivieren; **E-Mail-Link** bleibt aus.
-2. Unter Nutzer → Nutzer hinzufügen die interne Kennung eintragen. Der Eigentümer setzt und bestätigt das Passwort selbst direkt bei Firebase. Niemals in Chat, Quellcode, Deployment-Parameter oder Git eintragen.
-3. Die von Firebase erzeugte **UID** dieses Kontos als `PLANVIEW_TEST_USER_UID` in `firebase/deployment-settings.json` eintragen und Frontend/Function gemeinsam deployen. Die UID ist eine öffentliche Kontokennung, kein Passwort. Ein leerer Wert deaktiviert den Testzugriff.
-4. Das Backend akzeptiert nur genau diese UID, die interne Kennung und den verifizierten Firebase-Anbieter `password`. Andere unbestätigte E-Mail-Konten erhalten keine Ausnahme. Der allgemeine Zugriff für das Besitzerkonto verlangt weiterhin eine bestätigte E-Mail.
-5. TestUser02 verwendet die zentral vom Besitzer gespeicherten Verbindungen. Die Schlüsselwerte bleiben ausschließlich auf dem Server. Die API verweigert dem Testnutzer das Ändern oder Löschen der Keys, auch bei direkten API-Aufrufen. Abrechnung der Anbieter läuft über die zentralen Keys; Nutzungslimits bleiben pro Nutzer getrennt.
+| Sichtbarer Benutzername | Interne Login-Kennung | UID-Parameter |
+| --- | --- | --- |
+| TestUser02 | `testuser02@planview-ecf9b.invalid` | `PLANVIEW_TEST_USER_UID` |
+| testuser03 | `testuser03@planview-ecf9b.invalid` | `PLANVIEW_TEST_USER_03_UID` |
 
-Für den Freund genügt die Live-Adresse, der Benutzername **TestUser02** und das vom Eigentümer gesetzte Passwort. Kein Firebase-Konsolenzugang und kein eigenes Postfach erforderlich. Die gewünschten Anbieter-Keys einmal als Besitzer zentral speichern; sie müssen dem Freund nicht separat geschickt werden.
+Für jedes Konto muss der konfigurierte Firebase-UID zur festen internen Kennung und zum Anmeldeanbieter `password` passen. Die reservierten Adressen erfordern kein Postfach. Der Besitzer legt das Passwort in Firebase Authentication fest und gibt der Testperson die Live-Adresse, den sichtbaren Benutzernamen und ihr eigenes Passwort. Beide erhalten die zentralen Verbindungen, eine getrennte Wochenquote und eindeutig zugeordnetes Feedback. Schlüsselverwaltung und Admin-Auswertungen sind dem Besitzer vorbehalten. Ein leerer UID-Parameter deaktiviert die Freigabe des betreffenden Kontos.
 
 Die zentrale Zuordnung wird ausschließlich durch `PLANVIEW_CREDENTIAL_OWNER_UID` festgelegt: `fRosTqQICMhB0TW2UfqkC082xGH2`, das verifizierte Google-Konto `hirsch.danny@gmx.de`. Eine vom Browser übermittelte Besitzerkennung wird nicht akzeptiert. Credentials bleiben unter dieser Besitzeridentität mit AES-GCM gebunden. Vorhandene frühere Nutzer-Keys werden weder gelesen noch migriert oder gelöscht; im zentralen Modus verwendet das Backend die Besitzer-Verbindungen. Ein leerer Parameter stellt den bisherigen getrennten Kontomodus wieder her. Dieser Parameter ist keine API-Geheimnisdatei. Änderungen an den zentralen Key-Werten über die App brauchen kein neues Deployment.
 
@@ -138,17 +143,17 @@ Die Kostenrechnung verwendet den datierten Preiskatalog in `firebase/functions/r
 
 Private Firestore-Sammlungen `planview_monitor_events`, `planview_monitor_daily` und `planview_monitor_meta` enthalten ausschließlich erlaubte Metadaten und feste Nutzerbezeichnungen. Prompt-/Antworttexte, Adressen, Koordinaten, API-Keys, Header, rohe Fehlertexte und Firebase-Nutzerkennungen werden nicht hineingeschrieben. Ereignis und Tages-/Nutzersummen werden atomar und gegen doppelte Ereignis-IDs gesichert gespeichert. Die letzten 100 Einzelereignisse sind begrenzt; die Tages-/Nutzersummen bleiben vollständig. CSV exportiert genau diese Metadaten und vollständige Summen. Direkte Browserzugriffe bleiben durch die vorhandenen Firestore-Regeln gesperrt.
 
-Die Erfassung beginnt mit den ersten Aufrufen nach Veröffentlichung; ältere Nutzung wird nicht rekonstruiert. Es gibt kein Polling, keine Automation und keine Lösch-/TTL-Richtlinie. Die Ansicht ist auf 14 Tage begrenzt; das ist keine automatische Speicherlöschung. Ein Logging-Fehler ersetzt kein erfolgreiches Suchergebnis; er erzeugt nur eine feste Diagnose `planview_monitor_write_failed`. Abbrüche vor Abschluss oder fehlende Provider-Nutzungsdaten können die Erfassung unvollständig lassen. Das Monitoring selbst benötigt zusätzliche Firestore-Lese-/Schreibvorgänge. Der Preiskatalog muss bei Tarifänderungen bewusst aktualisiert werden.
+Die Ansicht zeigt 14 Tage. Die [Betriebsregeln](functions/OPERATIONS.md) beschreiben die separaten Fristen und die Freigabe der automatischen Löschung. Neue Datensätze erhalten Ablaufzeiten. Erst eine aktivierte Firestore-Richtlinie löscht sie. Ein fehlgeschlagener Protokolleintrag ändert kein Suchergebnis. Ausfälle und fehlende Nutzungsdaten können die Auswertung unvollständig machen. Den Preiskatalog bei Tarifänderungen aktualisieren.
 
-## 7. Wochenlimit für TestUser02
+## 7. Wochenlimit pro Testkonto
 
-Nur die fest konfigurierte Testnutzer-UID erhält **150 KI-Suchanfragen pro Kalenderwoche**. Die Besitzer-UID bleibt unbegrenzt. Eine Woche beginnt montags um 00:00 Uhr in `Europe/Amsterdam`; Sommer-/Winterzeit wird berücksichtigt. Das Limit gilt geräteübergreifend und wird im Backend über Firestore-Transaktionen durchgesetzt. Browserdaten zu löschen oder die Anzeige zu umgehen setzt es nicht zurück.
+Jedes der beiden fest zugeordneten Testkonten erhält **150 KI-Suchanfragen pro Kalenderwoche**. Der Besitzer hat kein persönliches Wochenlimit. Das gemeinsame geschätzte KI-Budget von 5 USD je Amsterdamer Kalendertag gilt für alle Konten. Eine Woche beginnt montags um 00:00 Uhr in `Europe/Amsterdam`; Sommer-/Winterzeit wird berücksichtigt. Das Limit gilt geräteübergreifend und wird im Backend über Firestore-Transaktionen durchgesetzt. Browserdaten zu löschen oder die Anzeige zu umgehen setzt es nicht zurück.
 
 Gezählt werden abgeschickte Anfragen an `/api/interpret`, `/api/rules/search`, `/api/permits/search` sowie der KI-Verbindungstest `/api/ai/test`, sobald mindestens ein OpenAI-Aufruf versucht wurde. Eine Bauantragsfrage mit Intent- und Antwort-Aufruf zählt als **eine Suche**, im Monitoring aber als **zwei KI-Prompts**. Kartenklicks, Adresssuche, Bauantragshistorie, DSO-Verweise, RP-Metadaten und Suchversuche ohne KI-Aufruf verbrauchen keine Wochenplätze. Ein fehlgeschlagener OpenAI-Aufruf zählt, weil der Anbieter ihn möglicherweise berechnet. Die bestehenden kurzfristigen Anfragelimits gelten zusätzlich.
 
 Der Server reserviert vor jeder möglichen KI-Suche atomar einen Platz und gibt ihn bei null OpenAI-Versuchen zurück. Gleichzeitige Anfragen überschreiten die 150 Plätze nicht. Bei Ausfall der Quota-Datenbank beginnt keine weitere kostenpflichtige Suche; ein abgebrochener Prozess oder fehlgeschlagener Rückerstattungs-Schreibvorgang behält den reservierten Platz vorsichtshalber bei. Bei ausgeschöpftem Limit folgt HTTP 429 mit `weekly_search_limit`. Das ist ein Suchanfragenlimit und kein fester Geldbetrag oder OpenAI-Rechnungslimit.
 
-Eine kleine Anzeige oben rechts in der Kopfzeile zeigt dem Testnutzer die übrigen Plätze und per Aufklappen den Rücksetzzeitpunkt. Bei null Plätzen verweist sie an den Besitzer. `GET /api/quota` liefert ausschließlich das Kontingent des authentifizierten Nutzers; es gibt keine öffentliche Zurücksetzen-/Erhöhen-Schnittstelle. Die privaten Sammlungen `planview_weekly_quota` und `planview_weekly_reservations` enthalten nur gehashte Nutzerkennungen, Kalendergrenzen, Zähler und zufällige Reservierungskennungen, keine Suchtexte oder Keys. Bestehende Browserregeln verweigern direkten Zugriff. Es werden weder neue IAM-Rechte noch eine Automation oder Löschrichtlinie eingerichtet.
+Eine kleine Anzeige oben rechts in der Kopfzeile zeigt dem Testnutzer die übrigen Plätze und per Aufklappen den Rücksetzzeitpunkt. Bei null Plätzen verweist sie an den Besitzer. `GET /api/quota` liefert ausschließlich das Kontingent des authentifizierten Nutzers; es gibt keine öffentliche Zurücksetzen-/Erhöhen-Schnittstelle. Die privaten Sammlungen `planview_weekly_quota` und `planview_weekly_reservations` enthalten nur gehashte Nutzerkennungen, Kalendergrenzen, Zähler und zufällige Reservierungskennungen, keine Suchtexte oder Keys. Bestehende Browserregeln verweigern direkten Zugriff. Die Ablaufzeiten stehen in den [Betriebsregeln](functions/OPERATIONS.md).
 
 ## 8. Feedback vom Testnutzer
 
@@ -160,7 +165,7 @@ Der Besitzer findet die Notizen unter **Einstellungen → Testnutzer-Feedback**,
 
 `POST /api/feedback` erlaubt nur die fest konfigurierte Testnutzer-UID. `GET /api/admin/feedback` und die Kategorienänderung per `POST /api/admin/feedback` verlangen serverseitig die bestehende Besitzer-UID. Der Client kann keine fremde Nutzerkennung übermitteln. Firestore-Sammlungen `planview_test_feedback`, `planview_feedback_submissions` und `planview_feedback_limits` bleiben für direkte Browserzugriffe gesperrt. Der Inhalt ist über die App nur für den Besitzer lesbar; es werden keine zusätzlichen Konten oder IAM-Rechte freigegeben.
 
-Jeder bewusste Sendevorgang erhält eine zufällige Kennung. Wiederholungen derselben Notiz nach einem Verbindungsfehler speichern sie atomar nur einmal; geänderte Inhalte brauchen eine neue Kennung. Ein eigener Schutz begrenzt neue Notizen auf 20 pro rollierender Stunde und zählt Wiederholungen nicht nochmals. Das Feedback bleibt außerhalb des KI-Metadatenprotokolls und des Wochenlimits. Es gibt keine automatische Benachrichtigung, KI-Kategorisierung, Löschrichtlinie oder wiederkehrende Automation.
+Jeder bewusste Sendevorgang erhält eine zufällige Kennung. Wiederholungen derselben Notiz nach einem Verbindungsfehler speichern sie atomar nur einmal; geänderte Inhalte brauchen eine neue Kennung. Ein eigener Schutz begrenzt neue Notizen auf 20 pro rollierender Stunde und zählt Wiederholungen nicht nochmals. Das Feedback bleibt außerhalb des KI-Metadatenprotokolls und des Wochenlimits. Die [Betriebsregeln](functions/OPERATIONS.md) nennen die Fristen für Feedback und zugehörige Belege.
 
 ### Bewertungen einzelner Suchen
 
@@ -170,7 +175,7 @@ Die Standortsuche bietet die Bewertung erst nach der tatsächlichen Kriterienpr�
 
 Der Admin findet unter Einstellungen → Testnutzer-Feedback die getrennten Bereiche „Allgemeine Hinweise“ und „Suchbewertungen“. Bewertungen zeigen Zufriedenheit, Suchart, Datum und die gegebenenfalls geschriebene Begründung. Ergebnisstatus, Ergebniszahl und eine zufällige Suchreferenz sind aufklappbar. Der Zufriedenheitsfilter gilt für die geladenen Einträge; jeweils 50 weitere Bewertungen lassen sich nachladen. Kategorien und Entwürfe der allgemeinen Notizen bleiben beim Wechsel erhalten.
 
-POST /api/search-feedback erlaubt ausschließlich die fest konfigurierte Testnutzer-UID. GET /api/admin/search-feedback verlangt die bestehende Besitzer-UID. Pro Suchreferenz wird eine endgültige Bewertung gespeichert; exakte Wiederholungen derselben Sendung liefern denselben Beleg zurück. Ein eigenes Limit von 60 Bewertungen pro Stunde schützt die Ablage. Bewertungen verbrauchen kein KI-Suchkontingent und erzeugen weder KI-Aufrufe noch normale Monitoring-Ereignisse. Die privaten Firestore-Sammlungen planview_search_feedback, planview_search_feedback_submissions, planview_search_feedback_searches und planview_search_feedback_limits nutzen die vorhandenen Rechte und gesperrten Browserregeln. Automatische Such-/Antworttexte, Adressen oder Quelleninhalte werden nicht gespeichert; die Begründung ist bewusst eingegebener Feedbacktext. Keine neue IAM-Freigabe, kein neuer Index und keine Automation.
+POST /api/search-feedback erlaubt beide fest zugeordneten Testkonten. GET /api/admin/search-feedback verlangt die bestehende Besitzer-UID. Pro Suchreferenz wird eine endgültige Bewertung gespeichert; exakte Wiederholungen derselben Sendung liefern denselben Beleg zurück. Ein eigenes Limit von 60 Bewertungen pro Stunde schützt die Ablage. Bewertungen verbrauchen kein KI-Suchkontingent und erzeugen weder KI-Aufrufe noch normale Monitoring-Ereignisse. Die privaten Firestore-Sammlungen planview_search_feedback, planview_search_feedback_submissions, planview_search_feedback_searches und planview_search_feedback_limits nutzen die vorhandenen Rechte und gesperrten Browserregeln. Automatische Such-/Antworttexte, Adressen oder Quelleninhalte werden nicht gespeichert; die Begründung ist bewusst eingegebener Feedbacktext. Die automatische Löschung erfordert eine getrennte Freigabe.
 
 ## 9. Konto und Profil in der Kopfzeile
 
@@ -178,7 +183,13 @@ Die Firebase-Kopfzeile enthält rechts das angemeldete Konto mit Avatar, Name un
 
 Kontingent und Feedback werden in eigene Header-Plätze eingebunden. Es gibt keine dauerhaft über der Karte liegende Konto-/Abmelde-/Feedback-Leiste mehr. Die Kopfzeile bleibt im normalen Seitenlayout: ab 1680 Pixeln einzeilig, auf mittleren Desktopbreiten zweizeilig und auf Mobilgeräten dreizeilig. Suche, Sprache, Einstellungen und die bestehende mobile Navigation bleiben erreichbar. Aufgeklappte Menüs erscheinen nur bei bewusster Bedienung und schließen per Außenklick oder Escape. Änderungen betreffen nur den Firebase-Build; lokale Anmeldung, Firestore-Daten und Backend-Rechte bleiben erhalten.
 
-## 10. GitHub automatisch deployen
+## 10. GitHub und Firebase prüfen
+
+Der Workflow prüft Pull Requests nach main sowie Pushes auf main und auf Prüfbranches mit dem Präfix `planview-audit-`. Der Prüfjob hat lediglich Lesezugriff. Chromium nutzt je einen frischen Browserkontext in 390 und 1440 Pixel Breite für Besitzer, Testkonto, aktive und abgelaufene Probezeit sowie abgemeldeten Zustand. Nur die Anmeldung und Netzantworten werden dabei simuliert. Die serverseitige Berechtigungsprüfung besitzt eigene Tests.
+
+Ein zweiter Checkout auf main baut dieselbe Version vor dem Upload neu. Die erforderliche Projektkennung lautet `planview-ecf9b`. Eine Freigabe darf nur aus main mit eingerichteter Workload Identity erfolgen. Nach dem Upload vergleicht `tools/verify_firebase_live.py` Startseite, Anmeldepaket, Laufzeitdaten und Manifest, die API-Kennung im HTTP-401-Ergebnis und den Inhalt des aktiven Firestore-Regelsatzes. Dafür benötigt das vorhandene Deployment-Konto Lesezugriff auf Releases und Regelsätze. Die Indexdatei ist separat versioniert. Die Indexbereitstellung muss in Firebase abgeschlossen sein. Ein echter Browser öffnet danach die gehostete Anmeldeseite bei beiden Breiten ohne Anmeldedaten zu übermitteln. Der Workflow archiviert den Beleg erst nach diesen Schritten.
+
+Siehe [Prüfung und Rückweg](../docs/AUDIT-20261214.md) für die lokale Kopie und das getrennte Freigabeverfahren.
 
 GitHub Desktop ist wieder mit `/Users/uhorizon/Documents/ChatGPT/InteractiveMap/app` verbunden. Remote ist `bbyw2hrnf6-boop/PlanView-Plankaart`, Branch `main`. Nicht das äußere InteractiveMap-Repository und nicht `deploy/site` veröffentlichen. Vorhandene lokale Änderungen und acht ältere, noch nicht gepushte Commits sind erhalten; Änderungen vor einem Commit prüfen. Ein großer alter Veröffentlichungs-TAR unter maintenance bleibt lokal und wird ignoriert.
 
@@ -225,3 +236,9 @@ Lokaler Start bleibt der vorhandene Launcher auf http://127.0.0.1:4174/. Die Fir
 
 ### Reproduzierbare Parameter
 `firebase/deployment-settings.json` enthält die öffentliche API-Freigabeliste, die konkrete Testnutzer-UID, die Besitzer-UID für zentrale Keys und zusätzliche erlaubte Ursprünge. `prepare` erzeugt daraus die ignorierte `.env.planview-ecf9b` mit ausschließlich diesen vier nicht geheimen Werten. Anbieter-Keys gehören dort nicht hinein. Die Firebase-Tokenprüfung validiert Signatur, Ablauf, Aussteller und Zielprojekt sowie gesperrte/widerrufene Sitzungen. Die serverseitige Kontofreigabe wird bei jedem API-Aufruf geprüft.
+
+## Öffentliche Google-Testphase
+
+Neue von Firebase verifizierte Google-Konten starten mit ihrer Kontoerstellung eine 30-tägige Testphase. Der feste Einführungszeitpunkt liegt am 26. November 2026 um 13:05:13 UTC. Eine serverseitige Firestore-Zuordnung zur Google-Identität bewahrt das ursprüngliche Ende bei erneut verknüpften Konten. Frühere, unfreigegebene Konten erhalten keinen rückwirkenden Zugang. Die bisherigen expliziten Freigaben bleiben erhalten.
+
+Fünf KI-Suchen pro Kalendertag in Europe/Amsterdam stehen jedem Probezugang insgesamt für Standortsuche, Regel- und Bauantragsfragen sowie KI-Verbindungstests zur Verfügung. Eine Anfrage mit mehreren Modellaufrufen verbraucht einen Platz. Öffentliche Karten- und Quellenabfragen zählen nicht. Die API reserviert Plätze transaktional und gibt sie bei null Modellversuchen zurück. Nach Fristablauf antwortet sie mit HTTP 402 und der Browser zeigt das Ende der Testphase an. Die Bezahlfunktion ist angekündigt und deaktiviert. Administrator und bestehender Passwort-Testnutzer sind von der Testphase ausgenommen. Für den Passwort-Testnutzer gilt weiterhin sein separates Wochenkontingent.

@@ -4,9 +4,54 @@ const canonical=process.env.PLANVIEW_SOURCE||path.resolve(__dirname,'..');
 const fields=new Map(),element=id=>{if(!fields.has(id))fields.set(id,{value:'',innerHTML:'',textContent:'',querySelector:()=>null});return fields.get(id);};
 const ctx=vm.createContext({document:{getElementById:element,querySelectorAll:()=>[],documentElement:{lang:'en'}},window:{addEventListener:()=>{},PlanViewSearchCore:core},L:{latLngBounds:corners=>({corners})},console,Map,Set,URLSearchParams});
 vm.runInContext(fs.readFileSync(path.join(canonical,'app.js'),'utf8')+'\n globalThis.g={state,inNetherlands};',ctx);
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../smart-search.js'),'utf8').replace(/\}\)\(\);\s*$/, 'globalThis.search={completeInterpretation,normalize,loadContext,candidatePoints,selectedScope,advanced};})();'),ctx);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../smart-search.js'),'utf8').replace(/\}\)\(\);\s*$/, 'globalThis.search={localInterpret,completeInterpretation,normalize,loadContext,candidatePoints,candidateAtPoint,needsPlanAtPoint,checkParcelDistances,scoreResult,selectedScope,advanced};})();'),ctx);
 ctx.g.state.region=JSON.parse(fs.readFileSync(path.join(canonical,'netherlands.json'),'utf8'));
 const bound={getWest:()=>5.1,getEast:()=>5.12,getSouth:()=>52.08,getNorth:()=>52.1,contains:p=>{const lat=p.lat??p[0],lng=p.lng??p[1];return lat>=52.08&&lat<=52.1&&lng>=5.1&&lng<=5.12;}};
+
+test('natural proximity questions and old AI zoning substitutions use physical parcel boundaries',()=>{
+  const search=ctx.search,query='Grundstück in der Nähe von Industrie und von Wasser';
+  const water=require('../surface-water.js');
+  ctx.window.PlanViewSurfaceWater=water;
+  for(const raw of [search.localInterpret(query),{groups:['water','bedrijventerrein'],avoidIndustry:true,nearFeatures:['marina'],requireUnbuilt:true,siteCriteria:{maxBuildingCoveragePercent:0}}]){
+    const spec=search.completeInterpretation(raw,query);
+    assert.deepEqual([...spec.groups],[]);
+    assert.deepEqual([...spec.nearFeatures].sort(),['industry','surface_water']);
+    assert.equal(spec.requireUnbuilt,false);
+    assert.equal(spec.siteCriteria.maxBuildingCoveragePercent,null);
+    assert.equal(spec.avoidIndustry,false);
+    assert.equal(search.needsPlanAtPoint(spec),false);
+    const rectangle=(w,s,e,n)=>({type:'Polygon',coordinates:[[[w,s],[e,s],[e,n],[w,n],[w,s]]]});
+    const target=(kind,x)=>({id:kind,name:kind,source:'PDOK TOP10NL',url:'https://api.pdok.nl/example',bbox:[x,52.086,x+.001,52.088],geometry:rectangle(x,52.086,x+.001,52.088)});
+    const cover=[{bbox:[4.8,51.8,5.6,52.5],complete:true}];
+    const context={features:{},industryDataset:{features:[target('industry',5.091)],tiles:cover},water:{features:[target('water',5.109)],tiles:cover}};
+    const parcel={complete:true,geometry:rectangle(5.092,52.085,5.108,52.089)};
+    const candidate=search.candidateAtPoint({lat:52.087,lng:5.093},spec,context);
+    assert.ok(water.candidatePointDistance(context.water,candidate.point)>.5,'representative point is too far from water');
+    const result=search.checkParcelDistances(candidate,spec,context,parcel);
+    assert.equal(result.distances.industry.distanceM,0);
+    assert.equal(result.distances.surface_water.status,'pass');
+    assert.ok(result.distances.surface_water.distanceM>65&&result.distances.surface_water.distanceM<75);
+    assert.deepEqual([...result.distanceMissing],[]);
+    assert.equal(search.checkParcelDistances(candidate,spec,{...context,water:{tiles:cover,features:[]}},parcel),null,'complete radius with no water fails the positive bound');
+    const uncertain=search.checkParcelDistances(candidate,spec,{...context,water:{tiles:[],features:[]}},parcel);
+    assert.deepEqual([...uncertain.distanceMissing],['distance:surface_water']);
+    assert.equal(uncertain.distances.surface_water.km,null);
+    assert.deepEqual([...search.checkParcelDistances(candidate,spec,context,{complete:false}).distanceMissing],['distance:industry','distance:surface_water']);
+    const closer=search.scoreResult(result,spec),further=search.scoreResult({...result,nearFeatures:{...result.nearFeatures,industry:{status:'pass',km:.45}}},spec);
+    assert.ok(closer>further);
+  }
+});
+
+test('an explicit site zoning question still needs a plan and a water subtype stays open',()=>{
+  const search=ctx.search,zoning=search.completeInterpretation({groups:['water']},'Water zoning near industry');
+  assert.equal(search.needsPlanAtPoint(zoning),true);assert.ok(zoning.groups.includes('water'));
+  const query='Find land near a canal',specific=search.completeInterpretation(search.localInterpret(query),query);
+  assert.ok(specific.unsupported.some(note=>note.includes('water type')));
+  const explicit='Unbebautes Grundstück in der Nähe von Industrie und von Wasser';
+  assert.equal(search.completeInterpretation(search.localInterpret(explicit),explicit).requireUnbuilt,true);
+  const inTown='Grundstück in Maastricht in der Nähe von Industrie und von Wasser';
+  assert.equal(search.completeInterpretation({requireUnbuilt:true},inTown).requireUnbuilt,false);
+});
 
 test('semantic range and every unsupported requirement survive client normalization',()=>{
   const raw={nearFeatures:['station'],distanceRules:{station:{minKm:.5,maxKm:3}},unsupported:Array.from({length:8},(_,i)=>'requirement '+i)};
